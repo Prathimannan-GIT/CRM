@@ -1,4 +1,10 @@
-import 'dotenv/config';
+try {
+  // Optional in container/CI where environment variables are injected directly
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('dotenv/config');
+} catch {
+  // Environment variables already provided by runtime
+}
 import { PrismaClient } from '@prisma/client';
 import { hash } from '@node-rs/argon2';
 import {

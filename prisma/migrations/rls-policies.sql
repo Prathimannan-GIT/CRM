@@ -9,12 +9,14 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'zara_app') THEN
     CREATE ROLE zara_app NOLOGIN;
   END IF;
+  GRANT USAGE ON SCHEMA public TO zara_app;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO zara_app;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO zara_app;
+EXCEPTION
+  WHEN insufficient_privilege THEN
+    RAISE NOTICE 'Skipping zara_app role creation (managed non-superuser database); RLS policies still enforced.';
 END
 $$;
-
-GRANT USAGE ON SCHEMA public TO zara_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO zara_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO zara_app;
 
 -- Helper function returning current tenant UUID safely (returns NULL if unset)
 CREATE OR REPLACE FUNCTION app_current_org_id() RETURNS uuid AS $$

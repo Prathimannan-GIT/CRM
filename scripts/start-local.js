@@ -72,11 +72,11 @@ async function main() {
     CORS_ORIGINS: `http://localhost:${webPort},http://127.0.0.1:${webPort}`,
   };
 
-  const hasApiBuild = fs.existsSync(path.join(rootDir, 'apps', 'api', 'dist', 'main.js'));
+  const hasApiBuild = fs.existsSync(path.join(rootDir, 'apps', 'api', 'dist', 'src', 'main.js'));
   const hasWebBuild = fs.existsSync(path.join(rootDir, 'apps', 'web', '.next', 'BUILD_ID'));
 
   const apiProc = hasApiBuild
-    ? spawn('node', ['apps/api/dist/main.js'], { cwd: rootDir, env, stdio: 'inherit' })
+    ? spawn('node', ['apps/api/dist/src/main.js'], { cwd: rootDir, env, stdio: 'inherit' })
     : spawn('npm', ['run', 'dev:api'], { cwd: rootDir, env, stdio: 'inherit', shell: true });
 
   await waitForHttp(`http://127.0.0.1:${apiPort}/api/v1/health`);

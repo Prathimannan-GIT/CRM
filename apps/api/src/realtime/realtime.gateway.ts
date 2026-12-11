@@ -13,7 +13,7 @@ import { PrismaService } from '../database/prisma.service';
 
 @WebSocketGateway({
   cors: {
-    origin: (process.env.CORS_ORIGINS || 'http://localhost:3000').split(','),
+    origin: (process.env.CORS_ORIGINS || 'http://localhost:3000').split(',').map((s) => s.trim()).filter(Boolean),
     credentials: true,
   },
 })
