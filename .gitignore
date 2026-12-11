@@ -15,8 +15,8 @@ out/
 .env.local
 .env.*.local
 .local-pg/
-uploads/
-storage/
+/uploads/
+/storage/
 
 # Logs & Coverage
 logs/

@@ -1,6 +1,6 @@
 /**
- * Starts local embedded PostgreSQL (if not running), executes Jest integration & security tests,
- * and stops embedded PostgreSQL cleanly.
+ * Runs Jest integration & security tests against DATABASE_URL if already reachable (CI/Docker),
+ * otherwise boots local embedded PostgreSQL on port 5433 and stops it cleanly after tests.
  */
 const { spawnSync } = require('child_process');
 const path = require('path');
@@ -18,26 +18,46 @@ function checkPort(host, port) {
   });
 }
 
+function parseDbTarget(dbUrl, defaultPort) {
+  if (!dbUrl) return { host: '127.0.0.1', port: defaultPort };
+  try {
+    const parsed = new URL(dbUrl);
+    return {
+      host: parsed.hostname || '127.0.0.1',
+      port: Number(parsed.port || 5432),
+    };
+  } catch {
+    return { host: '127.0.0.1', port: defaultPort };
+  }
+}
+
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
-  const port = Number(process.env.ZARA_LOCAL_PG_PORT || 5433);
-  const alreadyRunning = await checkPort('127.0.0.1', port);
+  const defaultPort = Number(process.env.ZARA_LOCAL_PG_PORT || 5433);
+  const envDbUrl = process.env.DATABASE_URL;
+  const target = parseDbTarget(envDbUrl, defaultPort);
+  const alreadyRunning = await checkPort(target.host, target.port);
   let pg = null;
+  let effectiveDbUrl = envDbUrl;
 
   if (!alreadyRunning) {
-    const { default: EmbeddedPostgres } = await import('embedded-postgres');
-    const dataDir = path.join(rootDir, '.local-pg');
-    const alreadyInitialised = fs.existsSync(path.join(dataDir, 'PG_VERSION'));
-    pg = new EmbeddedPostgres({
-      databaseDir: dataDir,
-      user: 'zara_admin',
-      password: 'zara_dev_password',
-      port,
-      persistent: true,
-      initdbFlags: ['--encoding=UTF8', '--locale=C'],
-    });
-    if (!alreadyInitialised) await pg.initialise();
-    await pg.start();
+    const localRunning = await checkPort('127.0.0.1', defaultPort);
+    effectiveDbUrl = `postgresql://zara_admin:zara_dev_password@127.0.0.1:${defaultPort}/zara_crm`;
+    if (!localRunning) {
+      const { default: EmbeddedPostgres } = await import('embedded-postgres');
+      const dataDir = path.join(rootDir, '.local-pg');
+      const alreadyInitialised = fs.existsSync(path.join(dataDir, 'PG_VERSION'));
+      pg = new EmbeddedPostgres({
+        databaseDir: dataDir,
+        user: 'zara_admin',
+        password: 'zara_dev_password',
+        port: defaultPort,
+        persistent: true,
+        initdbFlags: ['--encoding=UTF8', '--locale=C'],
+      });
+      if (!alreadyInitialised) await pg.initialise();
+      await pg.start();
+    }
   }
 
   let exitCode = 1;
@@ -47,7 +67,7 @@ async function main() {
       env: {
         ...process.env,
         NODE_ENV: 'test',
-        DATABASE_URL: process.env.DATABASE_URL || `postgresql://zara_admin:zara_dev_password@127.0.0.1:${port}/zara_crm`,
+        DATABASE_URL: effectiveDbUrl,
       },
       stdio: 'inherit',
       shell: true,
@@ -65,4 +85,3 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
-
