@@ -18,32 +18,28 @@ export function ZaraLogo({
   showTagline = false,
   className,
 }: ZaraLogoProps) {
-  const iconDim = size === 'lg' ? 40 : size === 'sm' ? 28 : 34;
+  const iconDim = size === 'lg' ? 52 : size === 'sm' ? 30 : 38;
 
   return (
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
-      <svg
+      <img
+        src="/brand/zara-logo.jpg"
+        alt="Zara CRM Mark"
+        aria-label="Zara CRM Mark"
         width={iconDim}
         height={iconDim}
-        viewBox="0 0 64 64"
-        fill="none"
-        aria-label="Zara CRM Mark"
-        className="shrink-0"
-      >
-        <rect width="64" height="64" rx="14" fill={darkSurface ? '#1E293B' : '#111827'} />
-        <path
-          d="M17 19H47L21 45H47"
-          stroke="#7C3AED"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M17 19H35" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="47" cy="19" r="3.5" fill="#4F46E5" />
-      </svg>
+        style={{ width: iconDim, height: iconDim }}
+        className={cn(
+          'shrink-0 object-cover bg-[#121216] shadow-sm',
+          size === 'sm' ? 'rounded-lg' : 'rounded-xl',
+          darkSurface
+            ? 'ring-1 ring-white/15'
+            : 'ring-1 ring-slate-200/90 dark:ring-white/15',
+        )}
+      />
 
       {!collapsed && (
-        <div className="flex flex-col leading-none">
+        <div className="flex flex-col leading-none text-left">
           <div className="flex items-center gap-1.5">
             <span
               className={cn(
