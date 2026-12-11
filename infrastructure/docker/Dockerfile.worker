@@ -1,0 +1,21 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package.json tsconfig.base.json ./
+COPY packages ./packages
+COPY prisma ./prisma
+COPY apps/worker ./apps/worker
+RUN npm install --no-audit --no-fund
+RUN npx prisma generate --schema=prisma/schema.prisma
+RUN npm run build:packages && npm --workspace=@zara/worker run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages ./packages
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/apps/worker/dist ./apps/worker/dist
+COPY --from=builder /app/apps/worker/package.json ./apps/worker/package.json
+CMD ["node", "apps/worker/dist/main.js"]
+

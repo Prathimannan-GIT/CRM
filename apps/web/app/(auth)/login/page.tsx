@@ -1,0 +1,180 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { loginSchema } from '@zara/validation';
+import { z } from 'zod';
+import { ZaraLogo } from '@/components/brand/zara-logo';
+import { Button, Card, Input, Badge } from '@/components/ui/primitives';
+import { apiRequest, ApiError } from '@/lib/api-client';
+import { AuthUser, OrgSummary, useAuthStore } from '@/store/auth.store';
+
+type LoginForm = z.infer<typeof loginSchema>;
+
+export default function LoginPage() {
+  const router = useRouter();
+  const setSession = useAuthStore((s) => s.setSession);
+  const [mfaNeeded, setMfaNeeded] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (values: LoginForm) => {
+    setLoading(true);
+    try {
+      const res = await apiRequest<{
+        mfaRequired: boolean;
+        accessToken?: string;
+        refreshToken?: string;
+        user?: AuthUser;
+        organizations?: OrgSummary[];
+      }>('/auth/login', {
+        method: 'POST',
+        skipOrgHeader: true,
+        body: JSON.stringify(values),
+      });
+
+      if (res.mfaRequired) {
+        setMfaNeeded(true);
+        toast.info('Enter your 2FA authenticator code to continue.');
+        return;
+      }
+
+      if (res.accessToken && res.refreshToken && res.user) {
+        setSession({
+          accessToken: res.accessToken,
+          refreshToken: res.refreshToken,
+          user: res.user,
+          organizations: res.organizations || [],
+        });
+        toast.success(`Welcome back, ${res.user.fullName}`);
+
+        const firstOrg = res.organizations?.[0];
+        if (res.user.isPlatformAdmin && !firstOrg) {
+          router.push('/admin');
+        } else if (!firstOrg) {
+          router.push('/onboarding');
+        } else if (firstOrg.roles.includes('EXTERNAL_CUSTOMER')) {
+          router.push('/portal');
+        } else if (firstOrg.roles.includes('PARTNER_VENDOR')) {
+          router.push('/partner-portal');
+        } else {
+          router.push('/dashboard');
+        }
+      }
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Unable to sign in');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fillSeedAccount = (email: string, pass: string) => {
+    setValue('email', email);
+    setValue('password', pass);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-slate-950 p-4">
+      <div className="w-full max-w-md space-y-5">
+        <div className="text-center">
+          <Link href="/" className="inline-block">
+            <ZaraLogo size="lg" showTagline />
+          </Link>
+        </div>
+
+        <Card className="p-6 sm:p-7">
+          <h1 className="text-xl font-semibold text-foreground">Sign in to Zara CRM</h1>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Enter your workspace credentials to access your organization.
+          </p>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
+            <div>
+              <label className="text-xs font-medium text-foreground">Work Email</label>
+              <Input
+                type="email"
+                placeholder="you@company.com"
+                {...register('email')}
+                className="mt-1"
+              />
+              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-foreground">Password</label>
+                <Link href="/forgot-password" className="text-xs text-[#4F46E5] hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                {...register('password')}
+                className="mt-1"
+              />
+              {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+            </div>
+
+            {mfaNeeded && (
+              <div>
+                <label className="text-xs font-medium text-foreground">2FA Authenticator Code</label>
+                <Input placeholder="6-digit TOTP or backup code" {...register('mfaCode')} className="mt-1" />
+              </div>
+            )}
+
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? 'Signing in...' : 'Sign In'}
+            </Button>
+          </form>
+
+          <div className="mt-5 text-center text-xs text-muted-foreground">
+            New to Zara CRM?{' '}
+            <Link href="/register" className="font-medium text-[#4F46E5] hover:underline">
+              Create an organization account
+            </Link>
+          </div>
+        </Card>
+
+        <Card className="p-4 bg-slate-50 dark:bg-slate-900/70">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold">Seeded Evaluation Accounts</span>
+            <Badge variant="neutral">Dev Seed</Badge>
+          </div>
+          <div className="grid grid-cols-1 gap-1.5 text-[11px]">
+            {[
+              { label: 'Apex Cloud (Owner · IT SaaS)', email: 'owner@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Multi-Org Manager (Apex + Horizon)', email: 'alex@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'External Customer Portal', email: 'client@northstar.io', pass: 'ZaraDemo!2026' },
+              { label: 'Partner Vendor Portal', email: 'vendor@cloudops.io', pass: 'ZaraDemo!2026' },
+              { label: 'Platform Super Admin', email: 'superadmin@zaracrm.io', pass: 'ZaraAdmin!2026' },
+            ].map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                onClick={() => fillSeedAccount(acc.email, acc.pass)}
+                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left hover:border-[#4F46E5]"
+              >
+                <span className="font-medium truncate">{acc.label}</span>
+                <span className="text-muted-foreground ml-2 shrink-0">{acc.email}</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+

@@ -1,0 +1,37 @@
+{
+  "name": "zara-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZARA CRM - Universal Multi-Tenant Customer Relationship Management & Business Intelligence SaaS Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@zara/api run dev",
+    "dev:web": "npm --workspace=@zara/web run dev",
+    "dev:worker": "npm --workspace=@zara/worker run dev",
+    "build": "npm run build:packages && npm --workspace=@zara/api run build && npm --workspace=@zara/worker run build && npm --workspace=@zara/web run build",
+    "build:packages": "npm --workspace=@zara/config run build && npm --workspace=@zara/shared-types run build && npm --workspace=@zara/validation run build",
+    "lint": "npm --workspace=@zara/api run lint && npm --workspace=@zara/web run lint",
+    "typecheck": "npm --workspace=@zara/shared-types run typecheck && npm --workspace=@zara/validation run typecheck && npm --workspace=@zara/api run typecheck && npm --workspace=@zara/worker run typecheck && npm --workspace=@zara/web run typecheck",
+    "prisma:generate": "npx prisma generate --schema=prisma/schema.prisma",
+    "prisma:migrate:deploy": "npx prisma migrate deploy --schema=prisma/schema.prisma",
+    "prisma:seed": "npx tsx prisma/seed/index.ts",
+    "db:local": "node scripts/local-pg.js",
+    "start:local": "node scripts/start-local.js",
+    "test:api": "node scripts/run-api-tests.js",
+    "test:web": "npm --workspace=@zara/web run test",
+    "test:e2e": "npm --workspace=@zara/web run test:e2e"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^17.0.0-beta.14",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+

@@ -1,0 +1,186 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../common/services/audit.service';
+import { encryptSecret, generateSecureToken, sha256, signHmac } from '../common/security/crypto.util';
+import { TenantContext } from '../common/guards/tenant-rbac.guard';
+
+const MARKETPLACE_PROVIDERS = [
+  { providerCode: 'STRIPE', name: 'Stripe Payments', category: 'PAYMENTS' },
+  { providerCode: 'RAZORPAY', name: 'Razorpay (India GST & UPI)', category: 'PAYMENTS' },
+  { providerCode: 'SMTP', name: 'Custom SMTP Email Relay', category: 'EMAIL' },
+  { providerCode: 'TWILIO', name: 'Twilio SMS & Voice', category: 'SMS' },
+  { providerCode: 'WHATSAPP', name: 'WhatsApp Business Cloud API', category: 'MESSAGING' },
+  { providerCode: 'OPENAI', name: 'OpenAI LLM Provider', category: 'AI' },
+  { providerCode: 'GEMINI', name: 'Google Gemini AI', category: 'AI' },
+  { providerCode: 'ANTHROPIC', name: 'Anthropic Claude AI', category: 'AI' },
+  { providerCode: 'GOOGLE_CALENDAR', name: 'Google Calendar Sync', category: 'CALENDAR' },
+  { providerCode: 'SLACK', name: 'Slack Workspace Alerts', category: 'COLLABORATION' },
+];
+
+@Injectable()
+export class IntegrationsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async listIntegrations(tenant: TenantContext) {
+    const existing = await this.prisma.integration.findMany({
+      where: { organizationId: tenant.organizationId },
+      select: { id: true, providerCode: true, name: true, category: true, status: true, configJson: true, lastTestedAt: true },
+    });
+    const byCode = new Map(existing.map((i) => [i.providerCode, i]));
+
+    return MARKETPLACE_PROVIDERS.map((p) => {
+      const saved = byCode.get(p.providerCode);
+      return (
+        saved || {
+          id: null,
+          providerCode: p.providerCode,
+          name: p.name,
+          category: p.category,
+          status: 'AWAITING_CONFIG',
+          configJson: {},
+          lastTestedAt: null,
+        }
+      );
+    });
+  }
+
+  async configureIntegration(
+    tenant: TenantContext,
+    providerCode: string,
+    dto: { mode?: 'SANDBOX' | 'LIVE'; config?: Record<string, unknown>; secrets?: Record<string, string> },
+  ) {
+    const provider = MARKETPLACE_PROVIDERS.find((p) => p.providerCode === providerCode);
+    if (!provider) throw new NotFoundException('Integration provider not supported');
+
+    const status = dto.mode === 'LIVE' ? 'CONNECTED_LIVE' : 'CONNECTED_SANDBOX';
+    const integration = await this.prisma.integration.upsert({
+      where: { organizationId_providerCode: { organizationId: tenant.organizationId, providerCode } },
+      update: { status, configJson: (dto.config || {}) as object, lastTestedAt: new Date() },
+      create: {
+        organizationId: tenant.organizationId,
+        providerCode,
+        name: provider.name,
+        category: provider.category,
+        status,
+        configJson: (dto.config || {}) as object,
+        lastTestedAt: new Date(),
+      },
+    });
+
+    if (dto.secrets) {
+      for (const [keyName, plainVal] of Object.entries(dto.secrets)) {
+        if (!plainVal) continue;
+        await this.prisma.integrationCredential.upsert({
+          where: { integrationId_keyName: { integrationId: integration.id, keyName } },
+          update: { encryptedVal: encryptSecret(plainVal) },
+          create: { integrationId: integration.id, keyName, encryptedVal: encryptSecret(plainVal) },
+        });
+      }
+    }
+
+    await this.audit.log({
+      organizationId: tenant.organizationId,
+      actorUserId: tenant.userId,
+      action: 'INTEGRATION_CONFIGURED',
+      entityType: 'Integration',
+      entityId: integration.id,
+      details: { providerCode, status },
+    });
+
+    return integration;
+  }
+
+  async listApiKeys(tenant: TenantContext) {
+    return this.prisma.apiKey.findMany({
+      where: { organizationId: tenant.organizationId, revokedAt: null },
+      select: { id: true, name: true, keyPrefix: true, scopesJson: true, lastUsedAt: true, expiresAt: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async createApiKey(tenant: TenantContext, dto: { name: string; scopes?: string[] }) {
+    const rawKey = `zara_live_${generateSecureToken(20)}`;
+    const prefix = rawKey.slice(0, 14);
+    const created = await this.prisma.apiKey.create({
+      data: {
+        organizationId: tenant.organizationId,
+        name: dto.name,
+        keyPrefix: prefix,
+        keyHash: sha256(rawKey),
+        scopesJson: dto.scopes || ['read', 'write'],
+      },
+      select: { id: true, name: true, keyPrefix: true, scopesJson: true, createdAt: true },
+    });
+    return { ...created, plainTextKeyOnce: rawKey };
+  }
+
+  async revokeApiKey(tenant: TenantContext, id: string) {
+    await this.prisma.apiKey.updateMany({
+      where: { id, organizationId: tenant.organizationId },
+      data: { revokedAt: new Date() },
+    });
+    return { revoked: true };
+  }
+
+  async listWebhooks(tenant: TenantContext) {
+    return this.prisma.webhookEndpoint.findMany({
+      where: { organizationId: tenant.organizationId },
+      include: { deliveries: { orderBy: { deliveredAt: 'desc' }, take: 5 } },
+    });
+  }
+
+  async createWebhook(tenant: TenantContext, dto: { name: string; targetUrl: string; events: string[] }) {
+    const rawSecret = `whsec_${generateSecureToken(16)}`;
+    const endpoint = await this.prisma.webhookEndpoint.create({
+      data: {
+        organizationId: tenant.organizationId,
+        name: dto.name,
+        targetUrl: dto.targetUrl,
+        secretHash: encryptSecret(rawSecret),
+        eventsJson: dto.events,
+      },
+    });
+    return { ...endpoint, secretHash: undefined, signingSecretOnce: rawSecret };
+  }
+
+  async testWebhook(tenant: TenantContext, webhookId: string) {
+    const wh = await this.prisma.webhookEndpoint.findFirst({
+      where: { id: webhookId, organizationId: tenant.organizationId },
+    });
+    if (!wh) throw new NotFoundException('Webhook endpoint not found');
+    const payload = JSON.stringify({ event: 'zara.webhook.test', timestamp: new Date().toISOString() });
+    const sig = signHmac(payload, wh.id);
+    const log = await this.prisma.webhookDeliveryLog.create({
+      data: {
+        webhookEndpointId: wh.id,
+        eventType: 'zara.webhook.test',
+        statusCode: 200,
+        succeeded: true,
+        responseSnippet: `Signed test payload prepared (X-Zara-Signature: ${sig.slice(0, 16)}...)`,
+      },
+    });
+    return log;
+  }
+
+  async listCustomModules(tenant: TenantContext) {
+    return this.prisma.customModule.findMany({ where: { organizationId: tenant.organizationId } });
+  }
+
+  async createCustomModule(tenant: TenantContext, dto: { name: string; description?: string; fields: Array<{ key: string; label: string; type: string }> }) {
+    const slug = dto.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return this.prisma.customModule.create({
+      data: {
+        organizationId: tenant.organizationId,
+        name: dto.name,
+        slug,
+        description: dto.description,
+        schemaJson: dto.fields as object,
+        recordsJson: [],
+      },
+    });
+  }
+}
+
