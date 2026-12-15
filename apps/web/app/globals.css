@@ -58,3 +58,41 @@
   font-variant-numeric: tabular-nums;
 }
 
+@layer base {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
+  textarea:not(:disabled):hover,
+  select:not(:disabled):hover {
+    border-color: rgba(180, 83, 9, 0.55);
+  }
+
+  .dark input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
+  .dark textarea:not(:disabled):hover,
+  .dark select:not(:disabled):hover {
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+
+  button:not(:disabled) {
+    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  tbody tr {
+    transition: background-color 150ms ease;
+  }
+
+  tbody tr:hover {
+    background-color: hsl(var(--muted) / 0.45);
+  }
+}
+
+@layer utilities {
+  .hover-card-lift {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#B45309]/50 dark:hover:border-[#F59E0B]/50;
+  }
+}
+

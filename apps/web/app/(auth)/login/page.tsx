@@ -165,7 +165,7 @@ export default function LoginPage() {
                 key={acc.email}
                 type="button"
                 onClick={() => fillSeedAccount(acc.email, acc.pass)}
-                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left hover:border-[#B45309]"
+                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left transition-all duration-150 hover:border-[#B45309] hover:bg-amber-50/50 dark:hover:bg-stone-800 hover:-translate-y-0.5 hover:shadow-sm"
               >
                 <span className="font-medium truncate">{acc.label}</span>
                 <span className="text-muted-foreground ml-2 shrink-0">{acc.email}</span>
@@ -173,6 +173,14 @@ export default function LoginPage() {
             ))}
           </div>
         </Card>
+
+        <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground pt-1">
+          <Link href="/" className="transition-colors hover:text-[#B45309] dark:hover:text-[#F59E0B]">Home</Link>
+          <span>·</span>
+          <Link href="/about" className="transition-colors hover:text-[#B45309] dark:hover:text-[#F59E0B]">About</Link>
+          <span>·</span>
+          <Link href="/contact" className="transition-colors hover:text-[#B45309] dark:hover:text-[#F59E0B]">Contact</Link>
+        </div>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { TenantRbacGuard } from './common/guards/tenant-rbac.guard';
 import { ResponseInterceptor } from './common/http/response.interceptor';
 import { GlobalExceptionFilter } from './common/http/http-exception.filter';
 import { HealthController } from './health.controller';
+import { PublicController } from './public/public.controller';
 import { AuthModule } from './auth/auth.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -71,7 +72,7 @@ import { IntelligenceModule } from './intelligence/intelligence.module';
     AiModule,
     IntelligenceModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, PublicController],
   providers: [
     AuditService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },

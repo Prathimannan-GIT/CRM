@@ -1,35 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   Bot,
   Building2,
   CheckCircle2,
-  Layers,
   Lock,
   Network,
   Radar,
   ShieldCheck,
 } from 'lucide-react';
-import { ZaraLogo } from '@/components/brand/zara-logo';
 import { Button, Card, Badge } from '@/components/ui/primitives';
-import { useAuthStore } from '@/store/auth.store';
+import { PublicFooter, PublicNavbar } from '@/components/public/public-shell';
 import { API_BASE_URL } from '@/lib/api-client';
 
 export default function LandingPage() {
-  const router = useRouter();
-  const accessToken = useAuthStore((s) => s.accessToken);
-
-  useEffect(() => {
-    if (accessToken) {
-      router.replace('/dashboard');
-    }
-  }, [accessToken, router]);
-
   const { data: plans } = useQuery({
     queryKey: ['public-plans'],
     queryFn: async () => {
@@ -49,24 +36,10 @@ export default function LandingPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#111827] dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-border bg-white/90 backdrop-blur dark:bg-slate-900/90">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <ZaraLogo size="md" />
-          <div className="flex items-center gap-2.5">
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Sign In
-              </Button>
-            </Link>
-            <Link href="/register">
-              <Button size="sm">Start Free Workspace</Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#111827] dark:bg-slate-950 dark:text-slate-100">
+      <PublicNavbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <Badge variant="violet" className="mb-4">
             Enterprise Multi-Tenant Universal SaaS Platform
@@ -87,6 +60,11 @@ export default function LandingPage() {
             <Link href="/login">
               <Button variant="outline" size="lg">
                 Sign In to Workspace
+              </Button>
+            </Link>
+            <Link href="/about">
+              <Button variant="ghost" size="lg">
+                About Platform
               </Button>
             </Link>
           </div>
@@ -125,9 +103,13 @@ export default function LandingPage() {
               desc: 'Track every customer commitment with escalation alerts alongside GDPR/CCPA consent and data-subject workflows.',
             },
           ].map((f) => (
-            <Card key={f.title} className="p-6">
-              <div className="mb-3 inline-flex rounded-lg bg-slate-100 p-2.5 dark:bg-slate-800">{f.icon}</div>
-              <h3 className="text-base font-semibold">{f.title}</h3>
+            <Card key={f.title} className="group p-6 hover:-translate-y-1">
+              <div className="mb-3 inline-flex rounded-lg bg-slate-100 p-2.5 transition-colors duration-200 group-hover:bg-[#B45309]/10 dark:bg-slate-800 dark:group-hover:bg-[#D97706]/20">
+                {f.icon}
+              </div>
+              <h3 className="text-base font-semibold transition-colors group-hover:text-[#B45309] dark:group-hover:text-[#F59E0B]">
+                {f.title}
+              </h3>
               <p className="mt-1.5 text-sm text-muted-foreground">{f.desc}</p>
             </Card>
           ))}
@@ -143,7 +125,7 @@ export default function LandingPage() {
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {plans.map((plan) => (
-                <Card key={plan.id} className="flex flex-col justify-between p-5">
+                <Card key={plan.id} className="flex flex-col justify-between p-5 hover:-translate-y-1">
                   <div>
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">{plan.name}</h3>
@@ -175,8 +157,30 @@ export default function LandingPage() {
             </div>
           </section>
         )}
+
+        <section className="mt-16">
+          <Card className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border-[#B45309]/30 bg-gradient-to-br from-amber-50/60 via-white to-emerald-50/40 dark:from-[#1C1917] dark:via-slate-900 dark:to-emerald-950/20">
+            <div className="space-y-2 text-center md:text-left">
+              <h2 className="text-xl font-bold sm:text-2xl">Need a guided demo or multi-branch rollout?</h2>
+              <p className="text-sm text-muted-foreground max-w-xl">
+                Connect with our team to explore custom Industry DNA templates, India GST &amp; multi-currency workflows, or dedicated enterprise onboarding.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link href="/about">
+                <Button variant="outline">Explore Story</Button>
+              </Link>
+              <Link href="/contact">
+                <Button>
+                  Contact Us <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        </section>
       </main>
+
+      <PublicFooter />
     </div>
   );
 }
-

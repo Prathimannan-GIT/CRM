@@ -14,11 +14,11 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const variants = {
-    primary: 'bg-[#B45309] text-white hover:bg-[#92400E] shadow-sm',
-    secondary: 'bg-[#1C1917] text-white hover:bg-[#292524] dark:bg-[#D97706] dark:text-[#1C1917] dark:hover:bg-[#B45309] dark:hover:text-white',
-    outline: 'border border-border bg-card text-foreground hover:bg-muted',
-    ghost: 'text-foreground hover:bg-muted',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
+    primary: 'bg-[#B45309] text-white hover:bg-[#92400E] hover:shadow-md shadow-sm',
+    secondary: 'bg-[#1C1917] text-white hover:bg-[#292524] hover:shadow-md dark:bg-[#D97706] dark:text-[#1C1917] dark:hover:bg-[#B45309] dark:hover:text-white',
+    outline: 'border border-border bg-card text-foreground hover:bg-muted/80 hover:border-[#B45309]/50 dark:hover:border-[#F59E0B]/50 hover:shadow-sm',
+    ghost: 'text-foreground hover:bg-muted/90 hover:text-[#B45309] dark:hover:text-[#F59E0B]',
+    danger: 'bg-red-600 text-white hover:bg-red-700 hover:shadow-md',
   };
   const sizes = {
     sm: 'h-8 px-3 text-xs',
@@ -28,7 +28,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap cursor-pointer',
         variants[variant],
         sizes[size],
         className,
@@ -43,7 +43,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#B45309]/60 dark:hover:border-[#F59E0B]/60 hover:shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -89,7 +89,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'flex min-h-[84px] w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'flex min-h-[84px] w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#B45309]/60 dark:hover:border-[#F59E0B]/60 hover:shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       className,
     )}
     {...props}
@@ -102,7 +102,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#B45309]/60 dark:hover:border-[#F59E0B]/60 hover:shadow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
       {...props}
@@ -117,7 +117,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card text-card-foreground shadow-sm',
+        'rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:border-[#B45309]/45 dark:hover:border-[#F59E0B]/45 hover:shadow-md',
         className,
       )}
       {...props}

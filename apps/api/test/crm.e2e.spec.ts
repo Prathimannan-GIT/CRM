@@ -419,5 +419,27 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
       .expect(200);
     expect(portalRes.body.data.customer.email).toBe('client@northstar.io');
   });
+
+  it('7. Accepts public contact form submission without auth and persists to DB', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/public/contact')
+      .send({ fullName: 'Visitor', email: 'bad-email', message: 'Hi' })
+      .expect(400);
+
+    const contactRes = await request(app.getHttpServer())
+      .post('/api/v1/public/contact')
+      .send({
+        fullName: 'Rohan Desai',
+        email: 'rohan.desai@example.com',
+        companyName: 'Desai Infra',
+        topic: 'Book Live Demo',
+        message: 'Interested in multi-branch GST CRM demo.',
+      })
+      .expect(201);
+    expect(contactRes.body.data.inquiryId).toBeTruthy();
+
+    const saved = await prisma.scheduledJob.findUnique({ where: { id: contactRes.body.data.inquiryId } });
+    expect(saved?.queueName).toBe('contact_inquiry');
+  });
 });
 
