@@ -51,7 +51,7 @@ export default function SecurityPage() {
             Engineered From PostgreSQL Up for Tenant Isolation &amp; Accountability
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Below is an accurate summary of the authentication, encryption, database isolation, audit logging, and privacy workflows implemented in ZARA CRM—with zero exaggerated claims.
+            Below is an accurate summary of the authentication, encryption, database isolation, audit logging, and privacy workflows implemented in ZYRA CRM—with zero exaggerated claims.
           </p>
         </section>
 

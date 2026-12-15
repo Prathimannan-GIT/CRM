@@ -18,10 +18,10 @@ export default function ProductOverviewPage() {
         <section className="max-w-3xl space-y-4">
           <Badge variant="primary">Item 7 · Product Architecture</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            How Every ZARA CRM Module Connects Across Your Business
+            How Every ZYRA CRM Module Connects Across Your Business
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Instead of keeping contacts, leads, deals, support tickets, inventory, and invoices trapped in silos, ZARA CRM connects every record relationally inside PostgreSQL.
+            Instead of keeping contacts, leads, deals, support tickets, inventory, and invoices trapped in silos, ZYRA CRM connects every record relationally inside PostgreSQL.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/register">

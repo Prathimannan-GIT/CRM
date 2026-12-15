@@ -29,7 +29,7 @@ export function ZaraLogo({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="ZARA CRM Mark"
+        aria-label="ZYRA CRM Mark"
         className={cn(
           'shrink-0 shadow-sm',
           size === 'sm' ? 'rounded-lg' : 'rounded-xl',
@@ -53,7 +53,7 @@ export function ZaraLogo({
                 darkSurface ? 'text-white' : 'text-[#0A0A0A] dark:text-white',
               )}
             >
-              ZA<span className="text-[#DC2626]">R</span>A
+              ZY<span className="text-[#DC2626]">R</span>A
             </span>
             <span className="rounded bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold tracking-[0.16em] uppercase text-white">
               CRM

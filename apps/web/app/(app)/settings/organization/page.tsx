@@ -687,7 +687,7 @@ export default function OrganizationSettingsPage() {
         open={userModalOpen}
         onClose={() => setUserModalOpen(false)}
         title="Create Team User Account"
-        description="Provision a login directly (verified immediately) or attach an existing ZARA CRM user to this organization."
+        description="Provision a login directly (verified immediately) or attach an existing ZYRA CRM user to this organization."
       >
         <div className="space-y-3">
           <div>

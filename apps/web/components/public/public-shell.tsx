@@ -3,8 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTheme } from 'next-themes';
-import { ArrowRight, ChevronDown, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Menu, ShieldCheck, X } from 'lucide-react';
 import { ZaraLogo } from '@/components/brand/zara-logo';
 import { Button } from '@/components/ui/primitives';
 import { useAuthStore } from '@/store/auth.store';
@@ -51,7 +50,7 @@ const DROPDOWN_MENUS: DropdownGroup[] = [
       { href: '/demo', label: 'View Live Demo', desc: 'Guided safe evaluation across 6 role logins' },
       { href: '/resources', label: 'Help & Documentation', desc: 'Searchable guides, tutorials & release notes' },
       { href: '/faq', label: 'FAQ', desc: 'Setup, CSV migration, security & billing answers' },
-      { href: '/about', label: 'About ZARA CRM', desc: 'Mission, architecture & company overview' },
+      { href: '/about', label: 'About ZYRA CRM', desc: 'Mission, architecture & company overview' },
       { href: '/contact', label: 'Contact & Support', desc: 'Send a live inquiry or request onboarding' },
     ],
   },
@@ -59,7 +58,6 @@ const DROPDOWN_MENUS: DropdownGroup[] = [
 
 export function PublicNavbar() {
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
   const { accessToken, user, organizations } = useAuthStore();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -192,15 +190,6 @@ export function PublicNavbar() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label="Toggle theme"
-            className="rounded-lg border border-border p-2 text-muted-foreground transition-all duration-150 hover:border-[#DC2626]/60 hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-
           {accessToken ? (
             <Link href={getWorkspaceHref()}>
               <Button size="sm">
@@ -214,11 +203,6 @@ export function PublicNavbar() {
                   Sign In
                 </Button>
               </Link>
-              <Link href="/demo">
-                <Button variant="outline" size="sm">
-                  View Live Demo
-                </Button>
-              </Link>
               <Link href="/register">
                 <Button size="sm">Get Started</Button>
               </Link>
@@ -227,14 +211,6 @@ export function PublicNavbar() {
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label="Toggle theme"
-            className="rounded-lg border border-border p-2 text-muted-foreground hover:border-[#DC2626]/60"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
@@ -358,7 +334,7 @@ export function PublicFooter() {
             <ul className="space-y-2">
               {[
                 { href: '/solutions', label: 'Industry Solutions (12 Packs)' },
-                { href: '/ai-intelligence', label: 'ZARA AI Intelligence' },
+                { href: '/ai-intelligence', label: 'ZYRA AI Intelligence' },
                 { href: '/automation', label: 'Workflow Automation' },
                 { href: '/analytics', label: 'Analytics & Reports' },
                 { href: '/platform-integrations', label: 'Integrations & Mail' },
@@ -381,7 +357,7 @@ export function PublicFooter() {
                 { href: '/demo', label: 'Interactive Live Demo' },
                 { href: '/resources', label: 'Help Center & Docs' },
                 { href: '/faq', label: 'Frequently Asked Questions' },
-                { href: '/about', label: 'About ZARA CRM' },
+                { href: '/about', label: 'About ZYRA CRM' },
                 { href: '/contact', label: 'Contact & Support' },
               ].map((l) => (
                 <li key={l.href}>
@@ -411,14 +387,14 @@ export function PublicFooter() {
               ))}
             </ul>
             <p className="pt-2 text-[11px] text-neutral-500 leading-relaxed">
-              ZARA CRM Platform · Multi-Tenant Business Suite<br />
+              ZYRA CRM Platform · Multi-Tenant Business Suite<br />
               Support via <Link href="/contact" className="text-neutral-300 hover:text-[#DC2626] underline">Contact Form</Link>
             </p>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-neutral-800 pt-6 text-xs text-neutral-500">
-          <p>&copy; {new Date().getFullYear()} ZARA CRM. All rights reserved. Red · White · Black Enterprise Edition.</p>
+          <p>&copy; {new Date().getFullYear()} ZYRA CRM. All rights reserved. Red · White · Black Enterprise Edition.</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/product" className="transition-colors hover:text-[#DC2626]">Product</Link>
             <Link href="/pricing" className="transition-colors hover:text-[#DC2626]">Pricing</Link>

@@ -8,11 +8,11 @@ export default function PrivacyPolicyPage() {
       <PublicNavbar />
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 space-y-6">
         <Badge variant="primary">Legal · Privacy Policy</Badge>
-        <h1 className="text-3xl font-bold tracking-tight">ZARA CRM Privacy Policy</h1>
+        <h1 className="text-3xl font-bold tracking-tight">ZYRA CRM Privacy Policy</h1>
         <Card className="p-6 space-y-4 text-xs leading-relaxed text-muted-foreground">
           <section className="space-y-1">
             <h2 className="text-sm font-bold text-foreground">1. Organization Data Isolation</h2>
-            <p>Each organization workspace on ZARA CRM is isolated by tenant identifier (`organization_id`) and PostgreSQL Row-Level Security. Platform administrators do not implicitly access private customer, lead, deal, or invoice records.</p>
+            <p>Each organization workspace on ZYRA CRM is isolated by tenant identifier (`organization_id`) and PostgreSQL Row-Level Security. Platform administrators do not implicitly access private customer, lead, deal, or invoice records.</p>
           </section>
           <section className="space-y-1">
             <h2 className="text-sm font-bold text-foreground">2. Credentials &amp; Security</h2>

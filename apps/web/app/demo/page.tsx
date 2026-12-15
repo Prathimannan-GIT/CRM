@@ -60,7 +60,7 @@ export default function DemoPage() {
         <section className="max-w-3xl space-y-4">
           <Badge variant="primary">Item 23 · Safe Guided Demo Center</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Explore ZARA CRM Live Using Sample Seeded Workspaces
+            Explore ZYRA CRM Live Using Sample Seeded Workspaces
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
             Test every role, workflow, tax model, and signature intelligence screen inside pre-populated evaluation organizations using fictional sample businesses—keeping your real production company data isolated.

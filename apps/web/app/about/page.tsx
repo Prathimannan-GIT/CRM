@@ -47,12 +47,12 @@ const CAPABILITIES = [
   },
   {
     icon: <Building2 className="h-5 w-5 text-[#DC2626]" />,
-    title: 'Who ZARA CRM Serves',
+    title: 'Who ZYRA CRM Serves',
     desc: 'Built for startups, freelancers, growing SMBs, and multi-branch enterprises across USD global hubs and INR India GST businesses.',
   },
   {
     icon: <Bot className="h-5 w-5 text-[#DC2626]" />,
-    title: 'Auditable ZARA AI & Retrieval',
+    title: 'Auditable ZYRA AI & Retrieval',
     desc: 'Strict permission-aware RAG indexing and deterministic summaries that cite underlying CRM records and separate facts from predictions.',
   },
   {
@@ -79,7 +79,7 @@ export default function AboutPage() {
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 space-y-14">
         <section className="mx-auto max-w-3xl text-center space-y-4">
-          <Badge variant="primary">Item 25 · About ZARA CRM</Badge>
+          <Badge variant="primary">Item 25 · About ZYRA CRM</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Built to Replace Disconnected Spreadsheets &amp; Rigid CRM Tools
           </h1>
@@ -104,7 +104,7 @@ export default function AboutPage() {
               <Sparkles className="h-5 w-5 text-[#DC2626]" /> Engineering &amp; Product Principles
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Every module in ZARA CRM connects directly to transactional PostgreSQL tables, audit trails, and real permission checks.
+              Every module in ZYRA CRM connects directly to transactional PostgreSQL tables, audit trails, and real permission checks.
             </p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -126,11 +126,11 @@ export default function AboutPage() {
           <Card className="p-8 sm:p-10 bg-[#0A0A0A] text-white border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626]">
-                <ShieldCheck className="h-4 w-4" /> Team Behind ZARA CRM &amp; Support Contact
+                <ShieldCheck className="h-4 w-4" /> Team Behind ZYRA CRM &amp; Support Contact
               </div>
               <h2 className="text-2xl font-bold">Start a company workspace or talk directly to our team</h2>
               <p className="text-sm text-neutral-400 max-w-xl">
-                Built &amp; maintained by the ZARA CRM Platform Engineering team. Reach us anytime via our Contact page for onboarding, enterprise evaluation, or technical questions.
+                Built &amp; maintained by the ZYRA CRM Platform Engineering team. Reach us anytime via our Contact page for onboarding, enterprise evaluation, or technical questions.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">

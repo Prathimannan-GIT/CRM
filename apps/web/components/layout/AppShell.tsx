@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         title: 'Overview',
         items: [
           { href: '/dashboard', label: 'Executive Dashboard', icon: <BarChart3 className="h-4 w-4" />, deptModuleKey: 'dashboard', perm: PERMISSIONS.DASHBOARD_VIEW },
-          { href: '/ai', label: 'ZARA AI Intelligence', icon: <Bot className="h-4 w-4" />, moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
+          { href: '/ai', label: 'ZYRA AI Intelligence', icon: <Bot className="h-4 w-4" />, moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
         ],
       },
       {
@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ],
       },
       {
-        title: 'ZARA Signature Suite',
+        title: 'ZYRA Signature Suite',
         items: [
           { href: '/intelligence/business-twin', label: 'Business Twin', icon: <Network className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
           { href: '/intelligence/promises', label: 'Promise Tracker', icon: <UserCheck className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
@@ -535,7 +535,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Modal
         open={cmdOpen}
         onClose={() => setCmdOpen(false)}
-        title="ZARA Command Center & Global Search"
+        title="ZYRA Command Center & Global Search"
         description="Search across permitted CRM entities or trigger quick actions."
       >
         <div className="space-y-4">
@@ -641,7 +641,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 { label: 'Create a Task', href: '/tasks', moduleKey: 'tasks', perm: PERMISSIONS.TASKS_MANAGE },
                 { label: 'Create an Invoice', href: '/finance', moduleKey: 'finance', perm: PERMISSIONS.FINANCE_MANAGE },
                 { label: 'Open Reports & BI', href: '/reports', moduleKey: 'reports', perm: PERMISSIONS.REPORTS_VIEW },
-                { label: 'Ask ZARA AI', href: '/ai', moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
+                { label: 'Ask ZYRA AI', href: '/ai', moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
                 { label: 'Open Settings', href: '/settings/organization', perm: PERMISSIONS.DASHBOARD_VIEW },
                 { label: 'Check Friction Radar', href: '/intelligence/friction-radar', moduleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
               ]

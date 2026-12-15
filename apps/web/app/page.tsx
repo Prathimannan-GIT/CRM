@@ -40,7 +40,7 @@ export default function LandingPage() {
             </Badge>
             <h1 className="text-3xl font-black tracking-tight sm:text-5xl leading-tight">
               Run Every Lead, Customer, Sale, and Team Operation in{' '}
-              <span className="text-[#DC2626]">ZARA CRM</span>
+              <span className="text-[#DC2626]">ZYRA CRM</span>
             </h1>
             <p className="mt-4 text-base text-neutral-600 dark:text-neutral-400 sm:text-lg">
               Organize contacts and company accounts, track pipeline deals, coordinate follow-ups, automate workflows, bill with global or India GST taxes, and analyze performance from one strictly isolated workspace.
@@ -68,7 +68,7 @@ export default function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-neutral-500" />
                   <span className="h-2.5 w-2.5 rounded-full bg-white" />
                   <span className="ml-2 text-xs font-semibold tracking-wide">
-                    ZARA CRM Interactive Workspace Preview
+                    ZYRA CRM Interactive Workspace Preview
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -239,7 +239,7 @@ export default function LandingPage() {
             <Badge variant="neutral">Core Outcomes</Badge>
             <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Designed Around Real Operational Outcomes</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Every ZARA CRM workflow is structured to keep teams accountable and revenue measurable.
+              Every ZYRA CRM workflow is structured to keep teams accountable and revenue measurable.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -306,7 +306,7 @@ export default function LandingPage() {
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-8">
           <div className="text-center max-w-2xl mx-auto">
             <Badge variant="neutral">Workflow</Badge>
-            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">How ZARA CRM Works in 4 Steps</h2>
+            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">How ZYRA CRM Works in 4 Steps</h2>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -332,7 +332,7 @@ export default function LandingPage() {
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626]">
                 <Lock className="h-3.5 w-3.5" /> Multi-Tenant · Zero Cross-Company Leakage
               </div>
-              <h2 className="text-xl font-bold sm:text-2xl">Ready to explore ZARA CRM?</h2>
+              <h2 className="text-xl font-bold sm:text-2xl">Ready to explore ZYRA CRM?</h2>
               <p className="text-sm text-neutral-400 max-w-xl">
                 Register your organization workspace free, or explore pre-seeded IT SaaS &amp; Construction environments inside our guided Demo Center.
               </p>

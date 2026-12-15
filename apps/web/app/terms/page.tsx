@@ -8,7 +8,7 @@ export default function TermsPage() {
       <PublicNavbar />
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 space-y-6">
         <Badge variant="primary">Legal · Terms of Service</Badge>
-        <h1 className="text-3xl font-bold tracking-tight">ZARA CRM Terms of Service</h1>
+        <h1 className="text-3xl font-bold tracking-tight">ZYRA CRM Terms of Service</h1>
         <Card className="p-6 space-y-4 text-xs leading-relaxed text-muted-foreground">
           <section className="space-y-1">
             <h2 className="text-sm font-bold text-foreground">1. Workspace Administration &amp; Accounts</h2>

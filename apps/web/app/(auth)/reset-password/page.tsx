@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
               <CheckCircle2 className="h-10 w-10 text-[#DC2626] mx-auto" />
               <h1 className="text-lg font-semibold">Password Successfully Updated</h1>
               <p className="text-xs text-muted-foreground">
-                Your ZARA CRM password has been reset. You can now sign in with your new credentials.
+                Your ZYRA CRM password has been reset. You can now sign in with your new credentials.
               </p>
               <Link href="/login" className="block">
                 <Button className="w-full">Continue to Sign In</Button>

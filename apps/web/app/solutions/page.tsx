@@ -17,12 +17,12 @@ export default function SolutionsPage() {
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
         <section className="max-w-3xl space-y-4">
-          <Badge variant="primary">Item 16 · ZARA Industry DNA</Badge>
+          <Badge variant="primary">Item 16 · ZYRA Industry DNA</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             One Unified Platform Tailored Automatically to 12 Industries
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Instead of maintaining ten separate products, selecting an industry during onboarding configures ZARA CRM&apos;s terminology, enabled modules, pipeline stages, custom fields, and starter workflows—all customizable anytime.
+            Instead of maintaining ten separate products, selecting an industry during onboarding configures ZYRA CRM&apos;s terminology, enabled modules, pipeline stages, custom fields, and starter workflows—all customizable anytime.
           </p>
         </section>
 

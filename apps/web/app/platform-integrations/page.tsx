@@ -61,7 +61,7 @@ export default function IntegrationsPublicPage() {
             Real Working Email Relays, API Keys, Webhooks &amp; Configurable Adapters
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            ZARA CRM only claims live integrations that are actually implemented and testable—showing real delivery logs, Sandbox vs. Live status, and clear disconnect controls.
+            ZYRA CRM only claims live integrations that are actually implemented and testable—showing real delivery logs, Sandbox vs. Live status, and clear disconnect controls.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/register"><Button size="lg">Get Started <ArrowRight className="h-4 w-4" /></Button></Link>

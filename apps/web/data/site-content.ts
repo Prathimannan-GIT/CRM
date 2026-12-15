@@ -253,7 +253,7 @@ export const PRODUCT_MODULE_SPECS: Record<string, ProductModuleSpec> = {
 
 export const FAQ_ITEMS = [
   {
-    q: 'How quickly can a new organization set up ZARA CRM?',
+    q: 'How quickly can a new organization set up ZYRA CRM?',
     a: 'Create a user account under Register, verify your email token, and complete the 1-screen Organization Onboarding wizard—selecting your industry, currency, country, branches, and departments generates your workspace immediately.',
   },
   {
@@ -262,10 +262,10 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How do user roles and permissions work?',
-    a: 'ZARA CRM ships with 14 system roles (Organization Owner, Admin, Sales Manager, Sales Executive, Marketing Manager, Support Executive, Finance Manager, HR Manager, Employee, Read-Only Viewer, External Customer, Partner/Vendor, Platform Admin) plus a Custom Role builder with granular permissions and OWN/DEPARTMENT/BRANCH/ALL data scopes.',
+    a: 'ZYRA CRM ships with 14 system roles (Organization Owner, Admin, Sales Manager, Sales Executive, Marketing Manager, Support Executive, Finance Manager, HR Manager, Employee, Read-Only Viewer, External Customer, Partner/Vendor, Platform Admin) plus a Custom Role builder with granular permissions and OWN/DEPARTMENT/BRANCH/ALL data scopes.',
   },
   {
-    q: 'How does ZARA keep multiple companies separate on one server?',
+    q: 'How does ZYRA keep multiple companies separate on one server?',
     a: 'Every tenant table carries an organization_id enforced at both API RBAC guards and PostgreSQL Row-Level Security (app.current_organization_id). Cross-tenant requests are rejected automatically.',
   },
   {
@@ -274,7 +274,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How does live email sending work on cloud hosting?',
-    a: 'ZARA CRM supports HTTPS Port 443 email APIs (Brevo v3 API & Resend API—ideal for cloud platforms that block SMTP ports) as well as standard Custom SMTP relays. Configure it once globally in Platform Admin or per organization in Integrations.',
+    a: 'ZYRA CRM supports HTTPS Port 443 email APIs (Brevo v3 API & Resend API—ideal for cloud platforms that block SMTP ports) as well as standard Custom SMTP relays. Configure it once globally in Platform Admin or per organization in Integrations.',
   },
   {
     q: 'What are the billing, trial, and cancellation terms?',
@@ -290,7 +290,7 @@ export const HELP_ARTICLES = [
   {
     category: 'Getting Started',
     title: '1. Create Your Organization & Apply Industry DNA',
-    summary: 'Register at /register, verify your email, choose 1 of 12 industry templates at /onboarding, and ZARA configures pipelines, labels, and modules automatically.',
+    summary: 'Register at /register, verify your email, choose 1 of 12 industry templates at /onboarding, and ZYRA configures pipelines, labels, and modules automatically.',
   },
   {
     category: 'Team Setup',
@@ -319,7 +319,7 @@ export const RELEASE_NOTES = [
     version: 'v1.4 · Latest',
     date: 'December 2026',
     notes: [
-      'Complete Red, White & Black ZARA CRM redesign with new SVG Z emblem and navbar dropdowns.',
+      'Complete Red, White & Black ZYRA CRM redesign with new SVG Z emblem and navbar dropdowns.',
       'Direct Admin User Creation inside Organization Settings and Platform Super Admin.',
       'HTTPS Port 443 Brevo API & Resend API email relay alongside SMTP for cloud reliability.',
       'Public Home, About, Contact (PostgreSQL + Mail), Product showcases, Solutions, Security, Pricing, Demo, Resources & FAQ pages.',

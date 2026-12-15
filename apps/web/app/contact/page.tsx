@@ -69,7 +69,7 @@ export default function ContactPage() {
         <div className="mx-auto max-w-2xl text-center space-y-3">
           <Badge variant="primary">Contact &amp; Enterprise Support</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Talk With the ZARA CRM Team
+            Talk With the ZYRA CRM Team
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground">
             Ask about custom Industry DNA templates, multi-branch deployments, India GST invoicing, or schedule a guided walkthrough for your team.
@@ -87,7 +87,7 @@ export default function ContactPage() {
               {
                 icon: <Mail className="h-5 w-5 text-[#DC2626]" />,
                 title: 'Direct Email Notification',
-                text: 'Messages submitted here are saved directly in our database and routed via ZARA Global Mail Relay.',
+                text: 'Messages submitted here are saved directly in our database and routed via ZYRA Global Mail Relay.',
               },
               {
                 icon: <ShieldCheck className="h-5 w-5 text-[#DC2626]" />,
@@ -97,7 +97,7 @@ export default function ContactPage() {
               {
                 icon: <MessageSquare className="h-5 w-5 text-[#DC2626]" />,
                 title: 'Instant Live Evaluation',
-                text: 'Want to test ZARA CRM right now without waiting? Explore our pre-seeded IT SaaS & Construction workspaces.',
+                text: 'Want to test ZYRA CRM right now without waiting? Explore our pre-seeded IT SaaS & Construction workspaces.',
                 action: (
                   <Link href="/demo" className="inline-block mt-2">
                     <Button size="sm" variant="outline">

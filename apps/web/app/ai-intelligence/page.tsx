@@ -42,7 +42,7 @@ export default function AiIntelligencePage() {
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
         <section className="max-w-3xl space-y-4">
-          <Badge variant="primary">ZARA AI Intelligence</Badge>
+          <Badge variant="primary">ZYRA AI Intelligence</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Permission-Aware AI Insights That Clearly Separate Facts From Predictions
           </h1>

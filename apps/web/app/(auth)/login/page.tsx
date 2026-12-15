@@ -95,7 +95,7 @@ export default function LoginPage() {
         </div>
 
         <Card className="p-6 sm:p-7">
-          <h1 className="text-xl font-semibold text-foreground">Sign in to ZARA CRM</h1>
+          <h1 className="text-xl font-semibold text-foreground">Sign in to ZYRA CRM</h1>
           <p className="mt-1 text-xs text-muted-foreground">
             Enter your workspace credentials to access your organization.
           </p>
@@ -144,7 +144,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-4 text-center text-xs text-muted-foreground">
-            New to ZARA CRM?{' '}
+            New to ZYRA CRM?{' '}
             <Link href="/register" className="font-medium text-[#DC2626] hover:underline">
               Create an organization account
             </Link>
