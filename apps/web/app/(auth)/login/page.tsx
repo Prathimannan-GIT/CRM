@@ -115,7 +115,7 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-foreground">Password</label>
-                <Link href="/forgot-password" className="text-xs text-[#4F46E5] hover:underline">
+                <Link href="/forgot-password" className="text-xs text-[#B45309] dark:text-[#F59E0B] hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -142,7 +142,7 @@ export default function LoginPage() {
 
           <div className="mt-5 text-center text-xs text-muted-foreground">
             New to Zyra CRM?{' '}
-            <Link href="/register" className="font-medium text-[#4F46E5] hover:underline">
+            <Link href="/register" className="font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline">
               Create an organization account
             </Link>
           </div>
@@ -165,7 +165,7 @@ export default function LoginPage() {
                 key={acc.email}
                 type="button"
                 onClick={() => fillSeedAccount(acc.email, acc.pass)}
-                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left hover:border-[#4F46E5]"
+                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left hover:border-[#B45309]"
               >
                 <span className="font-medium truncate">{acc.label}</span>
                 <span className="text-muted-foreground ml-2 shrink-0">{acc.email}</span>

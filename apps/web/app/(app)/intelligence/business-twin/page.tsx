@@ -70,7 +70,7 @@ export default function BusinessTwinPage() {
 
           <Card className="p-5">
             <h2 className="text-sm font-semibold flex items-center gap-2 mb-4">
-              <Network className="h-4 w-4 text-[#7C3AED]" /> Operational Entity Relationship Model
+              <Network className="h-4 w-4 text-[#047857] dark:text-[#10B981]" /> Operational Entity Relationship Model
             </h2>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {twin.topology.nodes.map((n) => (

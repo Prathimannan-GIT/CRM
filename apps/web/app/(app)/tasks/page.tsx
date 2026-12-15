@@ -148,7 +148,7 @@ export default function TasksPage() {
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-semibold">Chronological Task Schedule</h2>
           {(tasks || []).map((t) => (
-            <div key={t.id} className="flex items-center gap-4 text-xs border-l-2 border-[#4F46E5] pl-3 py-1">
+            <div key={t.id} className="flex items-center gap-4 text-xs border-l-2 border-[#B45309] pl-3 py-1">
               <span className="w-28 shrink-0 font-mono text-muted-foreground">{formatDate(t.dueDate)}</span>
               <span className="font-medium flex-1">{t.title}</span>
               <Badge>{t.status}</Badge>

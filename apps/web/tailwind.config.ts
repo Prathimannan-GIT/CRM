@@ -41,12 +41,12 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
         zara: {
-          navy: '#111827',
-          darkNavy: '#172554',
-          violet: '#7C3AED',
-          indigo: '#4F46E5',
-          slateBg: '#F8FAFC',
-          border: '#E2E8F0',
+          navy: '#1C1917',
+          darkNavy: '#141210',
+          violet: '#047857',
+          indigo: '#B45309',
+          slateBg: '#FAF8F5',
+          border: '#E7E5E4',
         },
       },
       borderRadius: {

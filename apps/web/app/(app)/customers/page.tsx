@@ -146,7 +146,7 @@ export default function CustomersPage() {
               {customers.map((c) => (
                 <tr key={c.id} className="hover:bg-muted/40">
                   <td className="p-3">
-                    <Link href={`/customers/${c.id}`} className="font-semibold text-[#4F46E5] hover:underline">
+                    <Link href={`/customers/${c.id}`} className="font-semibold text-[#B45309] dark:text-[#F59E0B] hover:underline">
                       {c.name}
                     </Link>
                     <p className="text-muted-foreground">{c.email || c.phone || '—'}</p>

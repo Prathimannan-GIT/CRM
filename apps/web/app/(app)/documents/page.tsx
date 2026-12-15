@@ -78,7 +78,7 @@ export default function DocumentsPage() {
             (docs || []).map((d) => (
               <div key={d.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
                 <div className="flex items-center gap-2.5">
-                  <FileText className="h-4 w-4 text-[#4F46E5]" />
+                  <FileText className="h-4 w-4 text-[#B45309] dark:text-[#F59E0B]" />
                   <div>
                     <p className="font-semibold">{d.title}</p>
                     <p className="text-muted-foreground">{d.folder} · v{d.currentVersion} · {formatDate(d.updatedAt)}</p>
@@ -113,7 +113,7 @@ export default function DocumentsPage() {
           <input
             type="file"
             onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#4F46E5] file:px-3 file:py-1.5 file:text-xs file:text-white"
+            className="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#B45309] file:px-3 file:py-1.5 file:text-xs file:text-white"
           />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setUploadOpen(false)}>Cancel</Button>

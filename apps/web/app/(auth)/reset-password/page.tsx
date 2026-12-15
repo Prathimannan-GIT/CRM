@@ -54,7 +54,7 @@ export default function ResetPasswordPage() {
             </Button>
           </form>
           <div className="mt-4 text-center text-xs">
-            <Link href="/login" className="text-[#4F46E5] hover:underline">
+            <Link href="/login" className="text-[#B45309] dark:text-[#F59E0B] hover:underline">
               Back to Sign In
             </Link>
           </div>

@@ -14,8 +14,8 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const variants = {
-    primary: 'bg-[#4F46E5] text-white hover:bg-[#4338CA] shadow-sm',
-    secondary: 'bg-[#172554] text-white hover:bg-[#111827] dark:bg-[#7C3AED] dark:hover:bg-[#6D28D9]',
+    primary: 'bg-[#B45309] text-white hover:bg-[#92400E] shadow-sm',
+    secondary: 'bg-[#1C1917] text-white hover:bg-[#292524] dark:bg-[#D97706] dark:text-[#1C1917] dark:hover:bg-[#B45309] dark:hover:text-white',
     outline: 'border border-border bg-card text-foreground hover:bg-muted',
     ghost: 'text-foreground hover:bg-muted',
     danger: 'bg-red-600 text-white hover:bg-red-700',
@@ -103,13 +103,13 @@ export function Badge({
   variant?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'violet';
 }) {
   const styles = {
-    neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-    primary: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
-    violet: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300',
+    neutral: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
+    primary: 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+    violet: 'bg-stone-100 text-stone-800 border border-amber-300/60 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/50',
     success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
     warning: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
     danger: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300',
-    info: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+    info: 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
   };
   return (
     <span
@@ -141,7 +141,7 @@ export function StatCard({
     success: 'border-emerald-200 dark:border-emerald-900/60',
     warning: 'border-amber-200 dark:border-amber-900/60',
     danger: 'border-red-200 dark:border-red-900/60',
-    violet: 'border-violet-200 dark:border-violet-900/60',
+    violet: 'border-amber-200 dark:border-amber-900/60',
   };
   return (
     <Card className={cn('p-4 sm:p-5', toneBorder[tone])}>
@@ -156,7 +156,7 @@ export function StatCard({
           {hint && <p className="mt-1 text-xs text-muted-foreground truncate">{hint}</p>}
         </div>
         {icon && (
-          <div className="rounded-lg bg-muted p-2.5 text-[#4F46E5] dark:text-[#A78BFA] shrink-0">
+          <div className="rounded-lg bg-muted p-2.5 text-[#B45309] dark:text-[#F59E0B] shrink-0">
             {icon}
           </div>
         )}

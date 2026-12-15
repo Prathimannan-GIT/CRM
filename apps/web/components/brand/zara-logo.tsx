@@ -53,7 +53,7 @@ export function ZaraLogo({
             <span
               className={cn(
                 'rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase',
-                'bg-[#4F46E5]/10 text-[#4F46E5] dark:bg-[#7C3AED]/20 dark:text-[#C4B5FD]',
+                'bg-[#B45309]/10 text-[#B45309] dark:bg-[#D97706]/20 dark:text-[#FCD34D]',
               )}
             >
               CRM

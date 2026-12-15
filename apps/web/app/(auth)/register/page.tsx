@@ -154,7 +154,7 @@ export default function RegisterPage() {
 
           <div className="mt-5 text-center text-xs text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/login" className="font-medium text-[#4F46E5] hover:underline">
+            <Link href="/login" className="font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline">
               Sign in
             </Link>
           </div>

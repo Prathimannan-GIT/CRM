@@ -95,32 +95,32 @@ export default function LandingPage() {
         <section className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
-              icon: <Building2 className="h-5 w-5 text-[#4F46E5]" />,
+              icon: <Building2 className="h-5 w-5 text-[#B45309]" />,
               title: 'Industry DNA Engine',
               desc: 'Configure terminology, pipelines, custom fields, and widgets across 12 industries—from IT & Construction to Healthcare & Retail.',
             },
             {
-              icon: <ShieldCheck className="h-5 w-5 text-[#7C3AED]" />,
+              icon: <ShieldCheck className="h-5 w-5 text-[#047857]" />,
               title: 'PostgreSQL RLS & RBAC',
               desc: 'Complete tenant isolation enforced across API guards, signed storage, Socket.IO rooms, and PostgreSQL Row-Level Security.',
             },
             {
-              icon: <Bot className="h-5 w-5 text-[#4F46E5]" />,
+              icon: <Bot className="h-5 w-5 text-[#B45309]" />,
               title: 'Zyra AI Intelligence',
               desc: 'Permission-aware RAG queries, churn insights, draft generation, and strict separation of database facts from predictions.',
             },
             {
-              icon: <Network className="h-5 w-5 text-[#7C3AED]" />,
+              icon: <Network className="h-5 w-5 text-[#047857]" />,
               title: 'Business Twin & What-If Lab',
               desc: 'Simulate hiring, pricing, retention, and branch expansion against your actual historical operational baseline.',
             },
             {
-              icon: <Radar className="h-5 w-5 text-[#4F46E5]" />,
+              icon: <Radar className="h-5 w-5 text-[#B45309]" />,
               title: 'Friction & Revenue Leakage Radar',
               desc: 'Detect stalled deals, delayed follow-ups, unbilled completed work, and expiring contracts automatically.',
             },
             {
-              icon: <Lock className="h-5 w-5 text-[#7C3AED]" />,
+              icon: <Lock className="h-5 w-5 text-[#047857]" />,
               title: 'Promise Tracker & Trust Passport',
               desc: 'Track every customer commitment with escalation alerts alongside GDPR/CCPA consent and data-subject workflows.',
             },

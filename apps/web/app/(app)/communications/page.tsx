@@ -95,7 +95,7 @@ export default function CommunicationsPage() {
                 type="button"
                 onClick={() => setSelectedId(c.id)}
                 className={`w-full rounded-lg border p-3 text-left text-xs transition-colors ${
-                  activeConv?.id === c.id ? 'border-[#4F46E5] bg-indigo-50/50 dark:bg-indigo-950/30' : 'border-border hover:bg-muted/40'
+                  activeConv?.id === c.id ? 'border-[#B45309] bg-amber-50/50 dark:bg-amber-950/30' : 'border-border hover:bg-muted/40'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">

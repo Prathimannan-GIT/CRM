@@ -59,14 +59,14 @@ export default function ForgotPasswordPage() {
               <p className="mt-1 font-mono break-all">{devResetToken}</p>
               <Link
                 href={`/reset-password?token=${encodeURIComponent(devResetToken)}`}
-                className="mt-2 inline-block font-medium text-[#4F46E5] hover:underline"
+                className="mt-2 inline-block font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline"
               >
                 Continue to Reset Password →
               </Link>
             </div>
           )}
           <div className="mt-4 text-center text-xs">
-            <Link href="/login" className="text-[#4F46E5] hover:underline">
+            <Link href="/login" className="text-[#B45309] dark:text-[#F59E0B] hover:underline">
               Back to Sign In
             </Link>
           </div>
