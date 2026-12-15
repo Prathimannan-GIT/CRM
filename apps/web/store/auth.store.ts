@@ -23,6 +23,12 @@ export interface OrgSummary {
     status: string;
     plan?: { code: string; name: string };
   } | null;
+  department?: {
+    id: string;
+    name: string;
+    code: string;
+    enabledModulesJson?: string[] | null;
+  } | null;
 }
 
 export interface AuthUser {

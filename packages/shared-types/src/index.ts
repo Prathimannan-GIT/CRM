@@ -431,3 +431,69 @@ export const SAAS_PLANS = [
   },
 ] as const;
 
+export const CRM_SIDEBAR_MODULES = [
+  { key: 'dashboard', label: 'Executive Dashboard', group: 'Overview' },
+  { key: 'ai', label: 'ZARA AI Intelligence', group: 'Overview' },
+  { key: 'leads', label: 'Leads', group: 'Core CRM' },
+  { key: 'customers', label: 'Customers & Accounts', group: 'Core CRM' },
+  { key: 'sales', label: 'Sales Pipeline & Deals', group: 'Core CRM' },
+  { key: 'tasks', label: 'Tasks & Projects', group: 'Core CRM' },
+  { key: 'calendar', label: 'Calendar & Appointments', group: 'Core CRM' },
+  { key: 'marketing', label: 'Marketing Campaigns', group: 'Operations' },
+  { key: 'support', label: 'Support & Knowledge Base', group: 'Operations' },
+  { key: 'finance', label: 'Finance & Billing', group: 'Operations' },
+  { key: 'documents', label: 'Documents & Contracts', group: 'Operations' },
+  { key: 'communications', label: 'Communication Hub', group: 'Operations' },
+  { key: 'inventory', label: 'Inventory & Orders', group: 'Operations' },
+  { key: 'reports', label: 'Reports & BI', group: 'Operations' },
+  { key: 'workflows', label: 'Workflows & Automation', group: 'Operations' },
+  { key: 'intelligence', label: 'ZARA Signature Intelligence Suite', group: 'Intelligence' },
+  { key: 'integrations', label: 'Integrations & API', group: 'Platform' },
+] as const;
+
+export type CrmSidebarModuleKey = (typeof CRM_SIDEBAR_MODULES)[number]['key'];
+
+export const DEPARTMENT_MODULE_PRESETS: Array<{
+  id: string;
+  label: string;
+  description: string;
+  modules: CrmSidebarModuleKey[] | null;
+}> = [
+  {
+    id: 'ALL',
+    label: 'All Org Menus (Default)',
+    description: 'Inherit every module enabled for the organization.',
+    modules: null,
+  },
+  {
+    id: 'SALES',
+    label: 'Sales Team',
+    description: 'Focused on leads, accounts, deal pipeline, tasks, calendar, and reports.',
+    modules: ['dashboard', 'ai', 'leads', 'customers', 'sales', 'tasks', 'calendar', 'documents', 'communications', 'reports'],
+  },
+  {
+    id: 'SUPPORT',
+    label: 'Support & Service',
+    description: 'Focused on support tickets, customer profiles, tasks, calendar, and comms.',
+    modules: ['dashboard', 'ai', 'customers', 'support', 'tasks', 'calendar', 'communications', 'documents', 'reports'],
+  },
+  {
+    id: 'MARKETING',
+    label: 'Marketing & Growth',
+    description: 'Focused on campaigns, leads, customers, communications, and analytics.',
+    modules: ['dashboard', 'ai', 'leads', 'customers', 'marketing', 'communications', 'calendar', 'reports'],
+  },
+  {
+    id: 'FINANCE',
+    label: 'Finance & Accounts',
+    description: 'Focused on billing, invoices, customers, inventory orders, and revenue reports.',
+    modules: ['dashboard', 'customers', 'sales', 'finance', 'documents', 'inventory', 'reports', 'intelligence'],
+  },
+  {
+    id: 'OPERATIONS',
+    label: 'Operations & Delivery',
+    description: 'Focused on project tasks, calendar, inventory, documents, support, and workflows.',
+    modules: ['dashboard', 'customers', 'tasks', 'calendar', 'documents', 'inventory', 'support', 'workflows'],
+  },
+];
+

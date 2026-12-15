@@ -165,14 +165,15 @@ model OrganizationBranch {
 }
 
 model Department {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  name           String   @db.VarChar(120)
-  code           String   @db.VarChar(40)
-  description    String?  @db.Text
-  managerUserId  String?  @map("manager_user_id") @db.Uuid
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id                 String   @id @default(uuid()) @db.Uuid
+  organizationId     String   @map("organization_id") @db.Uuid
+  name               String   @db.VarChar(120)
+  code               String   @db.VarChar(40)
+  description        String?  @db.Text
+  managerUserId      String?  @map("manager_user_id") @db.Uuid
+  enabledModulesJson Json?    @map("enabled_modules_json")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
 
   organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   memberships  OrganizationMembership[]

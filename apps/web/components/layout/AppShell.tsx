@@ -62,6 +62,7 @@ interface NavItem {
   label: string;
   icon: React.ReactNode;
   moduleKey?: string;
+  deptModuleKey?: string;
   perm?: string;
 }
 
@@ -70,7 +71,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
-  const { user, accessToken, organizations, activeOrgId, setActiveOrgId, clearSession } = useAuthStore();
+  const {
+    user,
+    accessToken,
+    organizations,
+    activeOrgId,
+    setActiveOrgId,
+    setOrganizations,
+    clearSession,
+  } = useAuthStore();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -107,10 +116,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [organizations, activeOrgId],
   );
 
+  const { data: meData } = useQuery({
+    queryKey: ['auth-me', accessToken],
+    queryFn: () => apiRequest<{ organizations: typeof organizations }>('/auth/me', { skipOrgHeader: true }),
+    enabled: Boolean(accessToken),
+    staleTime: 30_000,
+  });
+
+  useEffect(() => {
+    if (meData?.organizations) {
+      setOrganizations(meData.organizations);
+    }
+  }, [meData, setOrganizations]);
+
   const perms = useMemo(() => new Set(activeOrg?.permissions || []), [activeOrg]);
   const terminology = useMemo(() => activeOrg?.settings?.terminologyJson || {}, [activeOrg]);
   const enabledModules = useMemo(() => {
     const list = activeOrg?.settings?.enabledModulesJson;
+    return Array.isArray(list) && list.length > 0 ? new Set(list) : null;
+  }, [activeOrg]);
+  const deptModules = useMemo(() => {
+    const list = activeOrg?.department?.enabledModulesJson;
     return Array.isArray(list) && list.length > 0 ? new Set(list) : null;
   }, [activeOrg]);
 
@@ -162,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {
         title: 'Overview',
         items: [
-          { href: '/dashboard', label: 'Executive Dashboard', icon: <BarChart3 className="h-4 w-4" />, perm: PERMISSIONS.DASHBOARD_VIEW },
+          { href: '/dashboard', label: 'Executive Dashboard', icon: <BarChart3 className="h-4 w-4" />, deptModuleKey: 'dashboard', perm: PERMISSIONS.DASHBOARD_VIEW },
           { href: '/ai', label: 'ZARA AI Intelligence', icon: <Bot className="h-4 w-4" />, moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
         ],
       },
@@ -192,15 +218,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {
         title: 'ZARA Signature Suite',
         items: [
-          { href: '/intelligence/business-twin', label: 'Business Twin', icon: <Network className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
-          { href: '/intelligence/promises', label: 'Promise Tracker', icon: <UserCheck className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
-          { href: '/intelligence/friction-radar', label: 'Friction Radar', icon: <Radar className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
-          { href: '/intelligence/what-if', label: 'What-If Lab', icon: <FlaskConical className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
-          { href: '/intelligence/health-effort', label: 'Health & Effort Meter', icon: <HeartPulse className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
-          { href: '/intelligence/revenue-leakage', label: 'Revenue Leakage', icon: <TrendingDown className="h-4 w-4" />, perm: PERMISSIONS.FINANCE_VIEW },
-          { href: '/intelligence/continuity', label: 'Knowledge Continuity', icon: <BookOpen className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
-          { href: '/intelligence/trust-passport', label: 'Trust Passport', icon: <ShieldCheck className="h-4 w-4" />, perm: PERMISSIONS.PRIVACY_MANAGE },
-          { href: '/intelligence/decisions', label: 'Decision Journal', icon: <Sparkles className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/business-twin', label: 'Business Twin', icon: <Network className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/promises', label: 'Promise Tracker', icon: <UserCheck className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/friction-radar', label: 'Friction Radar', icon: <Radar className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/what-if', label: 'What-If Lab', icon: <FlaskConical className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/health-effort', label: 'Health & Effort Meter', icon: <HeartPulse className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/revenue-leakage', label: 'Revenue Leakage', icon: <TrendingDown className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.FINANCE_VIEW },
+          { href: '/intelligence/continuity', label: 'Knowledge Continuity', icon: <BookOpen className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+          { href: '/intelligence/trust-passport', label: 'Trust Passport', icon: <ShieldCheck className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.PRIVACY_MANAGE },
+          { href: '/intelligence/decisions', label: 'Decision Journal', icon: <Sparkles className="h-4 w-4" />, deptModuleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
         ],
       },
       {
@@ -223,11 +249,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         items: g.items.filter((item) => {
           if (item.perm && !perms.has(item.perm)) return false;
           if (item.moduleKey && enabledModules && !enabledModules.has(item.moduleKey)) return false;
+          const deptKey = item.deptModuleKey ?? item.moduleKey;
+          if (deptKey && deptModules && !deptModules.has(deptKey)) return false;
           return true;
         }),
       }))
       .filter((g) => g.items.length > 0);
-  }, [perms, enabledModules, terminology, user?.isPlatformAdmin]);
+  }, [perms, enabledModules, deptModules, terminology, user?.isPlatformAdmin]);
 
   const handleLogout = async (allDevices = false) => {
     try {
@@ -340,7 +368,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <p className="mt-0.5 truncate text-[11px]">
               {activeOrg?.industryCode?.replace(/_/g, ' ') || 'Setup Required'}
+              {activeOrg?.department ? ` · ${activeOrg.department.name}` : ''}
             </p>
+            {deptModules && (
+              <p className="mt-1 truncate text-[10px] font-medium text-red-400">
+                Department Menu Filter: {deptModules.size} modules
+              </p>
+            )}
           </div>
         )}
       </aside>
@@ -602,16 +636,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
-                { label: 'Create a Lead', href: '/leads', perm: PERMISSIONS.LEADS_CREATE },
-                { label: 'Add a Customer', href: '/customers', perm: PERMISSIONS.CUSTOMERS_CREATE },
-                { label: 'Create a Task', href: '/tasks', perm: PERMISSIONS.TASKS_MANAGE },
-                { label: 'Create an Invoice', href: '/finance', perm: PERMISSIONS.FINANCE_MANAGE },
-                { label: 'Open Reports & BI', href: '/reports', perm: PERMISSIONS.REPORTS_VIEW },
-                { label: 'Ask Zyra AI', href: '/ai', perm: PERMISSIONS.AI_USE },
+                { label: 'Create a Lead', href: '/leads', moduleKey: 'leads', perm: PERMISSIONS.LEADS_CREATE },
+                { label: 'Add a Customer', href: '/customers', moduleKey: 'customers', perm: PERMISSIONS.CUSTOMERS_CREATE },
+                { label: 'Create a Task', href: '/tasks', moduleKey: 'tasks', perm: PERMISSIONS.TASKS_MANAGE },
+                { label: 'Create an Invoice', href: '/finance', moduleKey: 'finance', perm: PERMISSIONS.FINANCE_MANAGE },
+                { label: 'Open Reports & BI', href: '/reports', moduleKey: 'reports', perm: PERMISSIONS.REPORTS_VIEW },
+                { label: 'Ask ZARA AI', href: '/ai', moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
                 { label: 'Open Settings', href: '/settings/organization', perm: PERMISSIONS.DASHBOARD_VIEW },
-                { label: 'Check Friction Radar', href: '/intelligence/friction-radar', perm: PERMISSIONS.INTELLIGENCE_VIEW },
+                { label: 'Check Friction Radar', href: '/intelligence/friction-radar', moduleKey: 'intelligence', perm: PERMISSIONS.INTELLIGENCE_VIEW },
               ]
-                .filter((cmd) => !cmd.perm || perms.has(cmd.perm))
+                .filter((cmd) => {
+                  if (cmd.perm && !perms.has(cmd.perm)) return false;
+                  if (cmd.moduleKey && deptModules && !deptModules.has(cmd.moduleKey)) return false;
+                  return true;
+                })
                 .map((cmd) => (
                   <button
                     key={cmd.label}

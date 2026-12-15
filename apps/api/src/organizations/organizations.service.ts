@@ -5,11 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  CRM_SIDEBAR_MODULES,
   INDUSTRY_DNA_PACKS,
   PERMISSIONS,
   SAAS_PLANS,
   SystemRoleCode,
 } from '@zara/shared-types';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { QueueService } from '../queue/queue.service';
 import { AuditService } from '../common/services/audit.service';
@@ -687,10 +689,69 @@ export class OrganizationsService {
     });
   }
 
-  async createDepartment(organizationId: string, dto: { name: string; code: string; description?: string }) {
+  private normalizeDepartmentModules(modules?: string[] | null): string[] | null {
+    if (modules === null || modules === undefined || !Array.isArray(modules)) {
+      return null;
+    }
+    const allowed = new Set<string>(CRM_SIDEBAR_MODULES.map((m) => m.key));
+    return Array.from(new Set(modules.filter((key): key is string => typeof key === 'string' && allowed.has(key))));
+  }
+
+  async createDepartment(
+    organizationId: string,
+    dto: { name: string; code: string; description?: string; enabledModules?: string[] | null },
+  ) {
+    const normalized = this.normalizeDepartmentModules(dto.enabledModules);
     return this.prisma.department.create({
-      data: { organizationId, name: dto.name, code: dto.code.toUpperCase(), description: dto.description },
+      data: {
+        organizationId,
+        name: dto.name.trim(),
+        code: dto.code.trim().toUpperCase(),
+        description: dto.description,
+        enabledModulesJson: normalized ? normalized : Prisma.DbNull,
+      },
     });
+  }
+
+  async updateDepartment(
+    organizationId: string,
+    actorUserId: string,
+    departmentId: string,
+    dto: { name?: string; description?: string; enabledModules?: string[] | null },
+  ) {
+    const dept = await this.prisma.department.findFirst({
+      where: { id: departmentId, organizationId },
+    });
+    if (!dept) {
+      throw new NotFoundException('Department not found');
+    }
+
+    const data: Prisma.DepartmentUpdateInput = {};
+    if (dto.name?.trim()) data.name = dto.name.trim();
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.enabledModules !== undefined) {
+      const normalized = this.normalizeDepartmentModules(dto.enabledModules);
+      data.enabledModulesJson = normalized ? normalized : Prisma.DbNull;
+    }
+
+    const updated = await this.prisma.department.update({
+      where: { id: departmentId },
+      data,
+    });
+
+    await this.audit.log({
+      organizationId,
+      actorUserId,
+      action: 'DEPARTMENT_MODULES_UPDATED',
+      entityType: 'Department',
+      entityId: departmentId,
+      afterJson: {
+        name: updated.name,
+        enabledModulesJson: updated.enabledModulesJson,
+      },
+    });
+
+    return updated;
   }
 
   async listRolesAndPermissions(organizationId: string) {
@@ -749,6 +810,43 @@ export class OrganizationsService {
       data: { membershipId, roleId },
       include: { role: true },
     });
+  }
+
+  async assignMemberDepartment(
+    organizationId: string,
+    actorUserId: string,
+    membershipId: string,
+    departmentId: string | null,
+  ) {
+    const mem = await this.prisma.organizationMembership.findFirst({
+      where: { id: membershipId, organizationId },
+    });
+    if (!mem) throw new NotFoundException('Organization member not found');
+
+    const cleanDeptId = departmentId?.trim() || null;
+    if (cleanDeptId) {
+      const dept = await this.prisma.department.findFirst({
+        where: { id: cleanDeptId, organizationId },
+      });
+      if (!dept) throw new BadRequestException('Selected department does not belong to this organization');
+    }
+
+    const updated = await this.prisma.organizationMembership.update({
+      where: { id: membershipId },
+      data: { departmentId: cleanDeptId },
+      include: { department: true },
+    });
+
+    await this.audit.log({
+      organizationId,
+      actorUserId,
+      action: 'MEMBER_DEPARTMENT_UPDATED',
+      entityType: 'OrganizationMembership',
+      entityId: membershipId,
+      afterJson: { departmentId: cleanDeptId },
+    });
+
+    return updated;
   }
 
   async grantSupportAccess(organizationId: string, grantedByUserId: string, purpose: string, hours = 24) {

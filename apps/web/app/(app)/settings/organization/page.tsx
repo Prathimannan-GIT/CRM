@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, LogOut, Plus, Shield, UserPlus } from 'lucide-react';
+import { Check, Copy, LogOut, Plus, Shield, SlidersHorizontal, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
+import { CRM_SIDEBAR_MODULES, DEPARTMENT_MODULE_PRESETS } from '@zara/shared-types';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import { Badge, Button, Card, Input, Modal, PageHeader, PasswordInput, Select } from '@/components/ui/primitives';
@@ -12,7 +13,7 @@ import { formatDate } from '@/lib/utils';
 type OrgTab = 'ORG' | 'TEAM' | 'ROLES' | 'SECURITY' | 'AUDIT';
 
 export default function OrganizationSettingsPage() {
-  const { activeOrgId, clearSession } = useAuthStore();
+  const { activeOrgId, setOrganizations, clearSession } = useAuthStore();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<OrgTab>('ORG');
 
@@ -22,6 +23,12 @@ export default function OrganizationSettingsPage() {
   const [branchCode, setBranchCode] = useState('');
   const [deptName, setDeptName] = useState('');
   const [deptCode, setDeptCode] = useState('');
+  const [deptPresetId, setDeptPresetId] = useState('ALL');
+
+  // Department side menu modal
+  const [editingDept, setEditingDept] = useState<{ id: string; name: string; code: string } | null>(null);
+  const [deptInheritAll, setDeptInheritAll] = useState(true);
+  const [deptSelectedModules, setDeptSelectedModules] = useState<string[]>([]);
 
   // Org edit fields
   const [orgName, setOrgName] = useState('');
@@ -64,7 +71,7 @@ export default function OrganizationSettingsPage() {
         timezone: string;
         currencyCode: string;
         branches: Array<{ id: string; name: string; code: string }>;
-        departments: Array<{ id: string; name: string; code: string }>;
+        departments: Array<{ id: string; name: string; code: string; enabledModulesJson?: string[] | null }>;
         settings?: { gstEnabled: boolean; taxRegistrationNo?: string };
       }>(`/organizations/${activeOrgId}`);
       setOrgName(res.name);
@@ -85,6 +92,7 @@ export default function OrganizationSettingsPage() {
           id: string;
           status: string;
           user: { fullName: string; email: string };
+          department?: { id: string; name: string; code: string } | null;
           roleAssignments: Array<{ role: { id: string; name: string; code: string } }>;
         }>
       >(`/organizations/${activeOrgId}/members`),
@@ -245,19 +253,82 @@ export default function OrganizationSettingsPage() {
     },
   });
 
-  const createDeptMutation = useMutation({
-    mutationFn: () =>
-      apiRequest(`/organizations/${activeOrgId}/departments`, {
-        method: 'POST',
-        body: JSON.stringify({ name: deptName, code: deptCode }),
+  const refreshSessionOrgs = async () => {
+    try {
+      const me = await apiRequest<{ organizations: Parameters<typeof setOrganizations>[0] }>('/auth/me', {
+        skipOrgHeader: true,
+      });
+      if (me?.organizations) {
+        setOrganizations(me.organizations);
+      }
+      queryClient.invalidateQueries({ queryKey: ['auth-me'] });
+    } catch {
+      // Ignore background refresh error
+    }
+  };
+
+  const assignDeptMutation = useMutation({
+    mutationFn: ({ membershipId, departmentId }: { membershipId: string; departmentId: string }) =>
+      apiRequest(`/organizations/${activeOrgId}/members/${membershipId}/department`, {
+        method: 'PATCH',
+        body: JSON.stringify({ departmentId: departmentId || null }),
       }),
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['org-members'] });
+      await refreshSessionOrgs();
+      toast.success('Member department updated');
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to update department'),
+  });
+
+  const createDeptMutation = useMutation({
+    mutationFn: () => {
+      const preset = DEPARTMENT_MODULE_PRESETS.find((p) => p.id === deptPresetId);
+      return apiRequest(`/organizations/${activeOrgId}/departments`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: deptName,
+          code: deptCode,
+          enabledModules: preset?.modules ?? null,
+        }),
+      });
+    },
     onSuccess: () => {
       setDeptName('');
       setDeptCode('');
+      setDeptPresetId('ALL');
       queryClient.invalidateQueries({ queryKey: ['org-settings'] });
       toast.success('Department added');
     },
   });
+
+  const updateDeptModulesMutation = useMutation({
+    mutationFn: () =>
+      apiRequest(`/organizations/${activeOrgId}/departments/${editingDept!.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          enabledModules: deptInheritAll ? null : deptSelectedModules,
+        }),
+      }),
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['org-settings'] });
+      await refreshSessionOrgs();
+      toast.success('Department side-menu visibility saved');
+      setEditingDept(null);
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to save department menus'),
+  });
+
+  const openDeptMenuModal = (d: { id: string; name: string; code: string; enabledModulesJson?: string[] | null }) => {
+    setEditingDept({ id: d.id, name: d.name, code: d.code });
+    if (Array.isArray(d.enabledModulesJson) && d.enabledModulesJson.length > 0) {
+      setDeptInheritAll(false);
+      setDeptSelectedModules(d.enabledModulesJson);
+    } else {
+      setDeptInheritAll(true);
+      setDeptSelectedModules(CRM_SIDEBAR_MODULES.map((m) => m.key));
+    }
+  };
 
   const initMfa = async () => {
     const res = await apiRequest<{ secret: string; qrCodeDataUrl: string; backupCodes: string[] }>('/auth/mfa/setup', {
@@ -361,20 +432,47 @@ export default function OrganizationSettingsPage() {
             </Card>
 
             <Card className="p-5 space-y-3">
-              <h2 className="text-sm font-semibold">Departments ({org.departments.length})</h2>
-              <div className="flex gap-2">
-                <Input value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Department Name" />
-                <Input value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="Code" className="w-24" />
-                <Button size="sm" onClick={() => createDeptMutation.mutate()} disabled={!deptName || !deptCode}>
-                  <Plus className="h-3.5 w-3.5" />
-                </Button>
+              <div>
+                <h2 className="text-sm font-semibold">Departments ({org.departments.length})</h2>
+                <p className="text-[11px] text-muted-foreground">
+                  Choose which sidebar menus each department sees so teams focus only on what they need.
+                </p>
               </div>
-              {org.departments.map((d) => (
-                <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex justify-between">
-                  <span className="font-medium">{d.name}</span>
-                  <Badge variant="violet">{d.code}</Badge>
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <Input value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Department Name" />
+                  <Input value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="Code" className="w-24" />
+                  <Button size="sm" onClick={() => createDeptMutation.mutate()} disabled={!deptName || !deptCode}>
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
                 </div>
-              ))}
+                <Select value={deptPresetId} onChange={(e) => setDeptPresetId(e.target.value)} className="text-xs">
+                  {DEPARTMENT_MODULE_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      Starter Side-Menu Preset: {p.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              {org.departments.map((d) => {
+                const customCount = Array.isArray(d.enabledModulesJson) && d.enabledModulesJson.length > 0
+                  ? d.enabledModulesJson.length
+                  : null;
+                return (
+                  <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex flex-wrap items-center justify-between gap-2 transition-colors hover:border-[#DC2626]/40">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{d.name}</span>
+                      <Badge variant="default">{d.code}</Badge>
+                      <Badge variant={customCount ? 'primary' : 'success'}>
+                        {customCount ? `${customCount} Side Menus` : 'All Org Menus'}
+                      </Badge>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => openDeptMenuModal(d)}>
+                      <SlidersHorizontal className="h-3.5 w-3.5" /> Side Menus
+                    </Button>
+                  </div>
+                );
+              })}
             </Card>
           </div>
         </div>
@@ -415,6 +513,19 @@ export default function OrganizationSettingsPage() {
                   <p className="text-muted-foreground">{m.user.email}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {org?.departments && (
+                    <Select
+                      value={m.department?.id || ''}
+                      onChange={(e) => assignDeptMutation.mutate({ membershipId: m.id, departmentId: e.target.value })}
+                      className="h-8 w-44 text-xs"
+                      aria-label={`Department for ${m.user.fullName}`}
+                    >
+                      <option value="">No Department (All Menus)</option>
+                      {org.departments.map((d) => (
+                        <option key={d.id} value={d.id}>{d.name}</option>
+                      ))}
+                    </Select>
+                  )}
                   {rolesData?.roles && (
                     <Select
                       value={m.roleAssignments[0]?.role.id || ''}
@@ -576,7 +687,7 @@ export default function OrganizationSettingsPage() {
         open={userModalOpen}
         onClose={() => setUserModalOpen(false)}
         title="Create Team User Account"
-        description="Provision a login directly (verified immediately) or attach an existing ZYRA CRM user to this organization."
+        description="Provision a login directly (verified immediately) or attach an existing ZARA CRM user to this organization."
       >
         <div className="space-y-3">
           <div>
@@ -653,6 +764,118 @@ export default function OrganizationSettingsPage() {
               disabled={!newUserEmail.trim() || (!newUserName.trim() && !newUserPass) || createUserMutation.isPending}
             >
               {createUserMutation.isPending ? 'Creating...' : 'Create User Account'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(editingDept)}
+        onClose={() => setEditingDept(null)}
+        title={`Configure Side Menus — ${editingDept?.name || ''}`}
+        description="Control which CRM modules appear in the left sidebar for users assigned to this department."
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Quick Department Presets
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {DEPARTMENT_MODULE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    if (preset.modules === null) {
+                      setDeptInheritAll(true);
+                      setDeptSelectedModules(CRM_SIDEBAR_MODULES.map((m) => m.key));
+                    } else {
+                      setDeptInheritAll(false);
+                      setDeptSelectedModules([...preset.modules]);
+                    }
+                  }}
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    (preset.modules === null && deptInheritAll) ||
+                    (preset.modules !== null &&
+                      !deptInheritAll &&
+                      preset.modules.length === deptSelectedModules.length &&
+                      preset.modules.every((k) => deptSelectedModules.includes(k)))
+                      ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                      : 'border-border bg-background hover:border-[#DC2626]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 rounded-lg border border-border p-3 text-xs cursor-pointer hover:border-[#DC2626]">
+            <input
+              type="checkbox"
+              checked={deptInheritAll}
+              onChange={(e) => {
+                setDeptInheritAll(e.target.checked);
+                if (!e.target.checked && deptSelectedModules.length === 0) {
+                  setDeptSelectedModules(['dashboard', 'tasks', 'calendar']);
+                }
+              }}
+            />
+            <div>
+              <p className="font-semibold">Show All Organization Menus (Default / Inherit)</p>
+              <p className="text-[11px] text-muted-foreground">
+                Uncheck to restrict this department&apos;s sidebar to only the selected modules below.
+              </p>
+            </div>
+          </label>
+
+          {!deptInheritAll && (
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Selected Sidebar Modules ({deptSelectedModules.length} of {CRM_SIDEBAR_MODULES.length})
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto rounded-lg border border-border p-2.5 text-xs">
+                {CRM_SIDEBAR_MODULES.map((mod) => {
+                  const checked = deptSelectedModules.includes(mod.key);
+                  return (
+                    <label
+                      key={mod.key}
+                      className="flex items-center gap-2 rounded-md p-1.5 hover:bg-muted cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setDeptSelectedModules((prev) => Array.from(new Set([...prev, mod.key])));
+                          } else {
+                            setDeptSelectedModules((prev) => prev.filter((k) => k !== mod.key));
+                          }
+                        }}
+                      />
+                      <span className="truncate font-medium">{mod.label}</span>
+                      <span className="ml-auto text-[10px] text-muted-foreground">{mod.group}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {deptSelectedModules.length === 0 && (
+                <p className="text-xs text-[#DC2626] font-medium">
+                  Select at least 1 sidebar module, or check &ldquo;Show All Organization Menus&rdquo;.
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="outline" onClick={() => setEditingDept(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => updateDeptModulesMutation.mutate()}
+              disabled={(!deptInheritAll && deptSelectedModules.length === 0) || updateDeptModulesMutation.isPending}
+            >
+              {updateDeptModulesMutation.isPending ? 'Saving...' : 'Save Side Menus'}
             </Button>
           </div>
         </div>

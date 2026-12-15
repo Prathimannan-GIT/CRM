@@ -122,10 +122,26 @@ export class OrganizationsController {
   @RequirePermissions(PERMISSIONS.EMPLOYEES_MANAGE)
   async createDepartment(
     @CurrentTenant() tenant: TenantContext,
-    @Body() body: { name: string; code: string; description?: string },
+    @Body() body: { name: string; code: string; description?: string; enabledModules?: string[] | null },
   ) {
     const data = await this.orgService.createDepartment(tenant.organizationId, body);
     return { message: 'Department created', data };
+  }
+
+  @Patch(':id/departments/:departmentId')
+  @RequirePermissions(PERMISSIONS.EMPLOYEES_MANAGE)
+  async updateDepartment(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('departmentId') departmentId: string,
+    @Body() body: { name?: string; description?: string; enabledModules?: string[] | null },
+  ) {
+    const data = await this.orgService.updateDepartment(
+      tenant.organizationId,
+      tenant.userId,
+      departmentId,
+      body,
+    );
+    return { message: 'Department configuration updated', data };
   }
 
   @Get(':id/roles')
@@ -154,6 +170,22 @@ export class OrganizationsController {
   ) {
     const data = await this.orgService.assignMemberRole(tenant.organizationId, membershipId, roleId);
     return { message: 'Member role updated', data };
+  }
+
+  @Patch(':id/members/:membershipId/department')
+  @RequirePermissions(PERMISSIONS.EMPLOYEES_MANAGE)
+  async assignDepartment(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('membershipId') membershipId: string,
+    @Body('departmentId') departmentId: string | null,
+  ) {
+    const data = await this.orgService.assignMemberDepartment(
+      tenant.organizationId,
+      tenant.userId,
+      membershipId,
+      departmentId ?? null,
+    );
+    return { message: 'Member department updated', data };
   }
 
   @Post(':id/support-access')

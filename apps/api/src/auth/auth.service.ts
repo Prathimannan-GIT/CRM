@@ -513,6 +513,9 @@ export class AuthService {
             subscriptions: { include: { plan: true }, orderBy: { createdAt: 'desc' }, take: 1 },
           },
         },
+        department: {
+          select: { id: true, name: true, code: true, enabledModulesJson: true },
+        },
         roleAssignments: {
           include: {
             role: {
@@ -543,6 +546,16 @@ export class AuthService {
         status: m.organization.status,
         settings: m.organization.settings,
         subscription: m.organization.subscriptions[0] ?? null,
+        department: m.department
+          ? {
+              id: m.department.id,
+              name: m.department.name,
+              code: m.department.code,
+              enabledModulesJson: Array.isArray(m.department.enabledModulesJson)
+                ? (m.department.enabledModulesJson as string[])
+                : null,
+            }
+          : null,
         roles,
         permissions,
       };
