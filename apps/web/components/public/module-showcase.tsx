@@ -137,3 +137,4 @@ export function ModuleShowcasePage({ spec }: { spec: ProductModuleSpec }) {
     </div>
   );
 }
+

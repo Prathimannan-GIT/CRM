@@ -620,7 +620,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       setCmdOpen(false);
                       router.push(cmd.href);
                     }}
-                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs font-medium hover:border-[#B45309] hover:bg-muted text-left"
+                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs font-medium hover:border-[#DC2626] hover:bg-muted text-left"
                   >
                     <span>{cmd.label}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />

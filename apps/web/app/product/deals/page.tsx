@@ -4,3 +4,4 @@ import { PRODUCT_MODULE_SPECS } from '@/data/site-content';
 export default function DealsProductPage() {
   return <ModuleShowcasePage spec={PRODUCT_MODULE_SPECS.deals} />;
 }
+

@@ -134,7 +134,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 px-4 py-10">
+    <div className="min-h-screen bg-white dark:bg-[#0A0A0A] px-4 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between gap-3">
           <ZaraLogo size="md" showTagline />
