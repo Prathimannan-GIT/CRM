@@ -467,5 +467,87 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
     expect(loginEmp.body.data.accessToken).toBeTruthy();
     expect(loginEmp.body.data.organizations[0].roles).toContain('SALES_EXECUTIVE');
   });
+
+  it('9. Configures department-specific sidebar modules, assigns member, and isolates cross-tenant edits', async () => {
+    const deptCode = `SUP_${Date.now().toString().slice(-4)}`;
+    const deptRes = await request(app.getHttpServer())
+      .post(`/api/v1/organizations/${orgAId}/departments`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({
+        name: 'Customer Care Desk',
+        code: deptCode,
+        enabledModules: ['dashboard', 'support', 'tasks'],
+      })
+      .expect(201);
+    const deptId = deptRes.body.data.id;
+    expect(deptRes.body.data.enabledModulesJson).toEqual(['dashboard', 'support', 'tasks']);
+
+    const patchedDept = await request(app.getHttpServer())
+      .patch(`/api/v1/organizations/${orgAId}/departments/${deptId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({
+        enabledModules: ['dashboard', 'support', 'tasks', 'communications'],
+      })
+      .expect(200);
+    expect(patchedDept.body.data.enabledModulesJson).toEqual(['dashboard', 'support', 'tasks', 'communications']);
+
+    const empEmail = `dept-emp-${Date.now()}@example.com`;
+    const empPass = 'DeptUserPass!2026';
+    const createdEmp = await request(app.getHttpServer())
+      .post(`/api/v1/organizations/${orgAId}/members`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({
+        fullName: 'Support Agent One',
+        email: empEmail,
+        password: empPass,
+        roleCode: 'SUPPORT_EXECUTIVE',
+        sendWelcomeEmail: false,
+      })
+      .expect(201);
+    expect(createdEmp.body.data.createdNewUser).toBe(true);
+
+    const membersRes = await request(app.getHttpServer())
+      .get(`/api/v1/organizations/${orgAId}/members`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .expect(200);
+    const targetMember = (membersRes.body.data as Array<{ id: string; user: { email: string } }>).find(
+      (m) => m.user.email === empEmail,
+    );
+    expect(targetMember).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/organizations/${orgAId}/members/${targetMember!.id}/department`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({ departmentId: deptId })
+      .expect(200);
+
+    const empLogin = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: empEmail, password: empPass })
+      .expect(201);
+    const meRes = await request(app.getHttpServer())
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${empLogin.body.data.accessToken}`)
+      .expect(200);
+    expect(meRes.body.data.organizations[0].department.id).toBe(deptId);
+    expect(meRes.body.data.organizations[0].department.enabledModulesJson).toEqual([
+      'dashboard',
+      'support',
+      'tasks',
+      'communications',
+    ]);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/organizations/${orgAId}/departments/${deptId}`)
+      .set('Authorization', `Bearer ${orgBToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({ enabledModules: ['dashboard'] })
+      .expect(403);
+  });
 });
 

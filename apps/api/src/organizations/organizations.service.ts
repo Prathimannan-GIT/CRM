@@ -745,7 +745,7 @@ export class OrganizationsService {
       action: 'DEPARTMENT_MODULES_UPDATED',
       entityType: 'Department',
       entityId: departmentId,
-      afterJson: {
+      details: {
         name: updated.name,
         enabledModulesJson: updated.enabledModulesJson,
       },
@@ -843,7 +843,7 @@ export class OrganizationsService {
       action: 'MEMBER_DEPARTMENT_UPDATED',
       entityType: 'OrganizationMembership',
       entityId: membershipId,
-      afterJson: { departmentId: cleanDeptId },
+      details: { departmentId: cleanDeptId },
     });
 
     return updated;

@@ -462,7 +462,7 @@ export default function OrganizationSettingsPage() {
                   <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex flex-wrap items-center justify-between gap-2 transition-colors hover:border-[#DC2626]/40">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{d.name}</span>
-                      <Badge variant="default">{d.code}</Badge>
+                      <Badge variant="neutral">{d.code}</Badge>
                       <Badge variant={customCount ? 'primary' : 'success'}>
                         {customCount ? `${customCount} Side Menus` : 'All Org Menus'}
                       </Badge>
