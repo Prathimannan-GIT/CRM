@@ -36,6 +36,7 @@ async function bootstrapCloudApi() {
     } else {
       console.log(`[ZARA CLOUD] Database already initialized (${planCount} plans). Syncing baseline RBAC permissions...`);
       await syncBaselinePermissions(prisma);
+      await ensureHorizonDemoSample(prisma);
     }
   } finally {
     await prisma.$disconnect();
@@ -47,6 +48,131 @@ async function bootstrapCloudApi() {
     stdio: 'inherit',
   });
   api.on('exit', (code) => process.exit(code ?? 0));
+}
+
+async function ensureHorizonDemoSample(prisma) {
+  try {
+    const horizon = await prisma.organization.findUnique({ where: { slug: 'horizon-builders' } });
+    if (!horizon) return;
+    const oppCount = await prisma.opportunity.count({ where: { organizationId: horizon.id } });
+    if (oppCount > 0) return;
+
+    const [pipeline, cust, branch, dept, owner, alex] = await Promise.all([
+      prisma.pipeline.findFirst({ where: { organizationId: horizon.id }, include: { stages: { orderBy: { sortOrder: 'asc' } } } }),
+      prisma.customer.findFirst({ where: { organizationId: horizon.id } }),
+      prisma.organizationBranch.findFirst({ where: { organizationId: horizon.id } }),
+      prisma.department.findFirst({ where: { organizationId: horizon.id } }),
+      prisma.user.findUnique({ where: { email: 'owner@horizonbuilders.in' } }),
+      prisma.user.findUnique({ where: { email: 'alex@apexcloud.io' } }),
+    ]);
+    if (!cust || !owner) return;
+
+    const now = new Date();
+    if (pipeline && pipeline.stages.length > 0) {
+      await prisma.opportunity.create({
+        data: {
+          organizationId: horizon.id,
+          customerId: cust.id,
+          pipelineId: pipeline.id,
+          stageId: pipeline.stages[Math.min(2, pipeline.stages.length - 1)].id,
+          title: 'Skyline Elevated Station Civil Package II',
+          value: 8500000,
+          probability: 60,
+          status: 'OPEN',
+          assignedToUserId: (alex || owner).id,
+          departmentId: dept ? dept.id : null,
+          branchId: branch ? branch.id : null,
+          expectedCloseDate: new Date(now.getTime() + 28 * 86400_000),
+        },
+      });
+    }
+    if ((await prisma.task.count({ where: { organizationId: horizon.id } })) === 0) {
+      await prisma.task.create({
+        data: {
+          organizationId: horizon.id,
+          customerId: cust.id,
+          departmentId: dept ? dept.id : null,
+          title: 'Submit Structural BOQ & Concrete Test Certificates',
+          priority: 'HIGH',
+          status: 'IN_PROGRESS',
+          dueDate: new Date(now.getTime() + 4 * 86400_000),
+          assignedToUserId: (alex || owner).id,
+          createdByUserId: owner.id,
+        },
+      });
+    }
+    if ((await prisma.supportTicket.count({ where: { organizationId: horizon.id } })) === 0) {
+      await prisma.supportTicket.create({
+        data: {
+          organizationId: horizon.id,
+          ticketNumber: 'HB-TKT-201',
+          customerId: cust.id,
+          categoryName: 'Site Inspection',
+          priorityLevel: 'HIGH',
+          status: 'OPEN',
+          subject: 'Crane access clearance for night shift pour',
+          description: 'Need municipal gate pass and safety sign-off before Friday site pour.',
+          assignedToUserId: owner.id,
+          slaDueAt: new Date(now.getTime() + 18 * 3600_000),
+        },
+      });
+    }
+    if ((await prisma.campaign.count({ where: { organizationId: horizon.id } })) === 0) {
+      await prisma.campaign.create({
+        data: {
+          organizationId: horizon.id,
+          name: 'Q2 Infrastructure EPC Contractor Briefing',
+          channel: 'EMAIL',
+          status: 'ACTIVE',
+          budget: 150000,
+          actualSpend: 62000,
+          attributedRev: 2400000,
+          subject: 'Horizon Builders Turnkey Structural Execution Capability Deck',
+          content: 'Share our ISO-certified metro & commercial structural engineering portfolio.',
+        },
+      });
+    }
+    if ((await prisma.customerCommitment.count({ where: { organizationId: horizon.id } })) === 0) {
+      await prisma.customerCommitment.create({
+        data: {
+          organizationId: horizon.id,
+          customerId: cust.id,
+          responsibleUserId: owner.id,
+          title: 'Deliver rebar batch test QA sign-off for Pier 14',
+          type: 'DELIVERY',
+          priority: 'HIGH',
+          status: 'ACTIVE',
+          source: 'Weekly Site Sync',
+          dueDate: new Date(now.getTime() + 2 * 86400_000),
+        },
+      });
+    }
+    if ((await prisma.conversation.count({ where: { organizationId: horizon.id } })) === 0) {
+      await prisma.conversation.create({
+        data: {
+          organizationId: horizon.id,
+          customerId: cust.id,
+          channelType: 'EMAIL',
+          subject: 'BOQ Clarification · Pier 14 Foundation Package',
+          status: 'OPEN',
+          assignedToUserId: owner.id,
+          participants: { create: [{ externalHandle: 'procurement@skylinemetro.example', role: 'CUSTOMER' }] },
+          messages: {
+            create: [
+              {
+                organizationId: horizon.id,
+                senderType: 'CUSTOMER',
+                body: 'Please share updated GST invoice schedule alongside revised steel reinforcement BOQ.',
+                deliveryStatus: 'DELIVERED',
+              },
+            ],
+          },
+        },
+      });
+    }
+  } catch (err) {
+    console.warn('[ZARA CLOUD] Horizon backfill notice:', err.message || err);
+  }
 }
 
 async function syncBaselinePermissions(prisma) {

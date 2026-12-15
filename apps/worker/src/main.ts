@@ -18,6 +18,26 @@ function decryptSecret(cipherText: string): string {
   return Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]).toString('utf8');
 }
 
+function inferTransport(rawTransport: unknown, host?: string): 'SMTP' | 'BREVO_API' | 'RESEND_API' {
+  const h = (host || '').trim().toLowerCase();
+  if (rawTransport === 'BREVO_API' || h === 'api.brevo.com') return 'BREVO_API';
+  if (rawTransport === 'RESEND_API' || h === 'api.resend.com') return 'RESEND_API';
+  return 'SMTP';
+}
+
+function extractMailCfg(cfg: Record<string, unknown>, pass: string | undefined) {
+  const rawHost = typeof cfg.host === 'string' ? cfg.host.trim() : '';
+  const transport = inferTransport(cfg.transport, rawHost);
+  const host = rawHost || (transport === 'BREVO_API' ? 'api.brevo.com' : transport === 'RESEND_API' ? 'api.resend.com' : '');
+  if (transport === 'SMTP' && !host) return null;
+  if (transport !== 'SMTP' && !pass) return null;
+  const port = transport === 'SMTP' ? Number(cfg.port || 587) : 443;
+  const secure = transport === 'SMTP' ? Boolean(cfg.secure) || port === 465 : true;
+  const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
+  const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
+  return { transport, host, port, secure, user, pass, from };
+}
+
 async function resolveSmtpForJob(organizationId?: string) {
   if (organizationId) {
     try {
@@ -26,16 +46,10 @@ async function resolveSmtpForJob(organizationId?: string) {
         include: { credentials: true },
       });
       const cfg = (orgIntg?.configJson || {}) as Record<string, unknown>;
-      const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
-      if (host) {
-        const port = Number(cfg.port || 587);
-        const secure = Boolean(cfg.secure) || port === 465;
-        const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
-        const passCred = orgIntg?.credentials.find((c) => c.keyName === 'pass');
-        const pass = passCred ? decryptSecret(passCred.encryptedVal) : undefined;
-        const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
-        return { host, port, secure, user, pass, from };
-      }
+      const passCred = orgIntg?.credentials.find((c) => c.keyName === 'pass');
+      const pass = passCred ? decryptSecret(passCred.encryptedVal) : undefined;
+      const orgCfg = extractMailCfg(cfg, pass);
+      if (orgCfg) return orgCfg;
     } catch {
       // Fall through to platform/env SMTP
     }
@@ -45,52 +59,98 @@ async function resolveSmtpForJob(organizationId?: string) {
     const platformCfg = await prisma.platformConfig.findUnique({ where: { key: 'SMTP' } });
     if (platformCfg) {
       const cfg = (platformCfg.valueJson || {}) as Record<string, unknown>;
-      const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
-      if (host) {
-        const port = Number(cfg.port || 587);
-        const secure = Boolean(cfg.secure) || port === 465;
-        const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
-        const pass = platformCfg.secretEnc ? decryptSecret(platformCfg.secretEnc) : undefined;
-        const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
-        return { host, port, secure, user, pass, from };
-      }
+      const pass = platformCfg.secretEnc ? decryptSecret(platformCfg.secretEnc) : undefined;
+      const platCfg = extractMailCfg(cfg, pass);
+      if (platCfg) return platCfg;
     }
   } catch {
     // Fall through cleanly
   }
 
   const host = process.env.SMTP_HOST?.trim();
-  if (!host) return null;
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
-  const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zyracrm.app';
-  return { host, port, secure, user, pass, from };
+  if (host) {
+    const port = Number(process.env.SMTP_PORT || 587);
+    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+    const user = process.env.SMTP_USER?.trim();
+    const pass = process.env.SMTP_PASS?.trim();
+    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zyracrm.app';
+    return { transport: inferTransport(undefined, host), host, port, secure, user, pass, from };
+  }
+
+  if (process.env.BREVO_API_KEY?.trim()) {
+    return {
+      transport: 'BREVO_API' as const,
+      host: 'api.brevo.com',
+      port: 443,
+      secure: true,
+      user: undefined,
+      pass: process.env.BREVO_API_KEY.trim(),
+      from: process.env.SMTP_FROM?.trim() || 'noreply@zyracrm.app',
+    };
+  }
+
+  if (process.env.RESEND_API_KEY?.trim()) {
+    return {
+      transport: 'RESEND_API' as const,
+      host: 'api.resend.com',
+      port: 443,
+      secure: true,
+      user: undefined,
+      pass: process.env.RESEND_API_KEY.trim(),
+      from: process.env.SMTP_FROM?.trim() || 'onboarding@resend.dev',
+    };
+  }
+
+  return null;
 }
 
 async function handleJob(jobName: string, payload: Record<string, unknown>): Promise<{ status?: string } | void> {
   if (jobName === 'send_email') {
     const orgId = payload.organizationId ? String(payload.organizationId) : undefined;
-    const smtp = await resolveSmtpForJob(orgId);
+    const mailCfg = await resolveSmtpForJob(orgId);
     const to = String(payload.to || '');
     const subject = String(payload.subject || '');
-    if (!smtp) {
-      console.warn(`[ZYRA WORKER] [AWAITING SMTP CONFIG] To=${to} | Subject="${subject}" — configure SMTP in Integrations or Super Admin.`);
+    const html = String(payload.html || '');
+    if (!mailCfg) {
+      console.warn(`[ZYRA WORKER] [AWAITING MAIL CONFIG] To=${to} | Subject="${subject}" — configure Brevo/Resend/SMTP.`);
       return { status: 'AWAITING_PROVIDER_CONFIG' };
     }
 
+    if (mailCfg.transport === 'BREVO_API') {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': mailCfg.pass || '', 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ sender: { name: 'Zyra CRM', email: mailCfg.from }, to: [{ email: to }], subject, htmlContent: html }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string };
+      if (!res.ok) throw new Error(json.message || `Brevo API error (${res.status})`);
+      console.log(`[ZYRA WORKER] [BREVO EMAIL SENT] To=${to} | MessageId=${json.messageId || 'ok'}`);
+      return { status: 'SENT' };
+    }
+
+    if (mailCfg.transport === 'RESEND_API') {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${mailCfg.pass || ''}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: mailCfg.from, to: [to], subject, html }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+      if (!res.ok) throw new Error(json.message || `Resend API error (${res.status})`);
+      console.log(`[ZYRA WORKER] [RESEND EMAIL SENT] To=${to} | MessageId=${json.id || 'ok'}`);
+      return { status: 'SENT' };
+    }
+
     const transporter = nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.secure,
-      auth: smtp.user ? { user: smtp.user, pass: smtp.pass || '' } : undefined,
+      host: mailCfg.host,
+      port: mailCfg.port,
+      secure: mailCfg.secure,
+      auth: mailCfg.user ? { user: mailCfg.user, pass: mailCfg.pass || '' } : undefined,
     });
     const info = await transporter.sendMail({
-      from: smtp.from,
+      from: mailCfg.from,
       to,
       subject,
-      html: String(payload.html || ''),
+      html,
     });
     console.log(`[ZYRA WORKER] [EMAIL SENT] To=${to} | MessageId=${info.messageId}`);
     return { status: 'SENT' };

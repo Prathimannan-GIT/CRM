@@ -12,9 +12,9 @@
 
 ### A. Before Starting Your Live Team Demo
 - **First Load Tip (Free Cloud Hosting):** On the live Render free plan, if nobody opens the app for ~15 minutes, the backend pauses to save energy. **Open `https://zara-crm-ten.vercel.app` 1 minute before your meeting** and sign in once—after that initial ~30–45 second wake-up, every module responds quickly.
-- **One-Time Mail Setup (Optional, for Real Emails):** Out of the box, ZYRA logs outgoing emails in the **Mail Delivery Outbox** (`/integrations` and `/admin`). To send real emails over Gmail, Brevo, SendGrid, or Mailtrap across **every login** (Invoices, Quotes, Reports, Campaigns, Comms Hub, Workflows, Invitations, Password Resets):
-  - **Company-level SMTP:** Sign in as Organization Owner → go to **Integrations** (`/integrations` → **Email SMTP & Outbox**) → pick a preset (Gmail/Brevo/Mailtrap), enter credentials, and click **Save & Test**.
-  - **Global Platform SMTP:** Sign in as `superadmin@zaracrm.io` → **Super Admin Console** (`/admin` → **Global SMTP & User Directory**) → configure fallback SMTP for signup verification, password resets, and any organization without custom SMTP.
+- **One-Time Mail Setup (For Sending Real Live Emails on Render Free Hosting):** Out of the box, ZYRA logs outgoing emails in the **Mail Delivery Outbox** (`/integrations` and `/admin`). Because Render Free web services block outbound TCP SMTP ports `465`/`587`, ZYRA supports **HTTPS Port 443 Cloud Email APIs (Brevo API & Resend API)** in addition to custom SMTP:
+  - **All-Companies Global Mail (Recommended — 2 Minutes):** Sign in as `superadmin@zaracrm.io` → **Super Admin Console** (`/admin` → **Platform Mail** tab) → select **Brevo API (Free Cloud)**, enter your verified Gmail address & free Brevo v3 API key (`xkeysib-...`), and click **Save Platform Mail Settings** & **Test**. Every company (`Apex Cloud`, `Horizon Builders`), signup verification, password reset, report email, invoice, quote, and campaign will immediately send live emails!
+  - **Per-Company Mail Override:** Sign in as an Organization Owner → **Integrations** (`/integrations` → **Configure Live Mail**) → connect **Brevo API**, **Resend API**, or custom **SMTP** (for local PC or paid hosting).
 - **Seeded Evaluation Logins — Each Login's Purpose & When to Use It:**
 
 > Quick-fill buttons for all **6 accounts** appear right on the `/login` screen (click any card to auto-fill credentials):

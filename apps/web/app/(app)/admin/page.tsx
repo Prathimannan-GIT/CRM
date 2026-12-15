@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Mail, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiRequest, ApiError } from '@/lib/api-client';
-import { Badge, Button, Card, Input, PageHeader, PasswordInput, StatCard } from '@/components/ui/primitives';
+import { Badge, Button, Card, Input, PageHeader, StatCard } from '@/components/ui/primitives';
+import { MailProviderFields, type MailTransport } from '@/components/mail/mail-provider-fields';
 import { formatDate } from '@/lib/utils';
 
 type AdminTab = 'TENANTS' | 'USERS' | 'MAIL' | 'PLANS';
@@ -14,14 +15,34 @@ export default function PlatformSuperAdminPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<AdminTab>('TENANTS');
 
-  // Platform SMTP state
-  const [smtpHost, setSmtpHost] = useState('');
-  const [smtpPort, setSmtpPort] = useState('587');
-  const [smtpSecure, setSmtpSecure] = useState(false);
+  // Platform Mail Relay state
+  const [mailTransport, setMailTransport] = useState<MailTransport>('BREVO_API');
+  const [smtpHost, setSmtpHost] = useState('api.brevo.com');
+  const [smtpPort, setSmtpPort] = useState('443');
+  const [smtpSecure, setSmtpSecure] = useState(true);
   const [smtpUser, setSmtpUser] = useState('');
   const [smtpPass, setSmtpPass] = useState('');
   const [smtpFrom, setSmtpFrom] = useState('');
   const [testEmail, setTestEmail] = useState('');
+
+  const handleTransportChange = (next: MailTransport) => {
+    setMailTransport(next);
+    if (next === 'BREVO_API') {
+      setSmtpHost('api.brevo.com');
+      setSmtpPort('443');
+      setSmtpSecure(true);
+    } else if (next === 'RESEND_API') {
+      setSmtpHost('api.resend.com');
+      setSmtpPort('443');
+      setSmtpSecure(true);
+    } else {
+      if (!smtpHost || smtpHost === 'api.brevo.com' || smtpHost === 'api.resend.com') {
+        setSmtpHost('smtp.gmail.com');
+      }
+      setSmtpPort('587');
+      setSmtpSecure(false);
+    }
+  };
 
   const { data } = useQuery({
     queryKey: ['platform-admin-overview'],
@@ -84,6 +105,7 @@ export default function PlatformSuperAdminPage() {
       const res = await apiRequest<{
         configured: boolean;
         source: string | null;
+        transport?: MailTransport;
         host: string;
         port: number;
         secure: boolean;
@@ -91,9 +113,10 @@ export default function PlatformSuperAdminPage() {
         fromEmail: string;
         hasPassword: boolean;
       }>('/admin/smtp', { skipOrgHeader: true });
-      if (!smtpHost && res.host) {
-        setSmtpHost(res.host);
-        setSmtpPort(String(res.port || 587));
+      if (res.configured) {
+        setMailTransport(res.transport || 'SMTP');
+        setSmtpHost(res.host || 'api.brevo.com');
+        setSmtpPort(String(res.port || 443));
         setSmtpSecure(Boolean(res.secure));
         setSmtpUser(res.user || '');
         setSmtpFrom(res.fromEmail || '');
@@ -151,15 +174,19 @@ export default function PlatformSuperAdminPage() {
     },
   });
 
+  const resolvedHost =
+    mailTransport === 'BREVO_API' ? 'api.brevo.com' : mailTransport === 'RESEND_API' ? 'api.resend.com' : smtpHost;
+
   const saveSmtpMutation = useMutation({
     mutationFn: () =>
       apiRequest('/admin/smtp', {
         method: 'POST',
         skipOrgHeader: true,
         body: JSON.stringify({
-          host: smtpHost,
-          port: Number(smtpPort || 587),
-          secure: smtpSecure,
+          transport: mailTransport,
+          host: resolvedHost,
+          port: mailTransport === 'SMTP' ? Number(smtpPort || 587) : 443,
+          secure: mailTransport === 'SMTP' ? smtpSecure : true,
           user: smtpUser,
           pass: smtpPass.trim() || undefined,
           fromEmail: smtpFrom || smtpUser,
@@ -168,9 +195,9 @@ export default function PlatformSuperAdminPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['platform-admin-smtp'] });
       setSmtpPass('');
-      toast.success('Platform SMTP saved for signups & password resets');
+      toast.success('Platform Mail relay saved for signups, resets & all org fallback');
     },
-    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to save SMTP'),
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to save mail settings'),
   });
 
   const testSmtpMutation = useMutation({
@@ -180,9 +207,10 @@ export default function PlatformSuperAdminPage() {
         skipOrgHeader: true,
         body: JSON.stringify({
           toEmail: testEmail,
-          host: smtpHost || undefined,
-          port: Number(smtpPort || 587),
-          secure: smtpSecure,
+          transport: mailTransport,
+          host: resolvedHost || undefined,
+          port: mailTransport === 'SMTP' ? Number(smtpPort || 587) : 443,
+          secure: mailTransport === 'SMTP' ? smtpSecure : true,
           user: smtpUser || undefined,
           pass: smtpPass.trim() || undefined,
           fromEmail: smtpFrom || smtpUser || undefined,
@@ -307,37 +335,46 @@ export default function PlatformSuperAdminPage() {
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#B45309]" /> Platform System SMTP Relay
+                <Mail className="h-4 w-4 text-[#B45309]" /> Platform Global Mail Relay
               </h2>
               <Badge variant={smtp?.configured ? 'success' : 'warning'}>
-                {smtp?.configured ? `Active (${smtp.source})` : 'Not Configured'}
+                {smtp?.configured ? `Active (${smtp.transport || 'SMTP'})` : 'Not Configured'}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Used for registration email verification, password reset links, and default organization fallback emails.
+              Used for registration email verification, password reset links, and global default email delivery for all companies.
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              <Input className="col-span-2" value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="SMTP Host (e.g. smtp.gmail.com)" />
-              <Input type="number" value={smtpPort} onChange={(e) => setSmtpPort(e.target.value)} placeholder="587" />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Input value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="SMTP Username" />
-              <PasswordInput value={smtpPass} onChange={(e) => setSmtpPass(e.target.value)} placeholder={smtp?.hasPassword ? 'Saved (blank to keep)' : 'App Password'} />
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <Input value={smtpFrom} onChange={(e) => setSmtpFrom(e.target.value)} placeholder="From Address (noreply@yourdomain.com)" />
-              <label className="flex items-center gap-1.5 text-xs whitespace-nowrap">
-                <input type="checkbox" checked={smtpSecure} onChange={(e) => setSmtpSecure(e.target.checked)} />
-                SSL (465)
-              </label>
-            </div>
-            <Button size="sm" onClick={() => saveSmtpMutation.mutate()} disabled={!smtpHost}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Save Platform SMTP
+            <MailProviderFields
+              transport={mailTransport}
+              onTransportChange={handleTransportChange}
+              host={smtpHost}
+              onHostChange={setSmtpHost}
+              port={smtpPort}
+              onPortChange={setSmtpPort}
+              secure={smtpSecure}
+              onSecureChange={setSmtpSecure}
+              user={smtpUser}
+              onUserChange={setSmtpUser}
+              pass={smtpPass}
+              onPassChange={setSmtpPass}
+              fromEmail={smtpFrom}
+              onFromEmailChange={setSmtpFrom}
+              hasSavedSecret={smtp?.hasPassword}
+            />
+            <Button
+              size="sm"
+              onClick={() => saveSmtpMutation.mutate()}
+              disabled={
+                saveSmtpMutation.isPending ||
+                (mailTransport === 'SMTP' ? !smtpHost : !(smtpFrom || smtpUser) || (!smtpPass.trim() && !smtp?.hasPassword))
+              }
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" /> Save Platform Mail Settings
             </Button>
 
             <div className="pt-3 border-t border-border flex gap-2">
               <Input type="email" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} placeholder="Test recipient email..." />
-              <Button size="sm" variant="outline" onClick={() => testSmtpMutation.mutate()} disabled={!testEmail}>
+              <Button size="sm" variant="outline" onClick={() => testSmtpMutation.mutate()} disabled={!testEmail || testSmtpMutation.isPending}>
                 <Send className="h-3.5 w-3.5" /> Test
               </Button>
             </div>

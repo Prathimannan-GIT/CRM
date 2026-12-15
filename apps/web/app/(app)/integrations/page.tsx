@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { API_BASE_URL, apiRequest, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import { Badge, Button, Card, Input, Modal, PageHeader, PasswordInput, Select } from '@/components/ui/primitives';
+import { MailProviderFields, type MailTransport } from '@/components/mail/mail-provider-fields';
 import { formatDate } from '@/lib/utils';
 
 interface IntegrationItem {
@@ -26,15 +27,35 @@ export default function IntegrationsPage() {
   const [whName, setWhName] = useState('');
   const [whUrl, setWhUrl] = useState('https://example.com/webhooks/zyra');
 
-  // SMTP setup & test state
+  // Mail relay setup & test state
   const [smtpOpen, setSmtpOpen] = useState(false);
-  const [smtpHost, setSmtpHost] = useState('smtp.gmail.com');
-  const [smtpPort, setSmtpPort] = useState('587');
-  const [smtpSecure, setSmtpSecure] = useState(false);
+  const [mailTransport, setMailTransport] = useState<MailTransport>('BREVO_API');
+  const [smtpHost, setSmtpHost] = useState('api.brevo.com');
+  const [smtpPort, setSmtpPort] = useState('443');
+  const [smtpSecure, setSmtpSecure] = useState(true);
   const [smtpUser, setSmtpUser] = useState('');
   const [smtpPass, setSmtpPass] = useState('');
-  const [smtpFrom, setSmtpFrom] = useState('');
+  const [smtpFrom, setSmtpFrom] = useState(user?.email || '');
   const [testToEmail, setTestToEmail] = useState(user?.email || '');
+
+  const handleTransportChange = (next: MailTransport) => {
+    setMailTransport(next);
+    if (next === 'BREVO_API') {
+      setSmtpHost('api.brevo.com');
+      setSmtpPort('443');
+      setSmtpSecure(true);
+    } else if (next === 'RESEND_API') {
+      setSmtpHost('api.resend.com');
+      setSmtpPort('443');
+      setSmtpSecure(true);
+    } else {
+      if (!smtpHost || smtpHost === 'api.brevo.com' || smtpHost === 'api.resend.com') {
+        setSmtpHost('smtp.gmail.com');
+      }
+      setSmtpPort('587');
+      setSmtpSecure(false);
+    }
+  };
 
   // Generic integration modal
   const [editingProvider, setEditingProvider] = useState<IntegrationItem | null>(null);
@@ -54,6 +75,7 @@ export default function IntegrationsPage() {
         configured: boolean;
         source: string | null;
         status: string;
+        transport?: MailTransport;
         host: string;
         port: number;
         secure: boolean;
@@ -98,6 +120,9 @@ export default function IntegrationsPage() {
     enabled: Boolean(activeOrgId),
   });
 
+  const resolvedHost =
+    mailTransport === 'BREVO_API' ? 'api.brevo.com' : mailTransport === 'RESEND_API' ? 'api.resend.com' : smtpHost;
+
   const saveSmtpMutation = useMutation({
     mutationFn: () =>
       apiRequest('/integrations/SMTP/configure', {
@@ -105,9 +130,10 @@ export default function IntegrationsPage() {
         body: JSON.stringify({
           mode: 'LIVE',
           config: {
-            host: smtpHost,
-            port: Number(smtpPort || 587),
-            secure: smtpSecure,
+            transport: mailTransport,
+            host: resolvedHost,
+            port: mailTransport === 'SMTP' ? Number(smtpPort || 587) : 443,
+            secure: mailTransport === 'SMTP' ? smtpSecure : true,
             user: smtpUser,
             fromEmail: smtpFrom || smtpUser,
           },
@@ -118,9 +144,9 @@ export default function IntegrationsPage() {
       queryClient.invalidateQueries({ queryKey: ['smtp-status'] });
       queryClient.invalidateQueries({ queryKey: ['integrations'] });
       setSmtpPass('');
-      toast.success('Organization SMTP Mail settings saved & encrypted');
+      toast.success('Organization Mail settings saved & encrypted');
     },
-    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to save SMTP config'),
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to save Mail config'),
   });
 
   const testSmtpMutation = useMutation({
@@ -129,9 +155,10 @@ export default function IntegrationsPage() {
         method: 'POST',
         body: JSON.stringify({
           toEmail: testToEmail,
-          host: smtpHost,
-          port: Number(smtpPort || 587),
-          secure: smtpSecure,
+          transport: mailTransport,
+          host: resolvedHost,
+          port: mailTransport === 'SMTP' ? Number(smtpPort || 587) : 443,
+          secure: mailTransport === 'SMTP' ? smtpSecure : true,
           user: smtpUser,
           pass: smtpPass.trim() || undefined,
           fromEmail: smtpFrom || smtpUser,
@@ -210,12 +237,16 @@ export default function IntegrationsPage() {
   });
 
   const openSmtpModal = () => {
-    if (smtpStatus) {
-      setSmtpHost(smtpStatus.host || 'smtp.gmail.com');
-      setSmtpPort(String(smtpStatus.port || 587));
+    if (smtpStatus && smtpStatus.configured) {
+      setMailTransport(smtpStatus.transport || 'SMTP');
+      setSmtpHost(smtpStatus.host || 'api.brevo.com');
+      setSmtpPort(String(smtpStatus.port || 443));
       setSmtpSecure(Boolean(smtpStatus.secure));
       setSmtpUser(smtpStatus.user || '');
-      setSmtpFrom(smtpStatus.fromEmail || smtpStatus.user || '');
+      setSmtpFrom(smtpStatus.fromEmail || smtpStatus.user || user?.email || '');
+    } else {
+      handleTransportChange('BREVO_API');
+      if (!smtpFrom) setSmtpFrom(user?.email || '');
     }
     setSmtpOpen(true);
   };
@@ -230,7 +261,7 @@ export default function IntegrationsPage() {
         actions={
           <>
             <Button size="sm" onClick={openSmtpModal}>
-              <Mail className="h-3.5 w-3.5" /> Configure Live Mail (SMTP)
+              <Mail className="h-3.5 w-3.5" /> Configure Live Mail
             </Button>
             <a href={swaggerUrl} target="_blank" rel="noreferrer">
               <Button variant="outline" size="sm">
@@ -250,19 +281,19 @@ export default function IntegrationsPage() {
               Email Relay Status:{' '}
               {smtpStatus?.configured ? (
                 <span className="text-emerald-600 dark:text-emerald-400">
-                  Ready ({smtpStatus.host}:{smtpStatus.port} via {smtpStatus.source})
+                  Ready ({smtpStatus.transport || 'SMTP'} · {smtpStatus.host} via {smtpStatus.source})
                 </span>
               ) : (
-                <span className="text-amber-600">Awaiting SMTP Credentials</span>
+                <span className="text-amber-600">Awaiting Mail Provider Credentials</span>
               )}
             </p>
             <p className="text-muted-foreground">
-              Connect Gmail App Password, Brevo, Resend, or Outlook SMTP so CRM emails, campaigns, invoices, quotes & invitations deliver live.
+              Connect Brevo API (recommended on Render free hosting), Resend API, or Gmail SMTP so CRM emails, campaigns, invoices, quotes, reports &amp; invitations deliver live.
             </p>
           </div>
         </div>
         <Button size="sm" variant="outline" onClick={openSmtpModal}>
-          {smtpStatus?.configured ? 'Update / Test SMTP' : 'Setup SMTP Now'}
+          {smtpStatus?.configured ? 'Update / Test Mail' : 'Setup Mail Now'}
         </Button>
       </Card>
 
@@ -400,49 +431,31 @@ export default function IntegrationsPage() {
         </Card>
       </div>
 
-      {/* SMTP Configuration Modal */}
+      {/* Mail Relay Configuration Modal */}
       <Modal
         open={smtpOpen}
         onClose={() => setSmtpOpen(false)}
-        title="Configure Organization Email Relay (SMTP)"
-        description="Use Gmail (smtp.gmail.com + App Password), Brevo, Resend, or company mail server."
+        title="Configure Organization Email Delivery"
+        description="Connect Brevo API (free 300/day on Render cloud), Resend API, or custom SMTP."
       >
         <div className="space-y-3">
-          <div className="grid grid-cols-3 gap-2">
-            <div className="col-span-2">
-              <label className="text-xs font-medium">SMTP Host *</label>
-              <Input value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.gmail.com" className="mt-1" />
-            </div>
-            <div>
-              <label className="text-xs font-medium">Port *</label>
-              <Input type="number" value={smtpPort} onChange={(e) => setSmtpPort(e.target.value)} className="mt-1" />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-xs font-medium">SMTP Username / Email *</label>
-              <Input value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="you@gmail.com" className="mt-1" />
-            </div>
-            <div>
-              <label className="text-xs font-medium">Password / App Password</label>
-              <PasswordInput
-                value={smtpPass}
-                onChange={(e) => setSmtpPass(e.target.value)}
-                placeholder={smtpStatus?.hasPassword ? 'Saved (leave blank to keep)' : '16-char app password'}
-                className="mt-1"
-              />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex-1">
-              <label className="text-xs font-medium">Sender From Email</label>
-              <Input value={smtpFrom} onChange={(e) => setSmtpFrom(e.target.value)} placeholder="crm@company.com" className="mt-1" />
-            </div>
-            <label className="flex items-center gap-2 text-xs pt-5">
-              <input type="checkbox" checked={smtpSecure} onChange={(e) => setSmtpSecure(e.target.checked)} />
-              Use SSL (Port 465)
-            </label>
-          </div>
+          <MailProviderFields
+            transport={mailTransport}
+            onTransportChange={handleTransportChange}
+            host={smtpHost}
+            onHostChange={setSmtpHost}
+            port={smtpPort}
+            onPortChange={setSmtpPort}
+            secure={smtpSecure}
+            onSecureChange={setSmtpSecure}
+            user={smtpUser}
+            onUserChange={setSmtpUser}
+            pass={smtpPass}
+            onPassChange={setSmtpPass}
+            fromEmail={smtpFrom}
+            onFromEmailChange={setSmtpFrom}
+            hasSavedSecret={smtpStatus?.hasPassword}
+          />
           <div className="rounded-lg border border-border p-3 space-y-2 bg-muted/30">
             <label className="text-xs font-medium">Send Live Test Email To</label>
             <div className="flex gap-2">
@@ -459,8 +472,14 @@ export default function IntegrationsPage() {
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setSmtpOpen(false)}>Close</Button>
-            <Button onClick={() => saveSmtpMutation.mutate()} disabled={!smtpHost || saveSmtpMutation.isPending}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Save SMTP Settings
+            <Button
+              onClick={() => saveSmtpMutation.mutate()}
+              disabled={
+                saveSmtpMutation.isPending ||
+                (mailTransport === 'SMTP' ? !smtpHost : !(smtpFrom || smtpUser) || (!smtpPass.trim() && !smtpStatus?.hasPassword))
+              }
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" /> Save Mail Settings
             </Button>
           </div>
         </div>

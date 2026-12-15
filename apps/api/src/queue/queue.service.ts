@@ -453,7 +453,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
           },
         }).catch(() => {});
       }
-      return { status: 'AWAITING_PROVIDER_CONFIG', error: 'Mail provider not configured yet' };
+      return {
+        status: 'AWAITING_PROVIDER_CONFIG',
+        error: 'Mail provider not configured yet — connect Brevo API, Resend API, or SMTP under Integrations -> Configure Live Mail (or Platform Admin)',
+      };
     }
 
     try {
