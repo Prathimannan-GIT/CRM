@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -20,7 +20,16 @@ export default function RegisterPage() {
   const setSession = useAuthStore((s) => s.setSession);
   const [loading, setLoading] = useState(false);
   const [verifyToken, setVerifyToken] = useState<string | null>(null);
+  const [emailConfigured, setEmailConfigured] = useState<boolean>(true);
   const [creds, setCreds] = useState<{ email: string; password: string } | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tokenFromUrl = params.get('token');
+    if (tokenFromUrl) {
+      setVerifyToken(tokenFromUrl);
+    }
+  }, []);
 
   const {
     register,
@@ -33,13 +42,22 @@ export default function RegisterPage() {
   const onSubmit = async (values: RegisterForm) => {
     setLoading(true);
     try {
-      const res = await apiRequest<{ user: { id: string; email: string }; devVerificationToken?: string }>(
+      const res = await apiRequest<{
+        user: { id: string; email: string };
+        emailConfigured?: boolean;
+        devVerificationToken?: string;
+      }>(
         '/auth/register',
         { method: 'POST', skipOrgHeader: true, body: JSON.stringify(values) },
       );
       setCreds({ email: values.email, password: values.password });
+      setEmailConfigured(res.emailConfigured !== false);
       setVerifyToken(res.devVerificationToken || '');
-      toast.success('Account created! Please verify your email.');
+      toast.success(
+        res.emailConfigured === false
+          ? 'Account created! SMTP is not configured on the server.'
+          : 'Account created! Check your email for the verification token.',
+      );
     } catch (err) {
       const msg =
         err instanceof ApiError
@@ -55,7 +73,7 @@ export default function RegisterPage() {
     if (!creds?.email) return;
     setLoading(true);
     try {
-      const res = await apiRequest<{ sent: boolean; devVerificationToken?: string }>(
+      const res = await apiRequest<{ sent: boolean; emailConfigured?: boolean; devVerificationToken?: string }>(
         '/auth/resend-verification',
         {
           method: 'POST',
@@ -63,10 +81,17 @@ export default function RegisterPage() {
           body: JSON.stringify({ email: creds.email }),
         },
       );
+      if (typeof res.emailConfigured === 'boolean') {
+        setEmailConfigured(res.emailConfigured);
+      }
       if (res.devVerificationToken) {
         setVerifyToken(res.devVerificationToken);
       }
-      toast.success('A new verification token has been issued.');
+      toast.success(
+        res.emailConfigured === false
+          ? 'New token issued (SMTP not configured on server).'
+          : 'A new verification token has been sent to your email.',
+      );
     } catch (err) {
       const msg =
         err instanceof ApiError
@@ -176,7 +201,16 @@ export default function RegisterPage() {
             <div className="space-y-4">
               <h1 className="text-xl font-semibold">Verify Your Email</h1>
               <p className="text-xs text-muted-foreground">
-                We issued a verification token for <b>{creds?.email}</b>. Enter it below to confirm your address and launch workspace onboarding.
+                {emailConfigured ? (
+                  <>
+                    We sent a verification token to {creds?.email ? <b>{creds.email}</b> : 'your email'}. Check your inbox (and spam folder) and paste it below to confirm your address and launch workspace onboarding.
+                  </>
+                ) : (
+                  <>
+                    SMTP email delivery is not configured on this server (<code>SMTP_HOST</code> is empty in <code>.env</code>), so no email was sent to {creds?.email ? <b>{creds.email}</b> : 'your address'}.
+                    {verifyToken ? ' A development verification token has been pre-filled below.' : ' Configure SMTP settings in .env and click Resend verification token.'}
+                  </>
+                )}
               </p>
               <div>
                 <label className="text-xs font-medium">Verification Token</label>

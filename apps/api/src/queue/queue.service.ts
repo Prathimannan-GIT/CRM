@@ -118,13 +118,14 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async executeLocalJob(jobId: string) {
-    const job = await this.prisma.scheduledJob.findUnique({ where: { id: jobId } });
-    if (!job || job.status !== 'QUEUED') return;
-
-    await this.prisma.scheduledJob.update({
-      where: { id: job.id },
+    const claimed = await this.prisma.scheduledJob.updateMany({
+      where: { id: jobId, status: 'QUEUED' },
       data: { status: 'PROCESSING', attempts: { increment: 1 } },
     });
+    if (claimed.count === 0) return;
+
+    const job = await this.prisma.scheduledJob.findUnique({ where: { id: jobId } });
+    if (!job) return;
 
     try {
       await this.processJobPayload(job.jobName, job.payload as Record<string, unknown>);
@@ -133,11 +134,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         data: { status: 'COMPLETED', completedAt: new Date() },
       });
     } catch (err) {
-      const failedAttempts = job.attempts + 1;
       await this.prisma.scheduledJob.update({
         where: { id: job.id },
         data: {
-          status: failedAttempts >= job.maxAttempts ? 'FAILED' : 'QUEUED',
+          status: job.attempts >= job.maxAttempts ? 'FAILED' : 'QUEUED',
           lastError: err instanceof Error ? err.message : String(err),
           runAt: new Date(Date.now() + 15000),
         },
@@ -189,27 +189,46 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return notif;
   }
 
+  isEmailConfigured(): boolean {
+    return Boolean(process.env.SMTP_HOST?.trim());
+  }
+
   async deliverEmail(to: string, subject: string, html: string): Promise<{ status: string; providerId?: string }> {
-    const host = process.env.SMTP_HOST;
+    const host = process.env.SMTP_HOST?.trim();
     if (!host) {
-      this.logger.log(`[SANDBOX EMAIL] To=${to} | Subject="${subject}" (SMTP_HOST not configured)`);
+      this.logger.warn(
+        `[SANDBOX EMAIL] To=${to} | Subject="${subject}" — SMTP_HOST is not configured; email was not sent.`,
+      );
       return { status: 'AWAITING_PROVIDER_CONFIG' };
     }
+
+    const port = Number(process.env.SMTP_PORT || 587);
+    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+    const user = process.env.SMTP_USER?.trim();
+    const pass = process.env.SMTP_PASS?.trim();
+    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zaracrm.local';
+
     const transporter = nodemailer.createTransport({
       host,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === 'true',
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        : undefined,
+      port,
+      secure,
+      auth: user ? { user, pass: pass || '' } : undefined,
     });
-    const info = await transporter.sendMail({
-      from: process.env.SMTP_FROM || 'noreply@zaracrm.local',
-      to,
-      subject,
-      html,
-    });
-    return { status: 'SENT', providerId: info.messageId };
+
+    try {
+      const info = await transporter.sendMail({
+        from,
+        to,
+        subject,
+        html,
+      });
+      this.logger.log(`[EMAIL SENT] To=${to} | MessageId=${info.messageId}`);
+      return { status: 'SENT', providerId: info.messageId };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.error(`[EMAIL FAILED] To=${to} | Subject="${subject}" | Error=${message}`);
+      throw err;
+    }
   }
 }
 

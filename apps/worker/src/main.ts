@@ -7,21 +7,33 @@ import * as nodemailer from 'nodemailer';
 const prisma = new PrismaClient();
 
 async function handleJob(jobName: string, payload: Record<string, unknown>) {
-  if (jobName === 'send_email' && process.env.SMTP_HOST) {
+  if (jobName === 'send_email') {
+    const host = process.env.SMTP_HOST?.trim();
+    const to = String(payload.to || '');
+    const subject = String(payload.subject || '');
+    if (!host) {
+      console.warn(`[ZARA WORKER] [SANDBOX EMAIL] To=${to} | Subject="${subject}" — SMTP_HOST not configured.`);
+      return;
+    }
+    const port = Number(process.env.SMTP_PORT || 587);
+    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+    const user = process.env.SMTP_USER?.trim();
+    const pass = process.env.SMTP_PASS?.trim();
+    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zaracrm.local';
+
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === 'true',
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        : undefined,
+      host,
+      port,
+      secure,
+      auth: user ? { user, pass: pass || '' } : undefined,
     });
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || 'noreply@zaracrm.local',
-      to: String(payload.to || ''),
-      subject: String(payload.subject || ''),
+    const info = await transporter.sendMail({
+      from,
+      to,
+      subject,
       html: String(payload.html || ''),
     });
+    console.log(`[ZARA WORKER] [EMAIL SENT] To=${to} | MessageId=${info.messageId}`);
   } else if (jobName === 'notify_user' && payload.organizationId && payload.userId) {
     await prisma.systemNotification.create({
       data: {
@@ -75,12 +87,29 @@ async function bootstrap() {
           take: 15,
         });
         for (const job of due) {
-          await prisma.scheduledJob.update({ where: { id: job.id }, data: { status: 'PROCESSING' } });
-          await handleJob(job.jobName, job.payload as Record<string, unknown>);
-          await prisma.scheduledJob.update({
-            where: { id: job.id },
-            data: { status: 'COMPLETED', completedAt: new Date() },
+          const claimed = await prisma.scheduledJob.updateMany({
+            where: { id: job.id, status: 'QUEUED' },
+            data: { status: 'PROCESSING', attempts: { increment: 1 } },
           });
+          if (claimed.count === 0) continue;
+
+          try {
+            await handleJob(job.jobName, job.payload as Record<string, unknown>);
+            await prisma.scheduledJob.update({
+              where: { id: job.id },
+              data: { status: 'COMPLETED', completedAt: new Date() },
+            });
+          } catch (jobErr) {
+            const nextAttempts = job.attempts + 1;
+            await prisma.scheduledJob.update({
+              where: { id: job.id },
+              data: {
+                status: nextAttempts >= job.maxAttempts ? 'FAILED' : 'QUEUED',
+                lastError: jobErr instanceof Error ? jobErr.message : String(jobErr),
+                runAt: new Date(Date.now() + 15000),
+              },
+            });
+          }
         }
       } catch (err) {
         console.error('[ZARA WORKER] Poller error:', err);

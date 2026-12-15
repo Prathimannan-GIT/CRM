@@ -30,6 +30,20 @@ export class AuthService {
     private readonly audit: AuditService,
   ) {}
 
+  private async enqueueVerificationEmail(email: string, fullName: string, verificationToken: string) {
+    const appUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const verifyUrl = `${appUrl}/register?token=${encodeURIComponent(verificationToken)}`;
+    await this.queueService.enqueueJob({
+      queueName: 'notifications',
+      jobName: 'send_email',
+      payload: {
+        to: email,
+        subject: 'Verify your ZARA CRM email address',
+        html: `<p>Welcome to ZARA CRM, ${fullName}.</p><p>Use this verification token to confirm your email:</p><p><b style="font-size:16px;letter-spacing:0.5px;">${verificationToken}</b></p><p>Or open this link: <a href="${verifyUrl}">${verifyUrl}</a></p>`,
+      },
+    });
+  }
+
   async register(dto: { fullName: string; email: string; password: string }) {
     const email = dto.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -52,15 +66,7 @@ export class AuthService {
       select: { id: true, email: true, fullName: true, emailVerified: true, createdAt: true },
     });
 
-    await this.queueService.enqueueJob({
-      queueName: 'notifications',
-      jobName: 'send_email',
-      payload: {
-        to: email,
-        subject: 'Verify your ZARA CRM email address',
-        html: `<p>Welcome to ZARA CRM, ${user.fullName}. Use verification token: <b>${verificationToken}</b></p>`,
-      },
-    });
+    await this.enqueueVerificationEmail(email, user.fullName, verificationToken);
 
     await this.audit.log({
       actorUserId: user.id,
@@ -71,6 +77,7 @@ export class AuthService {
 
     return {
       user,
+      emailConfigured: this.queueService.isEmailConfigured(),
       ...(process.env.NODE_ENV !== 'production' ? { devVerificationToken: verificationToken } : {}),
     };
   }
@@ -102,8 +109,9 @@ export class AuthService {
   async resendVerification(emailInput: string) {
     const email = emailInput.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
+    const emailConfigured = this.queueService.isEmailConfigured();
     if (!user || user.emailVerified) {
-      return { sent: true };
+      return { sent: true, emailConfigured };
     }
 
     const verificationToken = generateSecureToken(24);
@@ -112,18 +120,11 @@ export class AuthService {
       data: { emailVerificationToken: sha256(verificationToken) },
     });
 
-    await this.queueService.enqueueJob({
-      queueName: 'notifications',
-      jobName: 'send_email',
-      payload: {
-        to: email,
-        subject: 'Verify your ZARA CRM email address',
-        html: `<p>Welcome to ZARA CRM, ${user.fullName}. Use verification token: <b>${verificationToken}</b></p>`,
-      },
-    });
+    await this.enqueueVerificationEmail(email, user.fullName, verificationToken);
 
     return {
       sent: true,
+      emailConfigured,
       ...(process.env.NODE_ENV !== 'production' ? { devVerificationToken: verificationToken } : {}),
     };
   }
