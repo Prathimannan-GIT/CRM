@@ -99,6 +99,35 @@ export class AuthService {
     return { verified: true, email: user.email };
   }
 
+  async resendVerification(emailInput: string) {
+    const email = emailInput.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user || user.emailVerified) {
+      return { sent: true };
+    }
+
+    const verificationToken = generateSecureToken(24);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerificationToken: sha256(verificationToken) },
+    });
+
+    await this.queueService.enqueueJob({
+      queueName: 'notifications',
+      jobName: 'send_email',
+      payload: {
+        to: email,
+        subject: 'Verify your ZARA CRM email address',
+        html: `<p>Welcome to ZARA CRM, ${user.fullName}. Use verification token: <b>${verificationToken}</b></p>`,
+      },
+    });
+
+    return {
+      sent: true,
+      ...(process.env.NODE_ENV !== 'production' ? { devVerificationToken: verificationToken } : {}),
+    };
+  }
+
   async login(
     dto: { email: string; password: string; mfaCode?: string },
     meta: { ipAddress?: string; userAgent?: string },

@@ -4,7 +4,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { INDUSTRY_DNA_PACKS, SystemRoleCode } from '@zara/shared-types';
+import {
+  INDUSTRY_DNA_PACKS,
+  PERMISSIONS,
+  SAAS_PLANS,
+  SystemRoleCode,
+} from '@zara/shared-types';
 import { PrismaService } from '../database/prisma.service';
 import { QueueService } from '../queue/queue.service';
 import { AuditService } from '../common/services/audit.service';
@@ -62,11 +67,17 @@ export class OrganizationsService {
       INDUSTRY_DNA_PACKS.find((p) => p.code === dto.industryCode) ||
       INDUSTRY_DNA_PACKS.find((p) => p.code === 'CUSTOM')!;
 
+    await this.ensureSystemBootstrap();
+
     const ownerRole = await this.prisma.role.findFirst({
       where: { organizationId: null, code: SystemRoleCode.ORGANIZATION_OWNER },
     });
     const proPlan = await this.prisma.subscriptionPlan.findUnique({
       where: { code: 'PROFESSIONAL' },
+    });
+    const creator = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
     });
 
     const result = await this.prisma.$transaction(async (tx) => {
@@ -225,8 +236,12 @@ export class OrganizationsService {
       return org;
     });
 
-    // Send invitations outside transaction
+    // Send invitations outside transaction (skip creator's own email)
+    const creatorEmail = creator?.email?.toLowerCase();
     for (const inv of dto.inviteEmails) {
+      if (creatorEmail && inv.email.trim().toLowerCase() === creatorEmail) {
+        continue;
+      }
       await this.createInvitation(result.id, userId, {
         email: inv.email,
         roleCode: inv.roleCode || SystemRoleCode.EMPLOYEE,
@@ -243,6 +258,123 @@ export class OrganizationsService {
     });
 
     return result;
+  }
+
+  /**
+   * Ensures global permissions, system roles (ORGANIZATION_OWNER, EMPLOYEE),
+   * and the default PROFESSIONAL subscription plan exist even on an unseeded DB.
+   */
+  private async ensureSystemBootstrap() {
+    const [existingOwnerRole, existingEmployeeRole, existingProPlan] = await Promise.all([
+      this.prisma.role.findFirst({
+        where: { organizationId: null, code: SystemRoleCode.ORGANIZATION_OWNER },
+        select: { id: true },
+      }),
+      this.prisma.role.findFirst({
+        where: { organizationId: null, code: SystemRoleCode.EMPLOYEE },
+        select: { id: true },
+      }),
+      this.prisma.subscriptionPlan.findUnique({
+        where: { code: 'PROFESSIONAL' },
+        select: { id: true },
+      }),
+    ]);
+
+    if (existingOwnerRole && existingEmployeeRole && existingProPlan) {
+      return;
+    }
+
+    const allPerms = Object.values(PERMISSIONS);
+    for (const key of allPerms) {
+      const [mod, action] = key.split(':');
+      await this.prisma.permission.upsert({
+        where: { key },
+        update: {},
+        create: {
+          key,
+          module: mod || 'general',
+          description: `Permission to ${action || 'access'} ${mod || 'module'}`,
+        },
+      });
+    }
+
+    const permRows = await this.prisma.permission.findMany();
+    const permByKey = new Map(permRows.map((p) => [p.key, p.id]));
+
+    if (!existingOwnerRole) {
+      const ownerPermKeys = allPerms.filter(
+        (k) => k !== PERMISSIONS.PLATFORM_ADMIN && k !== PERMISSIONS.PORTAL_CUSTOMER && k !== PERMISSIONS.PORTAL_PARTNER,
+      );
+      const role = await this.prisma.role.create({
+        data: {
+          organizationId: null,
+          name: 'Organization Owner',
+          code: SystemRoleCode.ORGANIZATION_OWNER,
+          description: 'Full administrative and billing control over the organization.',
+          recordScope: 'ALL',
+          isSystem: true,
+        },
+      });
+      await this.prisma.rolePermission.createMany({
+        data: ownerPermKeys
+          .map((k) => permByKey.get(k))
+          .filter((id): id is string => Boolean(id))
+          .map((permissionId) => ({ roleId: role.id, permissionId })),
+        skipDuplicates: true,
+      });
+    }
+
+    if (!existingEmployeeRole) {
+      const empPermKeys = [
+        PERMISSIONS.DASHBOARD_VIEW,
+        PERMISSIONS.LEADS_VIEW,
+        PERMISSIONS.LEADS_CREATE,
+        PERMISSIONS.CUSTOMERS_VIEW,
+        PERMISSIONS.SALES_VIEW,
+        PERMISSIONS.TASKS_VIEW,
+        PERMISSIONS.TASKS_MANAGE,
+        PERMISSIONS.CALENDAR_VIEW,
+        PERMISSIONS.CALENDAR_MANAGE,
+        PERMISSIONS.COMMUNICATIONS_VIEW,
+        PERMISSIONS.DOCUMENTS_VIEW,
+        PERMISSIONS.AI_USE,
+      ];
+      const role = await this.prisma.role.create({
+        data: {
+          organizationId: null,
+          name: 'Employee',
+          code: SystemRoleCode.EMPLOYEE,
+          description: 'Standard organization employee access.',
+          recordScope: 'OWN',
+          isSystem: true,
+        },
+      });
+      await this.prisma.rolePermission.createMany({
+        data: empPermKeys
+          .map((k) => permByKey.get(k))
+          .filter((id): id is string => Boolean(id))
+          .map((permissionId) => ({ roleId: role.id, permissionId })),
+        skipDuplicates: true,
+      });
+    }
+
+    if (!existingProPlan) {
+      const proDef = SAAS_PLANS.find((p) => p.code === 'PROFESSIONAL') || SAAS_PLANS[2];
+      await this.prisma.subscriptionPlan.upsert({
+        where: { code: proDef.code },
+        update: {},
+        create: {
+          code: proDef.code,
+          name: proDef.name,
+          description: proDef.description,
+          monthlyPriceCents: 9900,
+          annualPriceCents: 99000,
+          maxUsers: proDef.maxUsers,
+          maxLeads: proDef.maxLeads,
+          maxAiTokensMonthly: proDef.maxAiTokensMonthly,
+        },
+      });
+    }
   }
 
   async getOrganization(organizationId: string, userId: string) {

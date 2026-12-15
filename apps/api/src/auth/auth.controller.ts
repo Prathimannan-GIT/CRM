@@ -6,6 +6,7 @@ import {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  resendVerificationSchema,
   resetPasswordSchema,
   verifyEmailSchema,
 } from '@zara/validation';
@@ -37,6 +38,16 @@ export class AuthController {
   async verifyEmail(@Body(new ZodValidationPipe(verifyEmailSchema)) body: z.infer<typeof verifyEmailSchema>) {
     const data = await this.authService.verifyEmail(body.token);
     return { message: 'Email verified successfully', data };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('resend-verification')
+  async resendVerification(
+    @Body(new ZodValidationPipe(resendVerificationSchema)) body: z.infer<typeof resendVerificationSchema>,
+  ) {
+    const data = await this.authService.resendVerification(body.email);
+    return { message: 'If the account is pending verification, a new token has been issued.', data };
   }
 
   @Public()

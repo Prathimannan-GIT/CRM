@@ -84,8 +84,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!accessToken) {
       router.replace('/login');
+      return;
     }
-  }, [accessToken, router]);
+    if (user && !user.isPlatformAdmin && organizations.length === 0) {
+      router.replace('/onboarding');
+    }
+  }, [accessToken, user, organizations.length, router]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -334,7 +338,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {activeOrg?.subscription?.plan?.code || 'TRIAL'}
               </Badge>
             </div>
-            <p className="mt-0.5 truncate text-[11px]">{activeOrg?.industryCode.replace('_', ' ')}</p>
+            <p className="mt-0.5 truncate text-[11px]">
+              {activeOrg?.industryCode?.replace(/_/g, ' ') || 'Setup Required'}
+            </p>
           </div>
         )}
       </aside>

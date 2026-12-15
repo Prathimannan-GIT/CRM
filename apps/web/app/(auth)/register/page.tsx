@@ -41,20 +41,55 @@ export default function RegisterPage() {
       setVerifyToken(res.devVerificationToken || '');
       toast.success('Account created! Please verify your email.');
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : 'Registration failed');
+      const msg =
+        err instanceof ApiError
+          ? err.errors?.[0]?.message || err.message
+          : 'Registration failed';
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!creds?.email) return;
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ sent: boolean; devVerificationToken?: string }>(
+        '/auth/resend-verification',
+        {
+          method: 'POST',
+          skipOrgHeader: true,
+          body: JSON.stringify({ email: creds.email }),
+        },
+      );
+      if (res.devVerificationToken) {
+        setVerifyToken(res.devVerificationToken);
+      }
+      toast.success('A new verification token has been issued.');
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.errors?.[0]?.message || err.message
+          : 'Failed to resend verification token';
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
   const handleVerifyAndContinue = async () => {
-    if (!verifyToken) return;
+    const trimmedToken = verifyToken?.trim();
+    if (!trimmedToken) {
+      toast.error('Please enter your email verification token');
+      return;
+    }
     setLoading(true);
     try {
       await apiRequest('/auth/verify-email', {
         method: 'POST',
         skipOrgHeader: true,
-        body: JSON.stringify({ token: verifyToken }),
+        body: JSON.stringify({ token: trimmedToken }),
       });
       toast.success('Email verified!');
       if (creds) {
@@ -79,7 +114,11 @@ export default function RegisterPage() {
         router.push('/login');
       }
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : 'Verification failed');
+      const msg =
+        err instanceof ApiError
+          ? err.errors?.[0]?.message || err.message
+          : 'Verification failed';
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -123,8 +162,11 @@ export default function RegisterPage() {
                     {...register('password')}
                     className="mt-1"
                   />
-                  {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
-                </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      At least 8 characters with uppercase, lowercase, and a number.
+                    </p>
+                    {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+                  </div>
 
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Creating account...' : 'Create Account'}
@@ -149,6 +191,26 @@ export default function RegisterPage() {
               <Button onClick={handleVerifyAndContinue} className="w-full" disabled={loading}>
                 {loading ? 'Verifying...' : 'Verify & Continue to Company Setup'}
               </Button>
+              {creds?.email && (
+                <div className="flex items-center justify-between text-xs">
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={loading}
+                    className="font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline disabled:opacity-50"
+                  >
+                    Resend verification token
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVerifyToken(null)}
+                    disabled={loading}
+                    className="text-muted-foreground hover:underline"
+                  >
+                    Use another email
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

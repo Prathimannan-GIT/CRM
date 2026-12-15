@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { INDUSTRY_DNA_PACKS } from '@zara/shared-types';
 import { ZaraLogo } from '@/components/brand/zara-logo';
@@ -11,8 +13,17 @@ import { OrgSummary, useAuthStore } from '@/store/auth.store';
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { setOrganizations, setActiveOrgId } = useAuthStore();
+  const queryClient = useQueryClient();
+  const { accessToken, organizations, setOrganizations, setActiveOrgId } = useAuthStore();
   const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<'CREATE' | 'JOIN'>('CREATE');
+  const [inviteToken, setInviteToken] = useState('');
+
+  useEffect(() => {
+    if (!accessToken) {
+      router.replace('/login');
+    }
+  }, [accessToken, router]);
 
   const [name, setName] = useState('');
   const [industryCode, setIndustryCode] = useState('IT_SOFTWARE');
@@ -27,57 +38,172 @@ export default function OnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2) {
+      toast.error('Company name must be at least 2 characters');
+      return;
+    }
+
+    const inviteEmails = inviteEmail
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+      .map((email) => ({ email, roleCode: 'EMPLOYEE' }));
+
+    for (const inv of inviteEmails) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inv.email)) {
+        toast.error(`Invalid team member email: ${inv.email}`);
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const departments = departmentsRaw
         .split(',')
         .map((s) => s.trim())
-        .filter(Boolean);
+        .filter((s) => s.length >= 2);
 
       const created = await apiRequest<{ id: string }>('/organizations', {
         method: 'POST',
         skipOrgHeader: true,
         body: JSON.stringify({
-          name,
+          name: trimmedName,
           industryCode,
           companySize,
-          country,
+          country: country.trim() || 'United States',
           timezone,
           currencyCode,
           departments: departments.length ? departments : ['Operations'],
-          inviteEmails: inviteEmail.trim()
-            ? [{ email: inviteEmail.trim(), roleCode: 'EMPLOYEE' }]
-            : [],
+          inviteEmails,
         }),
       });
 
       const me = await apiRequest<{ organizations: OrgSummary[] }>('/auth/me', { skipOrgHeader: true });
       setOrganizations(me.organizations || []);
       setActiveOrgId(created.id);
+      queryClient.invalidateQueries();
       toast.success('Organization workspace generated with Industry DNA!');
       router.push('/dashboard');
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : 'Onboarding failed');
+      const msg =
+        err instanceof ApiError
+          ? err.errors?.[0]?.message || err.message
+          : 'Onboarding failed';
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleJoinWorkspace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = inviteToken.trim();
+    if (!token) {
+      toast.error('Please enter your invitation token');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ organizationId: string }>('/organizations/invitations/accept', {
+        method: 'POST',
+        skipOrgHeader: true,
+        body: JSON.stringify({ token }),
+      });
+      const me = await apiRequest<{ organizations: OrgSummary[] }>('/auth/me', { skipOrgHeader: true });
+      setOrganizations(me.organizations || []);
+      if (res.organizationId) {
+        setActiveOrgId(res.organizationId);
+      }
+      queryClient.invalidateQueries();
+      toast.success('Joined organization workspace!');
+      router.push('/dashboard');
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.errors?.[0]?.message || err.message
+          : 'Unable to accept invitation';
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!accessToken) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 px-4 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <ZaraLogo size="md" showTagline />
-          <Badge variant="violet">Workspace Onboarding</Badge>
+          <div className="flex items-center gap-2">
+            {organizations.length > 0 && (
+              <Link href="/dashboard">
+                <Button variant="outline" size="sm">
+                  Back to Dashboard
+                </Button>
+              </Link>
+            )}
+            <Badge variant="violet">Workspace Onboarding</Badge>
+          </div>
         </div>
 
         <Card className="p-6 sm:p-8">
-          <h1 className="text-xl font-semibold">Configure Your Organization Workspace</h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Zyra Industry DNA automatically provisions pipelines, custom fields, modules, workflows, and executive widgets tailored to your industry.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-semibold">
+                {mode === 'CREATE' ? 'Configure Your Organization Workspace' : 'Join an Existing Workspace'}
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {mode === 'CREATE'
+                  ? 'Zyra Industry DNA automatically provisions pipelines, custom fields, modules, workflows, and executive widgets tailored to your industry.'
+                  : 'Paste the invitation token sent by your organization administrator.'}
+              </p>
+            </div>
+            <div className="flex rounded-lg border border-border p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setMode('CREATE')}
+                className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                  mode === 'CREATE' ? 'bg-[#B45309] text-white' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Create Workspace
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('JOIN')}
+                className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                  mode === 'JOIN' ? 'bg-[#B45309] text-white' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Join with Invite
+              </button>
+            </div>
+          </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          {mode === 'JOIN' ? (
+            <form onSubmit={handleJoinWorkspace} className="mt-6 space-y-4">
+              <div>
+                <label className="text-xs font-medium">Invitation Token *</label>
+                <Input
+                  required
+                  value={inviteToken}
+                  onChange={(e) => setInviteToken(e.target.value)}
+                  placeholder="Paste workspace invitation token"
+                  className="mt-1 font-mono text-xs"
+                />
+              </div>
+              <div className="flex justify-end">
+                <Button type="submit" size="lg" disabled={loading}>
+                  {loading ? 'Joining Workspace...' : 'Accept Invitation & Launch Dashboard'}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="text-xs font-medium">Company Name *</label>
@@ -179,6 +305,7 @@ export default function OnboardingPage() {
               </Button>
             </div>
           </form>
+          )}
         </Card>
       </div>
     </div>

@@ -22,6 +22,10 @@ export const verifyEmailSchema = z.object({
   token: z.string().min(10, 'Verification token is required'),
 });
 
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().email('Valid email address required').toLowerCase(),
+});
+
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().email('Valid email required').toLowerCase(),
 });

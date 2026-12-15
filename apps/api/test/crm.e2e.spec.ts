@@ -87,6 +87,72 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
       .expect(401);
   });
 
+  it('1b. Creates a brand new CRM account end-to-end (register -> resend -> verify -> login -> onboarding -> dashboard/leads)', async () => {
+    const email = `new-crm-${Date.now()}@zara-test.io`;
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ fullName: 'New CRM Owner', email, password: 'SecurePass!2026' })
+      .expect(201);
+
+    const resent = await request(app.getHttpServer())
+      .post('/api/v1/auth/resend-verification')
+      .send({ email })
+      .expect(201);
+    const verifyToken = resent.body.data.devVerificationToken;
+    expect(verifyToken).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/verify-email')
+      .send({ token: verifyToken })
+      .expect(201);
+
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email, password: 'SecurePass!2026' })
+      .expect(201);
+    const token = login.body.data.accessToken;
+    expect(token).toBeTruthy();
+    expect(login.body.data.organizations).toEqual([]);
+
+    const orgRes = await request(app.getHttpServer())
+      .post('/api/v1/organizations')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Fresh CRM Corp',
+        industryCode: 'IT_SOFTWARE',
+        companySize: '11-50',
+        country: 'United States',
+        timezone: 'America/New_York',
+        currencyCode: 'USD',
+        departments: ['Sales', 'Support'],
+        inviteEmails: [{ email, roleCode: 'EMPLOYEE' }],
+      })
+      .expect(201);
+
+    const newOrgId = orgRes.body.data.id;
+    expect(newOrgId).toBeTruthy();
+
+    const meRes = await request(app.getHttpServer())
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(meRes.body.data.organizations.length).toBe(1);
+    expect(meRes.body.data.organizations[0].roles).toContain('ORGANIZATION_OWNER');
+
+    await request(app.getHttpServer())
+      .get('/api/v1/dashboard/overview')
+      .set('Authorization', `Bearer ${token}`)
+      .set('X-Organization-Id', newOrgId)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/leads')
+      .set('Authorization', `Bearer ${token}`)
+      .set('X-Organization-Id', newOrgId)
+      .send({ firstName: 'Alice', lastName: 'Prospect', email: 'alice@example.com' })
+      .expect(201);
+  });
+
   it('2. Provisions Org A & Org B via onboarding and enforces strict cross-tenant isolation', async () => {
     // Login as seeded Tenant A owner & Tenant B owner
     const loginA = await request(app.getHttpServer())
