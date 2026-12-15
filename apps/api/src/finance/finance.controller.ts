@@ -89,5 +89,19 @@ export class FinanceController {
     const data = await this.financeService.getFinanceReports(tenant);
     return { message: 'Financial summary retrieved', data };
   }
+
+  @Post('invoices/:id/send-email')
+  @RequirePermissions(PERMISSIONS.FINANCE_MANAGE)
+  async sendInvoiceEmail(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+    @Body('toEmail') toEmail?: string,
+  ) {
+    const data = await this.financeService.sendInvoiceEmail(tenant, id, toEmail);
+    return {
+      message: data.status === 'SENT' ? `Invoice emailed to ${data.to}` : data.error || 'Invoice email recorded',
+      data,
+    };
+  }
 }
 

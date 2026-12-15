@@ -155,6 +155,7 @@ export default function LoginPage() {
           <div className="grid grid-cols-1 gap-1.5 text-[11px]">
             {[
               { label: 'Apex Cloud (Owner · IT SaaS)', email: 'owner@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Horizon Builders (Owner · Construction INR/GST)', email: 'owner@horizonbuilders.in', pass: 'ZaraDemo!2026' },
               { label: 'Multi-Org Manager (Apex + Horizon)', email: 'alex@apexcloud.io', pass: 'ZaraDemo!2026' },
               { label: 'External Customer Portal', email: 'client@northstar.io', pass: 'ZaraDemo!2026' },
               { label: 'Partner Vendor Portal', email: 'vendor@cloudops.io', pass: 'ZaraDemo!2026' },

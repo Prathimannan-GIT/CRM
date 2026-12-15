@@ -3,6 +3,7 @@ import { SOCKET_EVENTS } from '@zara/shared-types';
 import { PrismaService } from '../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { AuditService } from '../common/services/audit.service';
+import { QueueService } from '../queue/queue.service';
 import { sha256 } from '../common/security/crypto.util';
 import { TenantContext } from '../common/guards/tenant-rbac.guard';
 
@@ -12,6 +13,7 @@ export class FinanceService {
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
     private readonly audit: AuditService,
+    private readonly queueService: QueueService,
   ) {}
 
   async listInvoices(tenant: TenantContext, status?: string) {
@@ -294,6 +296,60 @@ export class FinanceService {
       },
       invoices,
     };
+  }
+
+  async sendInvoiceEmail(tenant: TenantContext, invoiceId: string, toEmail?: string) {
+    const inv = await this.prisma.invoice.findFirst({
+      where: { id: invoiceId, organizationId: tenant.organizationId },
+      include: { customer: true, items: true, organization: { select: { name: true } } },
+    });
+    if (!inv) throw new NotFoundException('Invoice not found');
+
+    const recipient = toEmail?.trim() || inv.customer?.email;
+    if (!recipient) {
+      throw new BadRequestException('Customer has no email address. Enter a recipient email to send.');
+    }
+
+    const itemsRows = inv.items
+      .map(
+        (it) =>
+          `<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;">${it.name}</td><td style="padding:6px 8px;border:1px solid #e2e8f0;">${Number(it.quantity)}</td><td style="padding:6px 8px;border:1px solid #e2e8f0;">${inv.currencyCode} ${Number(it.unitPrice).toFixed(2)}</td><td style="padding:6px 8px;border:1px solid #e2e8f0;">${inv.currencyCode} ${Number(it.lineTotal).toFixed(2)}</td></tr>`,
+      )
+      .join('');
+    const html = `
+      <h2>Invoice ${inv.invoiceNumber} from ${inv.organization.name}</h2>
+      <p>Dear ${inv.customer.name},</p>
+      <p>Please find your invoice summary below:</p>
+      <table style="border-collapse:collapse;width:100%;max-width:600px;">
+        <thead><tr><th style="padding:6px 8px;border:1px solid #e2e8f0;text-align:left;">Item</th><th style="padding:6px 8px;border:1px solid #e2e8f0;text-align:left;">Qty</th><th style="padding:6px 8px;border:1px solid #e2e8f0;text-align:left;">Unit Price</th><th style="padding:6px 8px;border:1px solid #e2e8f0;text-align:left;">Total</th></tr></thead>
+        <tbody>${itemsRows}</tbody>
+      </table>
+      <p><strong>Subtotal:</strong> ${inv.currencyCode} ${Number(inv.subtotal).toFixed(2)} | <strong>Tax (${inv.taxType} ${Number(inv.taxRatePercent)}%):</strong> ${inv.currencyCode} ${Number(inv.taxAmount).toFixed(2)}</p>
+      <p><strong>Total:</strong> ${inv.currencyCode} ${Number(inv.totalAmount).toFixed(2)} | <strong>Balance Due:</strong> ${inv.currencyCode} ${Number(inv.balanceDue).toFixed(2)}</p>
+      <p><strong>Due Date:</strong> ${inv.dueDate.toISOString().slice(0, 10)}</p>
+    `;
+
+    const delivery = await this.queueService.deliverEmail(
+      recipient,
+      `Invoice ${inv.invoiceNumber} (${inv.currencyCode} ${Number(inv.totalAmount).toFixed(2)})`,
+      html,
+      { organizationId: tenant.organizationId, throwOnError: false, recordLog: true, source: `invoice:${inv.invoiceNumber}` },
+    );
+
+    if (inv.status === 'DRAFT' && delivery.status === 'SENT') {
+      await this.prisma.invoice.update({ where: { id: inv.id }, data: { status: 'SENT' } });
+    }
+
+    await this.audit.log({
+      organizationId: tenant.organizationId,
+      actorUserId: tenant.userId,
+      action: 'INVOICE_EMAILED',
+      entityType: 'Invoice',
+      entityId: inv.id,
+      details: { to: recipient, status: delivery.status },
+    });
+
+    return { invoiceNumber: inv.invoiceNumber, to: recipient, ...delivery };
   }
 }
 

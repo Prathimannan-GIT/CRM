@@ -336,7 +336,9 @@ export class OrganizationsService {
         PERMISSIONS.CALENDAR_VIEW,
         PERMISSIONS.CALENDAR_MANAGE,
         PERMISSIONS.COMMUNICATIONS_VIEW,
+        PERMISSIONS.COMMUNICATIONS_SEND,
         PERMISSIONS.DOCUMENTS_VIEW,
+        PERMISSIONS.REPORTS_VIEW,
         PERMISSIONS.AI_USE,
       ];
       const role = await this.prisma.role.create({
@@ -441,6 +443,15 @@ export class OrganizationsService {
         roleAssignments: { include: { role: true } },
       },
       orderBy: { joinedAt: 'asc' },
+    });
+  }
+
+  async listInvitations(organizationId: string) {
+    return this.prisma.invitation.findMany({
+      where: { organizationId },
+      include: { role: { select: { name: true, code: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: 30,
     });
   }
 

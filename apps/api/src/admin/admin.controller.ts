@@ -1,14 +1,19 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PlatformAdminOnly } from '../common/decorators/auth.decorators';
 import { PrismaService } from '../database/prisma.service';
+import { QueueService } from '../queue/queue.service';
+import { encryptSecret } from '../common/security/crypto.util';
 
 @ApiTags('Platform Super Admin')
 @ApiBearerAuth()
 @PlatformAdminOnly()
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queueService: QueueService,
+  ) {}
 
   @Get('overview')
   async overview() {
@@ -105,6 +110,143 @@ export class AdminController {
   ) {
     const data = await this.prisma.subscriptionPlan.update({ where: { id }, data: body });
     return { message: 'Subscription plan updated', data };
+  }
+
+  @Get('users')
+  async listUsers() {
+    const data = await this.prisma.user.findMany({
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        emailVerified: true,
+        isPlatformAdmin: true,
+        status: true,
+        lastLoginAt: true,
+        createdAt: true,
+        _count: { select: { memberships: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    return { message: 'Platform users retrieved', data };
+  }
+
+  @Patch('users/:id/status')
+  async updateUserStatus(@Param('id') id: string, @Body('status') status: 'ACTIVE' | 'SUSPENDED') {
+    const data = await this.prisma.user.update({
+      where: { id },
+      data: { status },
+      select: { id: true, email: true, status: true },
+    });
+    return { message: `User status updated to ${status}`, data };
+  }
+
+  @Get('smtp')
+  async getPlatformSmtp() {
+    const row = await this.prisma.platformConfig.findUnique({ where: { key: 'SMTP' } }).catch(() => null);
+    const resolved = await this.queueService.resolveSmtpConfig();
+    const cfg = (row?.valueJson || {}) as Record<string, unknown>;
+    return {
+      message: 'Platform SMTP configuration retrieved',
+      data: {
+        configured: Boolean(resolved),
+        source: resolved?.source || null,
+        host: (cfg.host as string) || resolved?.host || '',
+        port: Number(cfg.port || resolved?.port || 587),
+        secure: cfg.secure !== undefined ? Boolean(cfg.secure) : Boolean(resolved?.secure),
+        user: (cfg.user as string) || resolved?.user || '',
+        fromEmail: (cfg.fromEmail as string) || resolved?.from || '',
+        hasPassword: Boolean(row?.secretEnc || process.env.SMTP_PASS),
+      },
+    };
+  }
+
+  @Post('smtp')
+  async savePlatformSmtp(
+    @Body() body: { host: string; port?: number; secure?: boolean; user?: string; pass?: string; fromEmail?: string },
+  ) {
+    const existing = await this.prisma.platformConfig.findUnique({ where: { key: 'SMTP' } }).catch(() => null);
+    const secretEnc = body.pass?.trim() ? encryptSecret(body.pass.trim()) : existing?.secretEnc ?? null;
+    const data = await this.prisma.platformConfig.upsert({
+      where: { key: 'SMTP' },
+      update: {
+        valueJson: {
+          host: body.host.trim(),
+          port: Number(body.port || 587),
+          secure: Boolean(body.secure) || Number(body.port) === 465,
+          user: body.user?.trim() || '',
+          fromEmail: body.fromEmail?.trim() || body.user?.trim() || '',
+        },
+        secretEnc,
+      },
+      create: {
+        key: 'SMTP',
+        valueJson: {
+          host: body.host.trim(),
+          port: Number(body.port || 587),
+          secure: Boolean(body.secure) || Number(body.port) === 465,
+          user: body.user?.trim() || '',
+          fromEmail: body.fromEmail?.trim() || body.user?.trim() || '',
+        },
+        secretEnc,
+      },
+    });
+    return { message: 'Platform SMTP relay saved (used for registration verification & password resets)', data: { key: data.key } };
+  }
+
+  @Post('smtp/test')
+  async testPlatformSmtp(
+    @Body() body: { toEmail: string; host?: string; port?: number; secure?: boolean; user?: string; pass?: string; fromEmail?: string },
+  ) {
+    const data = await this.queueService.deliverEmail(
+      body.toEmail,
+      'Zyra CRM Platform — Live SMTP Verification Test',
+      `<p>Your Zyra CRM Platform SMTP relay succeeded at ${new Date().toISOString()}.</p><p>Signup verification and password reset emails are ready.</p>`,
+      {
+        explicitConfig: body.host?.trim()
+          ? {
+              host: body.host.trim(),
+              port: body.port,
+              secure: body.secure,
+              user: body.user,
+              pass: body.pass,
+              fromEmail: body.fromEmail,
+            }
+          : undefined,
+        throwOnError: false,
+        recordLog: true,
+        source: 'platform_smtp_test',
+      },
+    );
+    return {
+      message: data.status === 'SENT' ? 'Platform test email sent successfully' : data.error || 'Platform SMTP check failed',
+      data,
+    };
+  }
+
+  @Get('mail-logs')
+  async listPlatformMailLogs() {
+    const jobs = await this.prisma.scheduledJob.findMany({
+      where: { jobName: 'send_email' },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    return {
+      message: 'Platform email dispatch logs retrieved',
+      data: jobs.map((j) => {
+        const p = (j.payload || {}) as Record<string, unknown>;
+        return {
+          id: j.id,
+          to: String(p.to || ''),
+          subject: String(p.subject || ''),
+          status: j.status,
+          error: j.lastError,
+          createdAt: j.createdAt,
+          completedAt: j.completedAt,
+        };
+      }),
+    };
   }
 }
 

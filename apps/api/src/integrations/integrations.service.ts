@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/services/audit.service';
+import { QueueService } from '../queue/queue.service';
 import { encryptSecret, generateSecureToken, sha256, signHmac } from '../common/security/crypto.util';
 import { TenantContext } from '../common/guards/tenant-rbac.guard';
 
@@ -22,6 +23,7 @@ export class IntegrationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly queueService: QueueService,
   ) {}
 
   async listIntegrations(tenant: TenantContext) {
@@ -55,7 +57,11 @@ export class IntegrationsService {
     const provider = MARKETPLACE_PROVIDERS.find((p) => p.providerCode === providerCode);
     if (!provider) throw new NotFoundException('Integration provider not supported');
 
-    const status = dto.mode === 'LIVE' ? 'CONNECTED_LIVE' : 'CONNECTED_SANDBOX';
+    const cfgHost = typeof dto.config?.host === 'string' ? dto.config.host.trim() : '';
+    const status =
+      dto.mode === 'LIVE' || (providerCode === 'SMTP' && cfgHost.length > 0 && dto.mode !== 'SANDBOX')
+        ? 'CONNECTED_LIVE'
+        : 'CONNECTED_SANDBOX';
     const integration = await this.prisma.integration.upsert({
       where: { organizationId_providerCode: { organizationId: tenant.organizationId, providerCode } },
       update: { status, configJson: (dto.config || {}) as object, lastTestedAt: new Date() },
@@ -180,6 +186,84 @@ export class IntegrationsService {
         schemaJson: dto.fields as object,
         recordsJson: [],
       },
+    });
+  }
+
+  async getSmtpSummary(tenant: TenantContext) {
+    const orgIntg = await this.prisma.integration.findFirst({
+      where: { organizationId: tenant.organizationId, providerCode: 'SMTP' },
+      include: { credentials: true },
+    });
+    const resolved = await this.queueService.resolveSmtpConfig(tenant.organizationId);
+    const cfg = (orgIntg?.configJson || {}) as Record<string, unknown>;
+    return {
+      configured: Boolean(resolved),
+      source: resolved?.source || null,
+      status: orgIntg?.status || (resolved ? 'CONNECTED_FALLBACK' : 'AWAITING_CONFIG'),
+      host: (cfg.host as string) || resolved?.host || '',
+      port: Number(cfg.port || resolved?.port || 587),
+      secure: cfg.secure !== undefined ? Boolean(cfg.secure) : Boolean(resolved?.secure),
+      user: (cfg.user as string) || resolved?.user || '',
+      fromEmail: (cfg.fromEmail as string) || resolved?.from || '',
+      hasPassword: Boolean(orgIntg?.credentials.some((c) => c.keyName === 'pass') || resolved?.pass),
+    };
+  }
+
+  async testSmtp(
+    tenant: TenantContext,
+    dto: {
+      toEmail: string;
+      host?: string;
+      port?: number;
+      secure?: boolean;
+      user?: string;
+      pass?: string;
+      fromEmail?: string;
+    },
+  ) {
+    const res = await this.queueService.deliverEmail(
+      dto.toEmail,
+      'Zyra CRM — Live SMTP Verification Test',
+      `<p>Your Zyra CRM email relay test succeeded at ${new Date().toISOString()}.</p><p>Emails from Communication Hub, Marketing Campaigns, Invoices, Quotations, Reports, and Team Invitations will deliver through this configuration.</p>`,
+      {
+        organizationId: tenant.organizationId,
+        explicitConfig: dto.host?.trim()
+          ? {
+              host: dto.host.trim(),
+              port: dto.port,
+              secure: dto.secure,
+              user: dto.user,
+              pass: dto.pass,
+              fromEmail: dto.fromEmail,
+            }
+          : undefined,
+        throwOnError: false,
+        recordLog: true,
+        source: 'smtp_test',
+      },
+    );
+    return res;
+  }
+
+  async listMailLogs(tenant: TenantContext) {
+    const jobs = await this.prisma.scheduledJob.findMany({
+      where: { organizationId: tenant.organizationId, jobName: 'send_email' },
+      orderBy: { createdAt: 'desc' },
+      take: 40,
+    });
+    return jobs.map((j) => {
+      const p = (j.payload || {}) as Record<string, unknown>;
+      return {
+        id: j.id,
+        to: String(p.to || ''),
+        subject: String(p.subject || ''),
+        source: String(p.source || j.queueName || 'system'),
+        status: j.status,
+        error: j.lastError,
+        messageId: p.messageId ? String(p.messageId) : null,
+        createdAt: j.createdAt,
+        completedAt: j.completedAt,
+      };
     });
   }
 }

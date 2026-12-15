@@ -45,3 +45,25 @@ export function downloadCsv(filename: string, rows: Array<Record<string, unknown
   URL.revokeObjectURL(url);
 }
 
+export function downloadExcel(filename: string, rows: Array<Record<string, unknown>>) {
+  if (!rows.length) return;
+  const escape = (v: unknown) =>
+    String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  const headers = Object.keys(rows[0]);
+  const html = `<html><head><meta charset="utf-8" /></head><body><table border="1"><thead><tr>${headers
+    .map((h) => `<th>${escape(h)}</th>`)
+    .join('')}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${headers.map((h) => `<td>${escape(r[h])}</td>`).join('')}</tr>`)
+    .join('')}</tbody></table></body></html>`;
+  const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename.endsWith('.xls') ? filename : `${filename}.xls`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+

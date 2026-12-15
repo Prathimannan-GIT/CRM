@@ -77,7 +77,7 @@ export class AuthService {
 
     return {
       user,
-      emailConfigured: this.queueService.isEmailConfigured(),
+      emailConfigured: await this.queueService.isEmailConfiguredAsync(),
       ...(process.env.NODE_ENV !== 'production' ? { devVerificationToken: verificationToken } : {}),
     };
   }
@@ -109,7 +109,7 @@ export class AuthService {
   async resendVerification(emailInput: string) {
     const email = emailInput.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    const emailConfigured = this.queueService.isEmailConfigured();
+    const emailConfigured = await this.queueService.isEmailConfiguredAsync();
     if (!user || user.emailVerified) {
       return { sent: true, emailConfigured };
     }
@@ -391,6 +391,7 @@ export class AuthService {
     });
     return {
       sent: true,
+      emailConfigured: await this.queueService.isEmailConfiguredAsync(),
       ...(process.env.NODE_ENV !== 'production' ? { devResetToken: resetToken } : {}),
     };
   }

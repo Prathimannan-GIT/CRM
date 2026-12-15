@@ -2,17 +2,19 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LogOut, Plus, Shield } from 'lucide-react';
+import { Check, Copy, LogOut, Plus, Shield } from 'lucide-react';
 import { toast } from 'sonner';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
-import { Badge, Button, Card, Input, PageHeader, Select } from '@/components/ui/primitives';
+import { Badge, Button, Card, Input, Modal, PageHeader, Select } from '@/components/ui/primitives';
 import { formatDate } from '@/lib/utils';
+
+type OrgTab = 'ORG' | 'TEAM' | 'ROLES' | 'SECURITY' | 'AUDIT';
 
 export default function OrganizationSettingsPage() {
   const { activeOrgId, clearSession } = useAuthStore();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'ORG' | 'TEAM' | 'ROLES' | 'SECURITY'>('ORG');
+  const [tab, setTab] = useState<OrgTab>('ORG');
 
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('EMPLOYEE');
@@ -21,13 +23,31 @@ export default function OrganizationSettingsPage() {
   const [deptName, setDeptName] = useState('');
   const [deptCode, setDeptCode] = useState('');
 
+  // Org edit fields
+  const [orgName, setOrgName] = useState('');
+  const [orgCountry, setOrgCountry] = useState('');
+  const [orgCurrency, setOrgCurrency] = useState('');
+  const [gstEnabled, setGstEnabled] = useState(false);
+  const [taxRegNo, setTaxRegNo] = useState('');
+
+  // Custom role modal
+  const [roleModalOpen, setRoleModalOpen] = useState(false);
+  const [newRoleName, setNewRoleName] = useState('');
+  const [newRoleScope, setNewRoleScope] = useState('DEPARTMENT');
+  const [selectedPerms, setSelectedPerms] = useState<string[]>([
+    'dashboard:view',
+    'leads:view',
+    'customers:view',
+    'reports:view',
+  ]);
+
   const [mfaSetup, setMfaSetup] = useState<{ secret: string; qrCodeDataUrl: string; backupCodes: string[] } | null>(null);
   const [mfaCode, setMfaCode] = useState('');
 
   const { data: org } = useQuery({
     queryKey: ['org-settings', activeOrgId],
-    queryFn: () =>
-      apiRequest<{
+    queryFn: async () => {
+      const res = await apiRequest<{
         id: string;
         name: string;
         country: string;
@@ -36,7 +56,14 @@ export default function OrganizationSettingsPage() {
         branches: Array<{ id: string; name: string; code: string }>;
         departments: Array<{ id: string; name: string; code: string }>;
         settings?: { gstEnabled: boolean; taxRegistrationNo?: string };
-      }>(`/organizations/${activeOrgId}`),
+      }>(`/organizations/${activeOrgId}`);
+      setOrgName(res.name);
+      setOrgCountry(res.country);
+      setOrgCurrency(res.currencyCode);
+      setGstEnabled(Boolean(res.settings?.gstEnabled));
+      setTaxRegNo(res.settings?.taxRegistrationNo || '');
+      return res;
+    },
     enabled: Boolean(activeOrgId),
   });
 
@@ -48,25 +75,80 @@ export default function OrganizationSettingsPage() {
           id: string;
           status: string;
           user: { fullName: string; email: string };
-          roleAssignments: Array<{ role: { name: string; code: string } }>;
+          roleAssignments: Array<{ role: { id: string; name: string; code: string } }>;
         }>
       >(`/organizations/${activeOrgId}/members`),
+    enabled: Boolean(activeOrgId) && tab === 'TEAM',
+  });
+
+  const { data: invitations } = useQuery({
+    queryKey: ['org-invitations', activeOrgId],
+    queryFn: () =>
+      apiRequest<
+        Array<{
+          id: string;
+          email: string;
+          token: string;
+          status: string;
+          expiresAt: string;
+          role: { name: string; code: string };
+        }>
+      >(`/organizations/${activeOrgId}/invitations`),
     enabled: Boolean(activeOrgId) && tab === 'TEAM',
   });
 
   const { data: rolesData } = useQuery({
     queryKey: ['org-roles', activeOrgId],
     queryFn: () =>
-      apiRequest<{ roles: Array<{ id: string; name: string; code: string; recordScope: string; isSystem: boolean; rolePermissions: Array<{ permission: { key: string } }> }> }>(
-        `/organizations/${activeOrgId}/roles`,
-      ),
-    enabled: Boolean(activeOrgId) && tab === 'ROLES',
+      apiRequest<{
+        roles: Array<{
+          id: string;
+          name: string;
+          code: string;
+          recordScope: string;
+          isSystem: boolean;
+          rolePermissions: Array<{ permission: { key: string } }>;
+        }>;
+        permissions: Array<{ id: string; key: string; module: string }>;
+      }>(`/organizations/${activeOrgId}/roles`),
+    enabled: Boolean(activeOrgId) && (tab === 'ROLES' || tab === 'TEAM'),
   });
 
   const { data: sessions } = useQuery({
     queryKey: ['auth-sessions'],
-    queryFn: () => apiRequest<Array<{ id: string; ipAddress?: string; userAgent?: string; createdAt: string }>>('/auth/sessions', { skipOrgHeader: true }),
+    queryFn: () =>
+      apiRequest<Array<{ id: string; ipAddress?: string; userAgent?: string; createdAt: string }>>('/auth/sessions', {
+        skipOrgHeader: true,
+      }),
     enabled: tab === 'SECURITY',
+  });
+
+  const { data: auditLogs } = useQuery({
+    queryKey: ['org-audit-logs', activeOrgId],
+    queryFn: () =>
+      apiRequest<Array<{ id: string; action: string; entityType: string; createdAt: string; details?: unknown }>>(
+        `/organizations/${activeOrgId}/audit-logs`,
+      ),
+    enabled: Boolean(activeOrgId) && tab === 'AUDIT',
+  });
+
+  const updateOrgMutation = useMutation({
+    mutationFn: () =>
+      apiRequest(`/organizations/${activeOrgId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: orgName,
+          country: orgCountry,
+          currencyCode: orgCurrency,
+          gstEnabled,
+          taxRegistrationNo: taxRegNo,
+        }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['org-settings'] });
+      toast.success('Organization profile & tax settings updated');
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to update settings'),
   });
 
   const inviteMutation = useMutation({
@@ -77,7 +159,38 @@ export default function OrganizationSettingsPage() {
       }),
     onSuccess: () => {
       setInviteEmail('');
-      toast.success('Employee invitation sent');
+      queryClient.invalidateQueries({ queryKey: ['org-invitations'] });
+      toast.success('Employee invitation created & queued for delivery');
+    },
+  });
+
+  const assignRoleMutation = useMutation({
+    mutationFn: ({ membershipId, roleId }: { membershipId: string; roleId: string }) =>
+      apiRequest(`/organizations/${activeOrgId}/members/${membershipId}/role`, {
+        method: 'PATCH',
+        body: JSON.stringify({ roleId }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['org-members'] });
+      toast.success('Member role updated');
+    },
+  });
+
+  const createRoleMutation = useMutation({
+    mutationFn: () =>
+      apiRequest(`/organizations/${activeOrgId}/roles`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newRoleName,
+          recordScope: newRoleScope,
+          permissionKeys: selectedPerms,
+        }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['org-roles'] });
+      toast.success('Custom RBAC role created');
+      setNewRoleName('');
+      setRoleModalOpen(false);
     },
   });
 
@@ -138,15 +251,16 @@ export default function OrganizationSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Organization, Roles & Account Security"
-        subtitle="Manage branches, departments, employee invitations, granular RBAC roles, 2FA, and active sessions."
+        subtitle="Manage company profile, India GST / currency, branches, departments, invitations, custom RBAC roles, 2FA, and audit logs."
       />
 
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'ORG' as const, label: 'Branches & Departments' },
+          { id: 'ORG' as const, label: 'Company, Branches & Departments' },
           { id: 'TEAM' as const, label: 'Employees & Invitations' },
-          { id: 'ROLES' as const, label: 'Roles & Permissions' },
+          { id: 'ROLES' as const, label: 'Roles & Custom Permissions' },
           { id: 'SECURITY' as const, label: '2FA & Sessions' },
+          { id: 'AUDIT' as const, label: 'Audit Logs' },
         ].map((t) => (
           <Button key={t.id} variant={tab === t.id ? 'primary' : 'outline'} size="sm" onClick={() => setTab(t.id)}>
             {t.label}
@@ -155,40 +269,77 @@ export default function OrganizationSettingsPage() {
       </div>
 
       {tab === 'ORG' && org && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
           <Card className="p-5 space-y-3">
-            <h2 className="text-sm font-semibold">Branches ({org.branches.length})</h2>
-            <div className="flex gap-2">
-              <Input value={branchName} onChange={(e) => setBranchName(e.target.value)} placeholder="Branch Name" />
-              <Input value={branchCode} onChange={(e) => setBranchCode(e.target.value)} placeholder="Code" className="w-24" />
-              <Button size="sm" onClick={() => createBranchMutation.mutate()} disabled={!branchName || !branchCode}>
-                <Plus className="h-3.5 w-3.5" />
+            <h2 className="text-sm font-semibold">Company Profile & Tax Settings</h2>
+            <div className="grid gap-3 sm:grid-cols-4 text-xs">
+              <div>
+                <label className="font-medium">Organization Name</label>
+                <Input value={orgName} onChange={(e) => setOrgName(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <label className="font-medium">Country</label>
+                <Input value={orgCountry} onChange={(e) => setOrgCountry(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <label className="font-medium">Currency</label>
+                <Select value={orgCurrency} onChange={(e) => setOrgCurrency(e.target.value)} className="mt-1">
+                  {['USD', 'EUR', 'GBP', 'INR', 'AED', 'SGD', 'CAD', 'AUD'].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <label className="font-medium">Tax / GSTIN No.</label>
+                <Input value={taxRegNo} onChange={(e) => setTaxRegNo(e.target.value)} placeholder="e.g. 27AABCU9603R1ZM" className="mt-1" />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label className="flex items-center gap-2 text-xs">
+                <input type="checkbox" checked={gstEnabled} onChange={(e) => setGstEnabled(e.target.checked)} />
+                Enable India GST tax breakdown (CGST / SGST / IGST)
+              </label>
+              <Button size="sm" onClick={() => updateOrgMutation.mutate()} disabled={updateOrgMutation.isPending}>
+                <Check className="h-3.5 w-3.5" /> Save Company Profile
               </Button>
             </div>
-            {org.branches.map((b) => (
-              <div key={b.id} className="rounded-lg border border-border p-2.5 text-xs flex justify-between">
-                <span className="font-medium">{b.name}</span>
-                <Badge>{b.code}</Badge>
-              </div>
-            ))}
           </Card>
 
-          <Card className="p-5 space-y-3">
-            <h2 className="text-sm font-semibold">Departments ({org.departments.length})</h2>
-            <div className="flex gap-2">
-              <Input value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Department Name" />
-              <Input value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="Code" className="w-24" />
-              <Button size="sm" onClick={() => createDeptMutation.mutate()} disabled={!deptName || !deptCode}>
-                <Plus className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-            {org.departments.map((d) => (
-              <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex justify-between">
-                <span className="font-medium">{d.name}</span>
-                <Badge variant="violet">{d.code}</Badge>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card className="p-5 space-y-3">
+              <h2 className="text-sm font-semibold">Branches ({org.branches.length})</h2>
+              <div className="flex gap-2">
+                <Input value={branchName} onChange={(e) => setBranchName(e.target.value)} placeholder="Branch Name" />
+                <Input value={branchCode} onChange={(e) => setBranchCode(e.target.value)} placeholder="Code" className="w-24" />
+                <Button size="sm" onClick={() => createBranchMutation.mutate()} disabled={!branchName || !branchCode}>
+                  <Plus className="h-3.5 w-3.5" />
+                </Button>
               </div>
-            ))}
-          </Card>
+              {org.branches.map((b) => (
+                <div key={b.id} className="rounded-lg border border-border p-2.5 text-xs flex justify-between">
+                  <span className="font-medium">{b.name}</span>
+                  <Badge>{b.code}</Badge>
+                </div>
+              ))}
+            </Card>
+
+            <Card className="p-5 space-y-3">
+              <h2 className="text-sm font-semibold">Departments ({org.departments.length})</h2>
+              <div className="flex gap-2">
+                <Input value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Department Name" />
+                <Input value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="Code" className="w-24" />
+                <Button size="sm" onClick={() => createDeptMutation.mutate()} disabled={!deptName || !deptCode}>
+                  <Plus className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+              {org.departments.map((d) => (
+                <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex justify-between">
+                  <span className="font-medium">{d.name}</span>
+                  <Badge variant="violet">{d.code}</Badge>
+                </div>
+              ))}
+            </Card>
+          </div>
         </div>
       )}
 
@@ -203,45 +354,90 @@ export default function OrganizationSettingsPage() {
               <option value="MARKETING_MANAGER">Marketing Manager</option>
               <option value="SUPPORT_EXECUTIVE">Support Executive</option>
               <option value="FINANCE_MANAGER">Finance Manager</option>
+              <option value="READ_ONLY_VIEWER">Read-Only Viewer</option>
               <option value="ORGANIZATION_ADMIN">Organization Admin</option>
             </Select>
             <Button size="sm" onClick={() => inviteMutation.mutate()} disabled={!inviteEmail}>
               Send Invitation
             </Button>
           </Card>
+
           <Card className="divide-y divide-border">
+            <div className="p-3 bg-muted/40 text-xs font-semibold">Active Team Members</div>
             {(members || []).map((m) => (
-              <div key={m.id} className="p-3.5 flex items-center justify-between text-xs">
+              <div key={m.id} className="p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div>
                   <p className="font-semibold">{m.user.fullName}</p>
                   <p className="text-muted-foreground">{m.user.email}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  {m.roleAssignments.map((r) => (
-                    <Badge key={r.role.code} variant="primary">{r.role.name}</Badge>
-                  ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  {rolesData?.roles && (
+                    <Select
+                      value={m.roleAssignments[0]?.role.id || ''}
+                      onChange={(e) => assignRoleMutation.mutate({ membershipId: m.id, roleId: e.target.value })}
+                      className="h-8 w-44 text-xs"
+                    >
+                      {rolesData.roles.map((r) => (
+                        <option key={r.id} value={r.id}>{r.name}</option>
+                      ))}
+                    </Select>
+                  )}
                   <Badge variant="success">{m.status}</Badge>
                 </div>
               </div>
             ))}
           </Card>
+
+          {(invitations || []).length > 0 && (
+            <Card className="divide-y divide-border">
+              <div className="p-3 bg-muted/40 text-xs font-semibold">Sent Invitations (Copy Token if SMTP offline)</div>
+              {(invitations || []).map((inv) => (
+                <div key={inv.id} className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p className="font-semibold">{inv.email} · {inv.role.name}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">Token: {inv.token}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={inv.status === 'ACCEPTED' ? 'success' : 'warning'}>{inv.status}</Badge>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(inv.token);
+                        toast.success('Invite token copied');
+                      }}
+                    >
+                      <Copy className="h-3 w-3" /> Copy Token
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </Card>
+          )}
         </div>
       )}
 
       {tab === 'ROLES' && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {(rolesData?.roles || []).map((r) => (
-            <Card key={r.id} className="p-4 space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold">{r.name}</span>
-                <div className="flex gap-1.5">
-                  <Badge variant="violet">Scope: {r.recordScope}</Badge>
-                  {r.isSystem && <Badge>System</Badge>}
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Button size="sm" onClick={() => setRoleModalOpen(true)}>
+              <Plus className="h-3.5 w-3.5" /> Create Custom Role
+            </Button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(rolesData?.roles || []).map((r) => (
+              <Card key={r.id} className="p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold">{r.name}</span>
+                  <div className="flex gap-1.5">
+                    <Badge variant="violet">Scope: {r.recordScope}</Badge>
+                    {r.isSystem ? <Badge>System</Badge> : <Badge variant="primary">Custom</Badge>}
+                  </div>
                 </div>
-              </div>
-              <p className="text-muted-foreground">{r.rolePermissions.length} granular permissions granted</p>
-            </Card>
-          ))}
+                <p className="text-muted-foreground">{r.rolePermissions.length} granular permissions granted</p>
+              </Card>
+            ))}
+          </div>
         </div>
       )}
 
@@ -282,7 +478,55 @@ export default function OrganizationSettingsPage() {
           </Card>
         </div>
       )}
+
+      {tab === 'AUDIT' && (
+        <Card className="p-5 space-y-3">
+          <h2 className="text-sm font-semibold">Tenant Security & Operations Audit Trail</h2>
+          <div className="space-y-2 max-h-96 overflow-y-auto text-xs">
+            {(auditLogs || []).map((a) => (
+              <div key={a.id} className="flex flex-wrap justify-between rounded-lg border border-border p-2.5 gap-2">
+                <span className="font-mono font-semibold">{a.action}</span>
+                <span className="text-muted-foreground">{a.entityType} · {formatDate(a.createdAt)}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <Modal open={roleModalOpen} onClose={() => setRoleModalOpen(false)} title="Create Custom RBAC Role" maxWidth="max-w-xl">
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Input value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} placeholder="Role Name (e.g. Regional Auditor) *" />
+            <Select value={newRoleScope} onChange={(e) => setNewRoleScope(e.target.value)}>
+              <option value="ALL">Scope: All Organization Records</option>
+              <option value="BRANCH">Scope: Branch Records</option>
+              <option value="DEPARTMENT">Scope: Department Records</option>
+              <option value="OWN">Scope: Own Records Only</option>
+            </Select>
+          </div>
+          <div className="max-h-56 overflow-y-auto grid grid-cols-2 gap-1.5 border border-border rounded-lg p-3 text-xs">
+            {(rolesData?.permissions || []).map((p) => (
+              <label key={p.key} className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedPerms.includes(p.key)}
+                  onChange={(e) => {
+                    if (e.target.checked) setSelectedPerms((prev) => [...prev, p.key]);
+                    else setSelectedPerms((prev) => prev.filter((k) => k !== p.key));
+                  }}
+                />
+                <span className="font-mono text-[11px]">{p.key}</span>
+              </label>
+            ))}
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setRoleModalOpen(false)}>Cancel</Button>
+            <Button onClick={() => createRoleMutation.mutate()} disabled={!newRoleName || selectedPerms.length === 0}>
+              Save Custom Role
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
-

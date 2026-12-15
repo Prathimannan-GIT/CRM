@@ -134,5 +134,26 @@ export class SalesController {
     const data = await this.salesService.createSalesTarget(tenant, body);
     return { message: 'Sales target saved', data };
   }
+
+  @Post('quotations/:id/send-email')
+  @RequirePermissions(PERMISSIONS.SALES_EDIT)
+  async sendQuotationEmail(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+    @Body('toEmail') toEmail?: string,
+  ) {
+    const data = await this.salesService.sendQuotationEmail(tenant, id, toEmail);
+    return {
+      message: data.status === 'SENT' ? `Quotation emailed to ${data.to}` : data.error || 'Quotation email processed',
+      data,
+    };
+  }
+
+  @Post('quotations/:id/convert-to-invoice')
+  @RequirePermissions(PERMISSIONS.FINANCE_MANAGE)
+  async convertQuotationToInvoice(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
+    const data = await this.salesService.convertQuotationToInvoice(tenant, id);
+    return { message: `Invoice ${data.invoiceNumber} created from quotation`, data };
+  }
 }
 

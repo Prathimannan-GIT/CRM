@@ -5,6 +5,17 @@ import * as nodemailer from 'nodemailer';
 import { PrismaService } from '../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { SOCKET_EVENTS } from '@zara/shared-types';
+import { decryptSecret } from '../common/security/crypto.util';
+
+export interface SmtpResolvedConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user?: string;
+  pass?: string;
+  from: string;
+  source: 'ORGANIZATION_INTEGRATION' | 'PLATFORM_SETTINGS' | 'ENVIRONMENT';
+}
 
 @Injectable()
 export class QueueService implements OnModuleInit, OnModuleDestroy {
@@ -128,10 +139,19 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     if (!job) return;
 
     try {
-      await this.processJobPayload(job.jobName, job.payload as Record<string, unknown>);
+      const outcome = await this.processJobPayload(job.jobName, {
+        ...(job.payload as Record<string, unknown>),
+        organizationId: job.organizationId ?? (job.payload as Record<string, unknown>)?.organizationId,
+      });
+      const awaitingConfig =
+        outcome && typeof outcome === 'object' && 'status' in outcome && outcome.status === 'AWAITING_PROVIDER_CONFIG';
       await this.prisma.scheduledJob.update({
         where: { id: job.id },
-        data: { status: 'COMPLETED', completedAt: new Date() },
+        data: {
+          status: awaitingConfig ? 'AWAITING_CONFIG' : 'COMPLETED',
+          completedAt: new Date(),
+          ...(awaitingConfig ? { lastError: 'SMTP provider not configured yet' } : { lastError: null }),
+        },
       });
     } catch (err) {
       await this.prisma.scheduledJob.update({
@@ -147,13 +167,14 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
 
   private async processJobPayload(jobName: string, payload: Record<string, unknown>) {
     if (jobName === 'send_email') {
-      await this.deliverEmail(
+      return this.deliverEmail(
         String(payload.to || ''),
         String(payload.subject || ''),
         String(payload.html || ''),
+        { organizationId: payload.organizationId ? String(payload.organizationId) : undefined },
       );
     } else if (jobName === 'notify_user') {
-      await this.dispatchInAppNotification({
+      return this.dispatchInAppNotification({
         organizationId: String(payload.organizationId),
         userId: String(payload.userId),
         type: String(payload.type || 'SYSTEM'),
@@ -162,6 +183,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         linkUrl: payload.linkUrl ? String(payload.linkUrl) : undefined,
       });
     }
+    return undefined;
   }
 
   async dispatchInAppNotification(params: {
@@ -189,44 +211,163 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return notif;
   }
 
-  isEmailConfigured(): boolean {
-    return Boolean(process.env.SMTP_HOST?.trim());
-  }
-
-  async deliverEmail(to: string, subject: string, html: string): Promise<{ status: string; providerId?: string }> {
-    const host = process.env.SMTP_HOST?.trim();
-    if (!host) {
-      this.logger.warn(
-        `[SANDBOX EMAIL] To=${to} | Subject="${subject}" — SMTP_HOST is not configured; email was not sent.`,
-      );
-      return { status: 'AWAITING_PROVIDER_CONFIG' };
+  async resolveSmtpConfig(organizationId?: string): Promise<SmtpResolvedConfig | null> {
+    if (organizationId) {
+      try {
+        const orgIntg = await this.prisma.integration.findFirst({
+          where: { organizationId, providerCode: 'SMTP' },
+          include: { credentials: true },
+        });
+        const cfg = (orgIntg?.configJson || {}) as Record<string, unknown>;
+        const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
+        if (host) {
+          const port = Number(cfg.port || 587);
+          const secure = Boolean(cfg.secure) || port === 465;
+          const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
+          const passCred = orgIntg?.credentials.find((c) => c.keyName === 'pass');
+          const pass = passCred ? decryptSecret(passCred.encryptedVal) : undefined;
+          const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
+          return { host, port, secure, user, pass, from, source: 'ORGANIZATION_INTEGRATION' };
+        }
+      } catch (err) {
+        this.logger.warn(`Failed reading org SMTP integration: ${String(err)}`);
+      }
     }
 
+    try {
+      const platformCfg = await this.prisma.platformConfig.findUnique({ where: { key: 'SMTP' } });
+      if (platformCfg) {
+        const cfg = (platformCfg.valueJson || {}) as Record<string, unknown>;
+        const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
+        if (host) {
+          const port = Number(cfg.port || 587);
+          const secure = Boolean(cfg.secure) || port === 465;
+          const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
+          const pass = platformCfg.secretEnc ? decryptSecret(platformCfg.secretEnc) : undefined;
+          const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
+          return { host, port, secure, user, pass, from, source: 'PLATFORM_SETTINGS' };
+        }
+      }
+    } catch {
+      // Fall through cleanly if platform_configs is unavailable in minimal mocks
+    }
+
+    const envHost = process.env.SMTP_HOST?.trim();
+    if (!envHost) return null;
     const port = Number(process.env.SMTP_PORT || 587);
     const secure = process.env.SMTP_SECURE === 'true' || port === 465;
     const user = process.env.SMTP_USER?.trim();
     const pass = process.env.SMTP_PASS?.trim();
-    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zaracrm.local';
+    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zyracrm.app';
+    return { host: envHost, port, secure, user, pass, from, source: 'ENVIRONMENT' };
+  }
+
+  isEmailConfigured(): boolean {
+    return Boolean(process.env.SMTP_HOST?.trim());
+  }
+
+  async isEmailConfiguredAsync(organizationId?: string): Promise<boolean> {
+    return Boolean(await this.resolveSmtpConfig(organizationId));
+  }
+
+  async deliverEmail(
+    to: string,
+    subject: string,
+    html: string,
+    options?: {
+      organizationId?: string;
+      explicitConfig?: { host: string; port?: number; secure?: boolean; user?: string; pass?: string; fromEmail?: string };
+      throwOnError?: boolean;
+      recordLog?: boolean;
+      source?: string;
+    },
+  ): Promise<{ status: string; providerId?: string; error?: string }> {
+    let smtp: SmtpResolvedConfig | null = null;
+    if (options?.explicitConfig?.host?.trim()) {
+      const ec = options.explicitConfig;
+      const port = Number(ec.port || 587);
+      smtp = {
+        host: ec.host.trim(),
+        port,
+        secure: Boolean(ec.secure) || port === 465,
+        user: ec.user?.trim(),
+        pass: ec.pass,
+        from: ec.fromEmail?.trim() || ec.user?.trim() || 'noreply@zyracrm.app',
+        source: 'ORGANIZATION_INTEGRATION',
+      };
+    } else {
+      smtp = await this.resolveSmtpConfig(options?.organizationId);
+    }
+
+    if (!smtp) {
+      this.logger.warn(
+        `[SANDBOX EMAIL] To=${to} | Subject="${subject}" — SMTP is not configured; email was queued as awaiting config.`,
+      );
+      if (options?.recordLog) {
+        await this.prisma.scheduledJob.create({
+          data: {
+            organizationId: options.organizationId ?? null,
+            queueName: 'mail',
+            jobName: 'send_email',
+            status: 'AWAITING_CONFIG',
+            payload: { to, subject, source: options.source || 'direct' },
+            lastError: 'SMTP not configured (set up SMTP in Integrations or Platform Admin)',
+            completedAt: new Date(),
+          },
+        }).catch(() => {});
+      }
+      return { status: 'AWAITING_PROVIDER_CONFIG', error: 'SMTP provider not configured yet' };
+    }
 
     const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      auth: user ? { user, pass: pass || '' } : undefined,
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: smtp.user ? { user: smtp.user, pass: smtp.pass || '' } : undefined,
+      connectionTimeout: 12000,
+      greetingTimeout: 12000,
     });
 
     try {
       const info = await transporter.sendMail({
-        from,
+        from: smtp.from,
         to,
         subject,
         html,
       });
-      this.logger.log(`[EMAIL SENT] To=${to} | MessageId=${info.messageId}`);
+      this.logger.log(`[EMAIL SENT via ${smtp.source}] To=${to} | MessageId=${info.messageId}`);
+      if (options?.recordLog) {
+        await this.prisma.scheduledJob.create({
+          data: {
+            organizationId: options.organizationId ?? null,
+            queueName: 'mail',
+            jobName: 'send_email',
+            status: 'SENT',
+            payload: { to, subject, messageId: info.messageId, source: options.source || 'direct' },
+            completedAt: new Date(),
+          },
+        }).catch(() => {});
+      }
       return { status: 'SENT', providerId: info.messageId };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      this.logger.error(`[EMAIL FAILED] To=${to} | Subject="${subject}" | Error=${message}`);
+      this.logger.error(`[EMAIL FAILED via ${smtp.source}] To=${to} | Subject="${subject}" | Error=${message}`);
+      if (options?.recordLog) {
+        await this.prisma.scheduledJob.create({
+          data: {
+            organizationId: options.organizationId ?? null,
+            queueName: 'mail',
+            jobName: 'send_email',
+            status: 'FAILED',
+            payload: { to, subject, source: options.source || 'direct' },
+            lastError: message,
+            completedAt: new Date(),
+          },
+        }).catch(() => {});
+      }
+      if (options?.throwOnError === false) {
+        return { status: 'FAILED', error: message };
+      }
       throw err;
     }
   }

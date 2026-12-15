@@ -31,6 +31,9 @@ export default function WorkflowsPage() {
   const [triggerType, setTriggerType] = useState('RECORD_CREATED');
   const [actionType, setActionType] = useState('CREATE_TASK');
   const [actionTitle, setActionTitle] = useState('Follow up within 24 hours');
+  const [actionEmailTo, setActionEmailTo] = useState('');
+  const [execTarget, setExecTarget] = useState<WorkflowRow | null>(null);
+  const [execLogs, setExecLogs] = useState<Array<{ id: string; status: string; isTestMode: boolean; startedAt: string; logs: Array<{ stepName: string; message: string }> }>>([]);
   const [replayResult, setReplayResult] = useState<{
     workflowName: string;
     events: Array<{ stepIndex: number; stepName: string; beforeJson: unknown; afterJson: unknown; outcome: string }>;
@@ -52,7 +55,7 @@ export default function WorkflowsPage() {
           entityType: 'LEAD',
           conditionLogic: 'AND',
           conditions: [{ field: 'estimatedValue', operator: 'GREATER_THAN', value: '5000' }],
-          actions: [{ type: actionType, config: { title: actionTitle, body: actionTitle } }],
+          actions: [{ type: actionType, config: { title: actionTitle, body: actionTitle, ...(actionEmailTo ? { to: actionEmailTo } : {}) } }],
         }),
       }),
     onSuccess: () => {
@@ -100,6 +103,12 @@ export default function WorkflowsPage() {
     toast.success(`Rolled back workflow to v${version}`);
   };
 
+  const viewExecutions = async (wf: WorkflowRow) => {
+    const res = await apiRequest<Array<{ id: string; status: string; isTestMode: boolean; startedAt: string; logs: Array<{ stepName: string; message: string }> }>>(`/workflows/${wf.id}/executions`);
+    setExecTarget(wf);
+    setExecLogs(res);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -132,6 +141,9 @@ export default function WorkflowsPage() {
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => testMutation.mutate(wf.id)}>
                   <Play className="h-3.5 w-3.5" /> Test Mode
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => viewExecutions(wf)}>
+                  Logs ({wf._count?.executions || 0})
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => replayTimeMachine(wf)}>
                   <Clock className="h-3.5 w-3.5" /> Time Machine Replay
@@ -171,9 +183,13 @@ export default function WorkflowsPage() {
           <Select value={actionType} onChange={(e) => setActionType(e.target.value)}>
             <option value="CREATE_TASK">Create Task</option>
             <option value="SEND_NOTIFICATION">Send Notification</option>
+            <option value="SEND_EMAIL">Send Email (SMTP)</option>
             <option value="CREATE_FOLLOW_UP">Create Follow-up</option>
           </Select>
-          <Input value={actionTitle} onChange={(e) => setActionTitle(e.target.value)} placeholder="Task / Notification Title" />
+          {actionType === 'SEND_EMAIL' && (
+            <Input type="email" value={actionEmailTo} onChange={(e) => setActionEmailTo(e.target.value)} placeholder="Recipient Email (e.g. alerts@company.com)" />
+          )}
+          <Input value={actionTitle} onChange={(e) => setActionTitle(e.target.value)} placeholder="Task / Notification / Email Subject" />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button onClick={() => createMutation.mutate()} disabled={!name}>Save Workflow</Button>
@@ -204,6 +220,31 @@ export default function WorkflowsPage() {
             ))}
           </div>
         )}
+      </Modal>
+
+      <Modal
+        open={Boolean(execTarget)}
+        onClose={() => setExecTarget(null)}
+        title={`Execution Logs — ${execTarget?.name || ''}`}
+        maxWidth="max-w-xl"
+      >
+        <div className="space-y-2.5 max-h-80 overflow-y-auto text-xs">
+          {execLogs.length === 0 ? (
+            <p className="text-muted-foreground text-center py-6">No executions yet. Click Test Mode to run one safely.</p>
+          ) : (
+            execLogs.map((ex) => (
+              <div key={ex.id} className="rounded-lg border border-border p-3 space-y-1">
+                <div className="flex justify-between">
+                  <Badge variant={ex.status === 'FAILED' ? 'danger' : 'success'}>{ex.status}</Badge>
+                  <span className="text-muted-foreground">{formatDate(ex.startedAt)}</span>
+                </div>
+                {ex.logs?.map((l, idx) => (
+                  <p key={idx} className="text-[11px] text-muted-foreground">• {l.stepName}: {l.message}</p>
+                ))}
+              </div>
+            ))
+          )}
+        </div>
       </Modal>
     </div>
   );

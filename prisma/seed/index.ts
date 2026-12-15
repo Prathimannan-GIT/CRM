@@ -138,8 +138,9 @@ async function main() {
         PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.LEADS_VIEW, PERMISSIONS.LEADS_CREATE, PERMISSIONS.LEADS_EDIT,
         PERMISSIONS.LEADS_CONVERT, PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_CREATE, PERMISSIONS.CUSTOMERS_EDIT,
         PERMISSIONS.SALES_VIEW, PERMISSIONS.SALES_CREATE, PERMISSIONS.SALES_EDIT, PERMISSIONS.TASKS_VIEW,
-        PERMISSIONS.TASKS_MANAGE, PERMISSIONS.CALENDAR_VIEW, PERMISSIONS.CALENDAR_MANAGE,
-        PERMISSIONS.COMMUNICATIONS_VIEW, PERMISSIONS.COMMUNICATIONS_SEND, PERMISSIONS.DOCUMENTS_VIEW, PERMISSIONS.AI_USE,
+        PERMISSIONS.TASKS_MANAGE, PERMISSIONS.CALENDAR_VIEW, PERMISSIONS.CALENDAR_MANAGE, PERMISSIONS.REPORTS_VIEW,
+        PERMISSIONS.COMMUNICATIONS_VIEW, PERMISSIONS.COMMUNICATIONS_SEND, PERMISSIONS.DOCUMENTS_VIEW,
+        PERMISSIONS.INTELLIGENCE_VIEW, PERMISSIONS.AI_USE,
       ],
     },
     {
@@ -161,8 +162,9 @@ async function main() {
       recordScope: 'ALL',
       permKeys: [
         PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.SUPPORT_VIEW, PERMISSIONS.SUPPORT_MANAGE,
-        PERMISSIONS.TASKS_VIEW, PERMISSIONS.TASKS_MANAGE, PERMISSIONS.COMMUNICATIONS_VIEW,
-        PERMISSIONS.COMMUNICATIONS_SEND, PERMISSIONS.DOCUMENTS_VIEW, PERMISSIONS.INTELLIGENCE_VIEW, PERMISSIONS.AI_USE,
+        PERMISSIONS.TASKS_VIEW, PERMISSIONS.TASKS_MANAGE, PERMISSIONS.CALENDAR_VIEW, PERMISSIONS.REPORTS_VIEW,
+        PERMISSIONS.COMMUNICATIONS_VIEW, PERMISSIONS.COMMUNICATIONS_SEND, PERMISSIONS.DOCUMENTS_VIEW,
+        PERMISSIONS.INTELLIGENCE_VIEW, PERMISSIONS.AI_USE,
       ],
     },
     {
@@ -195,7 +197,8 @@ async function main() {
       permKeys: [
         PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.LEADS_VIEW, PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.SALES_VIEW,
         PERMISSIONS.SUPPORT_VIEW, PERMISSIONS.TASKS_VIEW, PERMISSIONS.TASKS_MANAGE, PERMISSIONS.CALENDAR_VIEW,
-        PERMISSIONS.CALENDAR_MANAGE, PERMISSIONS.COMMUNICATIONS_VIEW, PERMISSIONS.DOCUMENTS_VIEW, PERMISSIONS.AI_USE,
+        PERMISSIONS.CALENDAR_MANAGE, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.COMMUNICATIONS_VIEW,
+        PERMISSIONS.COMMUNICATIONS_SEND, PERMISSIONS.DOCUMENTS_VIEW, PERMISSIONS.AI_USE,
       ],
     },
     {
@@ -970,9 +973,10 @@ async function main() {
     const hPipeline = await prisma.pipeline.create({
       data: { organizationId: horizon.id, name: 'Construction Tender Pipeline', isDefault: true },
     });
+    const hStages: Array<{ id: string }> = [];
     for (let i = 0; i < constPack.pipelineStages.length; i++) {
       const s = constPack.pipelineStages[i];
-      await prisma.pipelineStage.create({
+      const st = await prisma.pipelineStage.create({
         data: {
           organizationId: horizon.id,
           pipelineId: hPipeline.id,
@@ -983,6 +987,7 @@ async function main() {
           isWon: s.probability >= 90,
         },
       });
+      hStages.push(st);
     }
 
     const hCust = await prisma.customer.create({
@@ -1009,6 +1014,107 @@ async function main() {
         companyName: 'Western Ports Authority',
         estimatedValue: 12500000,
         assignedToUserId: ownerHorizon.id,
+      },
+    });
+
+    const hNow = new Date();
+    if (hStages.length > 0) {
+      await prisma.opportunity.create({
+        data: {
+          organizationId: horizon.id,
+          customerId: hCust.id,
+          pipelineId: hPipeline.id,
+          stageId: hStages[Math.min(2, hStages.length - 1)].id,
+          title: 'Skyline Elevated Station Civil Package II',
+          value: 8500000,
+          probability: 60,
+          status: 'OPEN',
+          assignedToUserId: alexUser.id,
+          departmentId: projectsDept.id,
+          branchId: mumbaiBranch.id,
+          expectedCloseDate: new Date(hNow.getTime() + 28 * 86400_000),
+        },
+      });
+    }
+
+    await prisma.task.create({
+      data: {
+        organizationId: horizon.id,
+        customerId: hCust.id,
+        departmentId: projectsDept.id,
+        title: 'Submit Structural BOQ & Concrete Test Certificates',
+        priority: 'HIGH',
+        status: 'IN_PROGRESS',
+        dueDate: new Date(hNow.getTime() + 4 * 86400_000),
+        assignedToUserId: alexUser.id,
+        createdByUserId: ownerHorizon.id,
+      },
+    });
+
+    await prisma.supportTicket.create({
+      data: {
+        organizationId: horizon.id,
+        ticketNumber: 'HB-TKT-201',
+        customerId: hCust.id,
+        categoryName: 'Site Inspection',
+        priorityLevel: 'HIGH',
+        status: 'OPEN',
+        subject: 'crane access clearance for night shift pour',
+        description: 'Need municipal gate pass and safety sign-off before Friday site pour.',
+        assignedToUserId: ownerHorizon.id,
+        slaDueAt: new Date(hNow.getTime() + 18 * 3600_000),
+      },
+    });
+
+    await prisma.campaign.create({
+      data: {
+        organizationId: horizon.id,
+        name: 'Q2 Infrastructure EPC Contractor Briefing',
+        channel: 'EMAIL',
+        status: 'ACTIVE',
+        budget: 150000,
+        actualSpend: 62000,
+        attributedRev: 2400000,
+        subject: 'Horizon Builders Turnkey Structural Execution Capability Deck',
+        content: 'Share our ISO-certified metro & commercial structural engineering portfolio.',
+      },
+    });
+
+    await prisma.customerCommitment.create({
+      data: {
+        organizationId: horizon.id,
+        customerId: hCust.id,
+        responsibleUserId: ownerHorizon.id,
+        title: 'Deliver rebar batch test QA sign-off for Pier 14',
+        type: 'DELIVERY',
+        priority: 'HIGH',
+        status: 'ACTIVE',
+        source: 'Weekly Site Sync',
+        dueDate: new Date(hNow.getTime() + 2 * 86400_000),
+      },
+    });
+
+    await prisma.conversation.create({
+      data: {
+        organizationId: horizon.id,
+        customerId: hCust.id,
+        channelType: 'EMAIL',
+        subject: 'BOQ Clarification · Pier 14 Foundation Package',
+        status: 'OPEN',
+        assignedToUserId: ownerHorizon.id,
+        participants: {
+          create: [{ externalHandle: 'procurement@skylinemetro.example', role: 'CUSTOMER' }],
+        },
+        messages: {
+          create: [
+            {
+              organizationId: horizon.id,
+              senderType: 'CUSTOMER',
+              body: 'Please share updated GST invoice schedule alongside revised steel reinforcement BOQ.',
+              deliveryStatus: 'DELIVERED',
+            },
+          ],
+        },
       },
     });
 

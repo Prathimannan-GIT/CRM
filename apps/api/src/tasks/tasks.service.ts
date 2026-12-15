@@ -53,6 +53,7 @@ export class TasksService {
         customer: { select: { id: true, name: true } },
         project: { select: { id: true, name: true } },
         subtasks: true,
+        comments: { orderBy: { createdAt: 'asc' } },
         dependencies: { include: { dependsOn: { select: { id: true, title: true, status: true } } } },
         _count: { select: { comments: true } },
       },

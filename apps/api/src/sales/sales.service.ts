@@ -3,6 +3,7 @@ import { SOCKET_EVENTS } from '@zara/shared-types';
 import { PrismaService } from '../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { AuditService } from '../common/services/audit.service';
+import { QueueService } from '../queue/queue.service';
 import { TenantContext, buildRecordScopeFilter } from '../common/guards/tenant-rbac.guard';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class SalesService {
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
     private readonly audit: AuditService,
+    private readonly queueService: QueueService,
   ) {}
 
   async listPipelines(tenant: TenantContext) {
@@ -378,6 +380,96 @@ export class SalesService {
         targetAmount: dto.targetAmount,
       },
     });
+  }
+
+  async sendQuotationEmail(tenant: TenantContext, id: string, toEmail?: string) {
+    const quote = await this.prisma.quotation.findFirst({
+      where: { id, organizationId: tenant.organizationId },
+      include: { customer: true, items: true, organization: { select: { name: true, currencyCode: true } } },
+    });
+    if (!quote) throw new NotFoundException('Quotation not found');
+
+    const recipient = toEmail?.trim() || quote.customer?.email;
+    if (!recipient) {
+      throw new BadRequestException('Customer has no email address. Provide a recipient email.');
+    }
+
+    const cur = quote.organization.currencyCode || tenant.currencyCode;
+    const html = `
+      <h2>Quotation ${quote.quotationNumber} from ${quote.organization.name}</h2>
+      <p>Dear ${quote.customer.name},</p>
+      <ul>${quote.items.map((it) => `<li>${it.name} × ${Number(it.quantity)} = ${cur} ${Number(it.lineTotal).toFixed(2)}</li>`).join('')}</ul>
+      <p><strong>Discount:</strong> ${Number(quote.discountPercent)}% | <strong>Total Quote:</strong> ${cur} ${Number(quote.totalAmount).toFixed(2)}</p>
+      <p>You can approve or review this quotation inside your Customer Portal.</p>
+    `;
+
+    const delivery = await this.queueService.deliverEmail(
+      recipient,
+      `Quotation ${quote.quotationNumber} from ${quote.organization.name}`,
+      html,
+      { organizationId: tenant.organizationId, throwOnError: false, recordLog: true, source: `quote:${quote.quotationNumber}` },
+    );
+
+    if (quote.status === 'DRAFT') {
+      await this.prisma.quotation.update({ where: { id: quote.id }, data: { status: 'SENT' } });
+    }
+
+    return { quotationNumber: quote.quotationNumber, to: recipient, ...delivery };
+  }
+
+  async convertQuotationToInvoice(tenant: TenantContext, id: string) {
+    const quote = await this.prisma.quotation.findFirst({
+      where: { id, organizationId: tenant.organizationId },
+      include: { customer: true, items: true },
+    });
+    if (!quote) throw new NotFoundException('Quotation not found');
+
+    const invoiceNumber = `INV-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+    const invoice = await this.prisma.withTenantContext(tenant.organizationId, async (tx) => {
+      return tx.invoice.create({
+        data: {
+          organizationId: tenant.organizationId,
+          invoiceNumber,
+          customerId: quote.customerId,
+          quotationId: quote.id,
+          currencyCode: tenant.currencyCode,
+          status: 'SENT',
+          dueDate: new Date(Date.now() + 14 * 86400_000),
+          subtotal: quote.subtotal,
+          discountAmount: quote.discountAmount,
+          taxType: 'STANDARD',
+          taxRatePercent: 0,
+          taxAmount: quote.taxAmount,
+          taxBreakdown: { tax: Number(quote.taxAmount) },
+          totalAmount: quote.totalAmount,
+          paidAmount: 0,
+          balanceDue: quote.totalAmount,
+          notes: `Converted from Quotation ${quote.quotationNumber}`,
+          createdByUserId: tenant.userId,
+          items: {
+            create: quote.items.map((it) => ({
+              name: it.name,
+              description: it.description,
+              quantity: it.quantity,
+              unitPrice: it.unitPrice,
+              lineTotal: it.lineTotal,
+            })),
+          },
+        },
+        include: { customer: true, items: true },
+      });
+    });
+
+    await this.audit.log({
+      organizationId: tenant.organizationId,
+      actorUserId: tenant.userId,
+      action: 'QUOTATION_CONVERTED_TO_INVOICE',
+      entityType: 'Invoice',
+      entityId: invoice.id,
+      details: { quotationId: quote.id, invoiceNumber },
+    });
+
+    return invoice;
   }
 }
 

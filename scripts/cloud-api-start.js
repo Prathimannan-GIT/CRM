@@ -34,7 +34,8 @@ async function bootstrapCloudApi() {
       console.log('[ZARA CLOUD] Empty database detected — running initial seed...');
       execSync('npx tsx prisma/seed/index.ts', { cwd: rootDir, stdio: 'inherit' });
     } else {
-      console.log(`[ZARA CLOUD] Database already initialized (${planCount} plans). Skipping seed.`);
+      console.log(`[ZARA CLOUD] Database already initialized (${planCount} plans). Syncing baseline RBAC permissions...`);
+      await syncBaselinePermissions(prisma);
     }
   } finally {
     await prisma.$disconnect();
@@ -46,6 +47,31 @@ async function bootstrapCloudApi() {
     stdio: 'inherit',
   });
   api.on('exit', (code) => process.exit(code ?? 0));
+}
+
+async function syncBaselinePermissions(prisma) {
+  const permKeys = ['reports:view', 'communications:view', 'communications:send'];
+  for (const key of permKeys) {
+    const [moduleName] = key.split(':');
+    await prisma.permission.upsert({
+      where: { key },
+      update: {},
+      create: { key, module: moduleName, description: `Baseline permission: ${key}` },
+    });
+  }
+  const perms = await prisma.permission.findMany({ where: { key: { in: permKeys } } });
+  const roles = await prisma.role.findMany({
+    where: { organizationId: null, code: { in: ['EMPLOYEE', 'SALES_EXECUTIVE', 'SUPPORT_EXECUTIVE'] } },
+  });
+  for (const role of roles) {
+    for (const p of perms) {
+      await prisma.rolePermission.upsert({
+        where: { roleId_permissionId: { roleId: role.id, permissionId: p.id } },
+        update: {},
+        create: { roleId: role.id, permissionId: p.id },
+      });
+    }
+  }
 }
 
 bootstrapCloudApi().catch((err) => {

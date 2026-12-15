@@ -89,5 +89,41 @@ export class IntegrationsController {
     const data = await this.integrationsService.createCustomModule(tenant, body);
     return { message: 'Custom module created', data };
   }
+
+  @Get('smtp/status')
+  @RequirePermissions(PERMISSIONS.INTEGRATIONS_MANAGE)
+  async smtpStatus(@CurrentTenant() tenant: TenantContext) {
+    const data = await this.integrationsService.getSmtpSummary(tenant);
+    return { message: 'SMTP status retrieved', data };
+  }
+
+  @Post('smtp/test')
+  @RequirePermissions(PERMISSIONS.INTEGRATIONS_MANAGE)
+  async testSmtp(
+    @CurrentTenant() tenant: TenantContext,
+    @Body()
+    body: {
+      toEmail: string;
+      host?: string;
+      port?: number;
+      secure?: boolean;
+      user?: string;
+      pass?: string;
+      fromEmail?: string;
+    },
+  ) {
+    const data = await this.integrationsService.testSmtp(tenant, body);
+    return {
+      message: data.status === 'SENT' ? 'Test email delivered successfully' : data.error || 'SMTP test notice',
+      data,
+    };
+  }
+
+  @Get('mail-logs')
+  @RequirePermissions(PERMISSIONS.COMMUNICATIONS_VIEW)
+  async mailLogs(@CurrentTenant() tenant: TenantContext) {
+    const data = await this.integrationsService.listMailLogs(tenant);
+    return { message: 'Mail delivery logs retrieved', data };
+  }
 }
 

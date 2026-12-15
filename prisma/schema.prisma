@@ -2961,3 +2961,12 @@ model PlatformFeatureFlag {
 
   @@map("platform_feature_flags")
 }
+
+model PlatformConfig {
+  key       String   @id @db.VarChar(80)
+  valueJson Json     @default("{}") @map("value_json")
+  secretEnc String?  @map("secret_enc") @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_configs")
+}

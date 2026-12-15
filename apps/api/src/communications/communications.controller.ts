@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '@zara/shared-types';
 import { CurrentTenant, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
@@ -21,10 +21,21 @@ export class CommunicationsController {
   @RequirePermissions(PERMISSIONS.COMMUNICATIONS_SEND)
   async createConversation(
     @CurrentTenant() tenant: TenantContext,
-    @Body() body: { customerId?: string; channelType: string; subject: string; initialMessage: string },
+    @Body() body: { customerId?: string; recipientEmail?: string; channelType: string; subject: string; initialMessage: string },
   ) {
     const data = await this.commsService.createConversation(tenant, body);
     return { message: 'Conversation started', data };
+  }
+
+  @Patch('conversations/:id/status')
+  @RequirePermissions(PERMISSIONS.COMMUNICATIONS_SEND)
+  async updateStatus(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+    @Body('status') status: string,
+  ) {
+    const data = await this.commsService.updateConversationStatus(tenant, id, status);
+    return { message: 'Conversation status updated', data };
   }
 
   @Post('conversations/:id/messages')

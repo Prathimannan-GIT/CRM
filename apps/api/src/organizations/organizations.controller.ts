@@ -68,6 +68,13 @@ export class OrganizationsController {
     return { message: 'Members retrieved', data };
   }
 
+  @Get(':id/invitations')
+  @RequirePermissions(PERMISSIONS.EMPLOYEES_VIEW)
+  async invitations(@CurrentTenant() tenant: TenantContext) {
+    const data = await this.orgService.listInvitations(tenant.organizationId);
+    return { message: 'Invitations retrieved', data };
+  }
+
   @Post(':id/invitations')
   @RequirePermissions(PERMISSIONS.EMPLOYEES_MANAGE)
   async invite(

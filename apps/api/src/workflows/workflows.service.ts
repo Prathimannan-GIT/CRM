@@ -226,6 +226,21 @@ export class WorkflowsService {
                 title: String(cfg.title || wf.name),
                 body: String(cfg.body || 'Automated workflow alert triggered.'),
               });
+            } else if (action.actionType === 'SEND_EMAIL') {
+              const target = String(cfg.to || payload.email || '');
+              if (target) {
+                await this.queueService.deliverEmail(
+                  target,
+                  String(cfg.title || wf.name),
+                  `<p>${String(cfg.body || 'Automated workflow email from Zyra CRM.')}</p>`,
+                  {
+                    organizationId: tenant.organizationId,
+                    throwOnError: false,
+                    recordLog: true,
+                    source: `workflow:${wf.name}`,
+                  },
+                );
+              }
             }
           }
           await this.prisma.workflowExecutionLog.create({

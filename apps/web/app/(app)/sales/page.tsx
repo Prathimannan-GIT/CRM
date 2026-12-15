@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Plus, X } from 'lucide-react';
+import { Check, FileText, Mail, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
@@ -150,6 +150,25 @@ export default function SalesPage() {
     onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Permission required'),
   });
 
+  const emailQuoteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest<{ status: string; to: string; error?: string }>(`/quotations/${id}/send-email`, { method: 'POST', body: JSON.stringify({}) }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['quotations'] });
+      if (res.status === 'SENT') toast.success(`Quotation emailed to ${res.to}`);
+      else toast.info(res.error || 'Quotation email queued (configure SMTP in Integrations)');
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Failed to email quotation'),
+  });
+
+  const convertToInvoiceMutation = useMutation({
+    mutationFn: (id: string) => apiRequest<{ invoiceNumber: string }>(`/quotations/${id}/convert-to-invoice`, { method: 'POST' }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['finance-report'] });
+      toast.success(`Invoice ${res.invoiceNumber} generated in Finance`);
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Conversion failed'),
+  });
+
   const activePipeline = pipelines?.[0];
 
   return (
@@ -269,7 +288,10 @@ export default function SalesPage() {
                       {q.status}
                     </Badge>
                   </td>
-                  <td className="p-3 text-right space-x-1">
+                  <td className="p-3 text-right space-x-1 whitespace-nowrap">
+                    <Button size="sm" variant="ghost" onClick={() => emailQuoteMutation.mutate(q.id)}>
+                      <Mail className="h-3 w-3" /> Email
+                    </Button>
                     {q.status !== 'APPROVED' && (
                       <>
                         <Button size="sm" variant="outline" onClick={() => approveQuoteMutation.mutate({ id: q.id, approve: true })}>
@@ -280,6 +302,9 @@ export default function SalesPage() {
                         </Button>
                       </>
                     )}
+                    <Button size="sm" variant="outline" onClick={() => convertToInvoiceMutation.mutate(q.id)}>
+                      <FileText className="h-3 w-3" /> To Invoice
+                    </Button>
                   </td>
                 </tr>
               ))}

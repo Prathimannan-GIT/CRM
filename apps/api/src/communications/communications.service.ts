@@ -15,6 +15,7 @@ export class CommunicationsService {
       where: { organizationId: tenant.organizationId, ...(channelType ? { channelType } : {}) },
       include: {
         customer: { select: { id: true, name: true, email: true, phone: true } },
+        participants: { select: { id: true, externalHandle: true, role: true } },
         messages: { orderBy: { createdAt: 'asc' } },
       },
       orderBy: { lastMessageAt: 'desc' },
@@ -23,8 +24,9 @@ export class CommunicationsService {
 
   async createConversation(
     tenant: TenantContext,
-    dto: { customerId?: string; channelType: string; subject: string; initialMessage: string },
+    dto: { customerId?: string; recipientEmail?: string; channelType: string; subject: string; initialMessage: string },
   ) {
+    const recipient = dto.recipientEmail?.trim();
     const conv = await this.prisma.conversation.create({
       data: {
         organizationId: tenant.organizationId,
@@ -32,26 +34,58 @@ export class CommunicationsService {
         channelType: dto.channelType || 'EMAIL',
         subject: dto.subject,
         assignedToUserId: tenant.userId,
+        ...(recipient
+          ? {
+              participants: {
+                create: [{ externalHandle: recipient, role: 'RECIPIENT' }],
+              },
+            }
+          : {}),
       },
     });
     await this.sendMessage(tenant, conv.id, { body: dto.initialMessage, isInternalNote: false });
-    return this.prisma.conversation.findUnique({ where: { id: conv.id }, include: { messages: true, customer: true } });
+    return this.prisma.conversation.findUnique({
+      where: { id: conv.id },
+      include: { messages: true, customer: true, participants: true },
+    });
   }
 
   async sendMessage(tenant: TenantContext, conversationId: string, dto: { body: string; isInternalNote?: boolean }) {
     const conv = await this.prisma.conversation.findFirst({
       where: { id: conversationId, organizationId: tenant.organizationId },
-      include: { customer: true },
+      include: { customer: true, participants: true },
     });
     if (!conv) throw new NotFoundException('Conversation not found');
 
     let deliveryStatus = 'INTERNAL';
+    let providerMessageId: string | null = null;
     let providerError: string | null = null;
 
     if (!dto.isInternalNote) {
-      if (conv.channelType === 'EMAIL' && conv.customer?.email) {
-        const res = await this.queueService.deliverEmail(conv.customer.email, conv.subject, dto.body);
-        deliveryStatus = res.status;
+      const targetEmail =
+        conv.customer?.email ||
+        conv.participants.find((p) => p.externalHandle && p.externalHandle.includes('@'))?.externalHandle;
+
+      if (conv.channelType === 'EMAIL') {
+        if (!targetEmail) {
+          deliveryStatus = 'AWAITING_PROVIDER_CONFIG';
+          providerError = 'No customer or recipient email address attached to this thread.';
+        } else {
+          const res = await this.queueService.deliverEmail(
+            targetEmail,
+            conv.subject,
+            `<p>${dto.body.replace(/\n/g, '<br/>')}</p>`,
+            {
+              organizationId: tenant.organizationId,
+              throwOnError: false,
+              recordLog: true,
+              source: 'communication_hub',
+            },
+          );
+          deliveryStatus = res.status;
+          providerMessageId = res.providerId || null;
+          providerError = res.error || null;
+        }
       } else {
         // Explicit provider config check: do NOT simulate live external delivery!
         const hasCreds =
@@ -73,6 +107,7 @@ export class CommunicationsService {
         body: dto.body,
         isInternalNote: Boolean(dto.isInternalNote),
         deliveryStatus,
+        providerMessageId,
         providerError,
       },
     });
@@ -83,6 +118,12 @@ export class CommunicationsService {
     });
 
     return msg;
+  }
+
+  async updateConversationStatus(tenant: TenantContext, id: string, status: string) {
+    const conv = await this.prisma.conversation.findFirst({ where: { id, organizationId: tenant.organizationId } });
+    if (!conv) throw new NotFoundException('Conversation not found');
+    return this.prisma.conversation.update({ where: { id: conv.id }, data: { status } });
   }
 
   async listTemplates(tenant: TenantContext) {

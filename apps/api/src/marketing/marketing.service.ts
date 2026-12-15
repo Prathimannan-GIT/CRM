@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { QueueService } from '../queue/queue.service';
 import { TenantContext } from '../common/guards/tenant-rbac.guard';
 
 @Injectable()
 export class MarketingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queueService: QueueService,
+  ) {}
 
   async listCampaigns(tenant: TenantContext) {
     return this.prisma.campaign.findMany({
@@ -35,12 +39,88 @@ export class MarketingService {
     const campaign = await this.prisma.campaign.findFirst({ where: { id, organizationId: tenant.organizationId } });
     if (!campaign) throw new NotFoundException('Campaign not found');
     const updated = await this.prisma.campaign.update({ where: { id }, data: { status } });
+
+    let emailDelivery = { attempted: 0, sent: 0, awaitingSmtp: 0, failed: 0, skippedOptOut: 0 };
+
     if (status === 'ACTIVE') {
       await this.prisma.campaignEvent.create({
         data: { organizationId: tenant.organizationId, campaignId: id, eventType: 'LAUNCHED' },
       });
+
+      if (campaign.channel === 'EMAIL') {
+        const [customers, leads, optedOutConsents] = await Promise.all([
+          this.prisma.customer.findMany({
+            where: { organizationId: tenant.organizationId, deletedAt: null, email: { not: null } },
+            select: { id: true, name: true, email: true },
+            take: 50,
+          }),
+          this.prisma.lead.findMany({
+            where: { organizationId: tenant.organizationId, deletedAt: null, email: { not: null } },
+            select: { id: true, firstName: true, lastName: true, email: true },
+            take: 50,
+          }),
+          this.prisma.customerConsent.findMany({
+            where: { organizationId: tenant.organizationId, consentType: 'MARKETING', granted: false },
+            select: { customerId: true },
+          }),
+        ]);
+
+        const optOutIds = new Set(optedOutConsents.map((c) => c.customerId));
+        const seenEmails = new Set<string>();
+        const recipients: Array<{ email: string; name: string }> = [];
+
+        for (const c of customers) {
+          if (!c.email) continue;
+          if (optOutIds.has(c.id)) {
+            emailDelivery.skippedOptOut++;
+            continue;
+          }
+          const lower = c.email.trim().toLowerCase();
+          if (lower && !seenEmails.has(lower) && !lower.endsWith('.example')) {
+            seenEmails.add(lower);
+            recipients.push({ email: lower, name: c.name });
+          }
+        }
+        for (const l of leads) {
+          if (!l.email) continue;
+          const lower = l.email.trim().toLowerCase();
+          if (lower && !seenEmails.has(lower) && !lower.endsWith('.example')) {
+            seenEmails.add(lower);
+            recipients.push({ email: lower, name: `${l.firstName} ${l.lastName}`.trim() || 'Subscriber' });
+          }
+        }
+
+        const subject = campaign.subject || campaign.name;
+        const bodyHtml = campaign.content || `<p>Hello {{name}},</p><p>${campaign.subject || campaign.name}</p>`;
+
+        for (const r of recipients) {
+          emailDelivery.attempted++;
+          const res = await this.queueService.deliverEmail(
+            r.email,
+            subject,
+            bodyHtml.replace(/\{\{name\}\}/g, r.name),
+            {
+              organizationId: tenant.organizationId,
+              throwOnError: false,
+              recordLog: true,
+              source: `campaign:${campaign.name}`,
+            },
+          );
+          if (res.status === 'SENT') {
+            emailDelivery.sent++;
+            await this.prisma.campaignEvent.create({
+              data: { organizationId: tenant.organizationId, campaignId: id, eventType: 'SENT', metadata: { email: r.email } },
+            });
+          } else if (res.status === 'AWAITING_PROVIDER_CONFIG') {
+            emailDelivery.awaitingSmtp++;
+          } else {
+            emailDelivery.failed++;
+          }
+        }
+      }
     }
-    return updated;
+
+    return { ...updated, emailDelivery };
   }
 
   async listForms(tenant: TenantContext) {
