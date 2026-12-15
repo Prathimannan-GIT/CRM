@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { X, Inbox } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Inbox, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Button({
@@ -51,6 +51,36 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   ),
 );
 Input.displayName = 'Input';
+
+export const PasswordInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>
+>(({ className, disabled, ...props }, ref) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <div className={cn('relative', className)}>
+      <Input
+        ref={ref}
+        type={showPassword ? 'text' : 'password'}
+        disabled={disabled}
+        className="pr-10"
+        {...props}
+      />
+      <button
+        type="button"
+        onClick={() => setShowPassword((prev) => !prev)}
+        disabled={disabled}
+        aria-label={showPassword ? 'Hide password' : 'Show password'}
+        aria-pressed={showPassword}
+        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-50"
+      >
+        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+});
+PasswordInput.displayName = 'PasswordInput';
 
 export const Textarea = React.forwardRef<
   HTMLTextAreaElement,

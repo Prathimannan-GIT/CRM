@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { registerSchema } from '@zara/validation';
 import { z } from 'zod';
 import { ZaraLogo } from '@/components/brand/zara-logo';
-import { Button, Card, Input } from '@/components/ui/primitives';
+import { Button, Card, Input, PasswordInput } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { AuthUser, OrgSummary, useAuthStore } from '@/store/auth.store';
 
@@ -156,8 +156,7 @@ export default function RegisterPage() {
 
                 <div>
                   <label className="text-xs font-medium">Password</label>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="Min 8 chars, uppercase + number"
                     {...register('password')}
                     className="mt-1"

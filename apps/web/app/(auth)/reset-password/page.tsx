@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ZaraLogo } from '@/components/brand/zara-logo';
-import { Button, Card, Input } from '@/components/ui/primitives';
+import { Button, Card, Input, PasswordInput } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 
 export default function ResetPasswordPage() {
@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
             </div>
             <div>
               <label className="text-xs font-medium">New Password</label>
-              <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className="mt-1" />
+              <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className="mt-1" />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Updating...' : 'Update Password'}

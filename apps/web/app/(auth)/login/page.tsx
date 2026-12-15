@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { loginSchema } from '@zara/validation';
 import { z } from 'zod';
 import { ZaraLogo } from '@/components/brand/zara-logo';
-import { Button, Card, Input, Badge } from '@/components/ui/primitives';
+import { Button, Card, Input, PasswordInput, Badge } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { AuthUser, OrgSummary, useAuthStore } from '@/store/auth.store';
 
@@ -119,8 +119,7 @@ export default function LoginPage() {
                   Forgot password?
                 </Link>
               </div>
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="••••••••"
                 {...register('password')}
                 className="mt-1"
