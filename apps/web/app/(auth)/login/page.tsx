@@ -153,16 +153,31 @@ export default function LoginPage() {
 
         <Card className="p-4 bg-neutral-50 dark:bg-neutral-950">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold">Seeded Evaluation Accounts</span>
+            <span className="text-xs font-semibold">Seeded Role &amp; Department Logins (18 Accounts)</span>
             <Badge variant="neutral">Dev Seed</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-1.5 text-[11px]">
+          <p className="text-[11px] text-muted-foreground mb-2">
+            Click any role below to fill credentials. Each internal workspace contains 35+ sample records &amp; department-tuned menus.
+          </p>
+          <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto pr-1 text-[11px]">
             {[
-              { label: 'Apex Cloud (Owner · IT SaaS)', email: 'owner@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Horizon Builders (Owner · Construction INR/GST)', email: 'owner@horizonbuilders.in', pass: 'ZaraDemo!2026' },
-              { label: 'Multi-Org Manager (Apex + Horizon)', email: 'alex@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Owner (All Menus)', email: 'owner@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Org Admin (Operations)', email: 'admin@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Multi-Org · Sales Mgr (Apex + Horizon)', email: 'alex@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Department Manager (Sales)', email: 'dept.mgr@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Sales Exec (Sales Dept Menus)', email: 'sales.exec@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Marketing Mgr (Marketing Menus)', email: 'marketing@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Support Exec (Support Menus)', email: 'support@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Finance Mgr (Finance Menus)', email: 'finance@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · HR / Team Mgr (Ops Menus)', email: 'hr@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Employee (Ops Menus)', email: 'employee@apexcloud.io', pass: 'ZaraDemo!2026' },
+              { label: 'Apex · Read-Only Viewer', email: 'viewer@apexcloud.io', pass: 'ZaraDemo!2026' },
               { label: 'External Customer Portal', email: 'client@northstar.io', pass: 'ZaraDemo!2026' },
               { label: 'Partner Vendor Portal', email: 'vendor@cloudops.io', pass: 'ZaraDemo!2026' },
+              { label: 'Horizon · Owner (INR / GST Construction)', email: 'owner@horizonbuilders.in', pass: 'ZaraDemo!2026' },
+              { label: 'Horizon · Sales Executive (INR)', email: 'sales@horizonbuilders.in', pass: 'ZaraDemo!2026' },
+              { label: 'Horizon · Support Coordinator (INR)', email: 'support@horizonbuilders.in', pass: 'ZaraDemo!2026' },
+              { label: 'Horizon · Finance & GST Controller', email: 'finance@horizonbuilders.in', pass: 'ZaraDemo!2026' },
               { label: 'Platform Super Admin', email: 'superadmin@zaracrm.io', pass: 'ZaraAdmin!2026' },
             ].map((acc) => (
               <button

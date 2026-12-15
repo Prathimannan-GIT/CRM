@@ -34,9 +34,15 @@ async function bootstrapCloudApi() {
       console.log('[ZARA CLOUD] Empty database detected — running initial seed...');
       execSync('npx tsx prisma/seed/index.ts', { cwd: rootDir, stdio: 'inherit' });
     } else {
-      console.log(`[ZARA CLOUD] Database already initialized (${planCount} plans). Syncing baseline RBAC permissions...`);
+      console.log(`[ZARA CLOUD] Database already initialized (${planCount} plans). Syncing baseline RBAC permissions & demo volume...`);
       await syncBaselinePermissions(prisma);
       await ensureHorizonDemoSample(prisma);
+      try {
+        const { ensureRichDemoData } = require('../prisma/seed/rich-demo-data');
+        await ensureRichDemoData(prisma);
+      } catch (demoErr) {
+        console.warn('[ZARA CLOUD] Rich demo backfill notice:', demoErr.message || demoErr);
+      }
     }
   } finally {
     await prisma.$disconnect();

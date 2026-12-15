@@ -1138,6 +1138,10 @@ async function main() {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ensureRichDemoData } = require('./rich-demo-data');
+  await ensureRichDemoData(prisma);
+
   console.log('[ZARA SEED] Seed completed successfully.');
 }
 
