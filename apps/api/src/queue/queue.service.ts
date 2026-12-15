@@ -344,6 +344,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
           subject,
           htmlContent: html,
         }),
+        signal: AbortSignal.timeout(15000),
       });
       const json = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string; code?: string };
       if (!res.ok) {
@@ -365,6 +366,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
           subject,
           html,
         }),
+        signal: AbortSignal.timeout(15000),
       });
       const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
       if (!res.ok) {
@@ -478,7 +480,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     } catch (err) {
       const rawMessage = err instanceof Error ? err.message : String(err);
       const isPortTimeout =
-        mailCfg.transport === 'SMTP' && /ETIMEDOUT|ECONNREFUSED|greeting never received/i.test(rawMessage);
+        mailCfg.transport === 'SMTP' && /timeout|ETIMEDOUT|ECONNREFUSED|greeting never received/i.test(rawMessage);
       const message = isPortTimeout
         ? `${rawMessage} (Note: Render free servers block SMTP ports 465/587 — switch provider to Brevo API or Resend API over HTTPS Port 443 in Integrations or Super Admin)`
         : rawMessage;
