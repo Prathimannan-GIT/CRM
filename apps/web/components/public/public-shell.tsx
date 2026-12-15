@@ -287,19 +287,19 @@ export function PublicNavbar() {
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-neutral-800 bg-[#0A0A0A] text-neutral-300">
+    <footer className="border-t border-neutral-200 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-[#0A0A0A] dark:text-neutral-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-3 lg:col-span-1">
             <Link href="/" className="inline-block transition-transform duration-150 hover:scale-[1.02]">
-              <ZaraLogo size="md" darkSurface showTagline />
+              <ZaraLogo size="md" />
             </Link>
-            <p className="text-xs leading-relaxed text-neutral-400">
+            <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
               Multi-tenant CRM &amp; Business Intelligence platform uniting sales, service, billing, workflows, and AI under strict PostgreSQL isolation.
             </p>
             <Link
               href="/security"
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-900 px-3 py-1 text-[11px] text-white transition-colors hover:border-[#DC2626]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-medium text-neutral-900 transition-colors hover:border-[#DC2626] dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-[#DC2626]" />
               PostgreSQL RLS &amp; AES-256
@@ -307,7 +307,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white">Product</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Product</h3>
             <ul className="space-y-2">
               {[
                 { href: '/product', label: 'CRM Modules Overview' },
@@ -321,7 +321,7 @@ export function PublicFooter() {
                 { href: '/product/commerce', label: 'Inventory & Invoices' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-400 transition-all hover:translate-x-0.5 hover:text-[#DC2626]">
+                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
                     {l.label}
                   </Link>
                 </li>
@@ -330,7 +330,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white">Platform</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Platform</h3>
             <ul className="space-y-2">
               {[
                 { href: '/solutions', label: 'Industry Solutions (12 Packs)' },
@@ -342,7 +342,7 @@ export function PublicFooter() {
                 { href: '/pricing', label: 'Pricing & Plans' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-400 transition-all hover:translate-x-0.5 hover:text-[#DC2626]">
+                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
                     {l.label}
                   </Link>
                 </li>
@@ -351,7 +351,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white">Resources</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Resources</h3>
             <ul className="space-y-2">
               {[
                 { href: '/demo', label: 'Interactive Live Demo' },
@@ -361,7 +361,7 @@ export function PublicFooter() {
                 { href: '/contact', label: 'Contact & Support' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-400 transition-all hover:translate-x-0.5 hover:text-[#DC2626]">
+                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
                     {l.label}
                   </Link>
                 </li>
@@ -370,7 +370,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white">Legal &amp; Company</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Legal &amp; Company</h3>
             <ul className="space-y-2">
               {[
                 { href: '/privacy-policy', label: 'Privacy Policy' },
@@ -380,7 +380,7 @@ export function PublicFooter() {
                 { href: '/forgot-password', label: 'Password Recovery' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-400 transition-all hover:translate-x-0.5 hover:text-[#DC2626]">
+                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
                     {l.label}
                   </Link>
                 </li>
@@ -388,12 +388,12 @@ export function PublicFooter() {
             </ul>
             <p className="pt-2 text-[11px] text-neutral-500 leading-relaxed">
               ZYRA CRM Platform · Multi-Tenant Business Suite<br />
-              Support via <Link href="/contact" className="text-neutral-300 hover:text-[#DC2626] underline">Contact Form</Link>
+              Support via <Link href="/contact" className="text-neutral-800 hover:text-[#DC2626] underline dark:text-neutral-300">Contact Form</Link>
             </p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-neutral-800 pt-6 text-xs text-neutral-500">
+        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-neutral-800">
           <p>&copy; {new Date().getFullYear()} ZYRA CRM. All rights reserved. Red · White · Black Enterprise Edition.</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/product" className="transition-colors hover:text-[#DC2626]">Product</Link>
