@@ -274,7 +274,7 @@ export default function MarketingPage() {
               (landingPages || []).map((p) => (
                 <Card key={p.id} className="p-4 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Globe className="h-4 w-4 text-[#B45309]" />
+                    <Globe className="h-4 w-4 text-[#DC2626]" />
                     <div>
                       <p className="font-semibold">{p.title}</p>
                       <p className="font-mono text-muted-foreground">/lp/{p.slug}</p>

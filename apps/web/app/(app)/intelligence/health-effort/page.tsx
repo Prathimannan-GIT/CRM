@@ -50,7 +50,7 @@ export default function HealthAndEffortPage() {
         {(data?.customers || []).map((c) => (
           <Card key={c.customerId} className="p-4 space-y-2 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link href={`/customers/${c.customerId}`} className="text-sm font-semibold text-[#B45309] dark:text-[#F59E0B] hover:underline">
+              <Link href={`/customers/${c.customerId}`} className="text-sm font-semibold text-[#DC2626] dark:text-[#EF4444] hover:underline">
                 {c.name}
               </Link>
               <div className="flex items-center gap-2">

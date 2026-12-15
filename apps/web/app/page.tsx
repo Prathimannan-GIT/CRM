@@ -1,178 +1,351 @@
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
 import {
+  Activity,
   ArrowRight,
+  BarChart3,
   Bot,
+  Briefcase,
   Building2,
   CheckCircle2,
+  GitBranch,
+  Layers,
   Lock,
-  Network,
-  Radar,
   ShieldCheck,
+  Target,
+  TrendingUp,
+  UserCheck,
+  Users,
 } from 'lucide-react';
-import { Button, Card, Badge } from '@/components/ui/primitives';
+import { Badge, Button, Card } from '@/components/ui/primitives';
 import { PublicFooter, PublicNavbar } from '@/components/public/public-shell';
-import { API_BASE_URL } from '@/lib/api-client';
+
+type PreviewTab = 'DASHBOARD' | 'PIPELINE' | 'CUSTOMERS';
 
 export default function LandingPage() {
-  const { data: plans } = useQuery({
-    queryKey: ['public-plans'],
-    queryFn: async () => {
-      const res = await fetch(`${API_BASE_URL}/subscriptions/plans`);
-      if (!res.ok) return [];
-      const json = await res.json();
-      return (json.data || []) as Array<{
-        id: string;
-        code: string;
-        name: string;
-        description: string;
-        monthlyPriceCents: number;
-        maxUsers: number;
-        maxLeads: number;
-      }>;
-    },
-  });
+  const [previewTab, setPreviewTab] = useState<PreviewTab>('DASHBOARD');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#111827] dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
       <PublicNavbar />
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <Badge variant="violet" className="mb-4">
-            Enterprise Multi-Tenant Universal SaaS Platform
-          </Badge>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl text-[#111827] dark:text-white">
-            One Platform. Every Business. Infinite Possibilities.
-          </h1>
-          <p className="mt-4 text-base text-slate-600 dark:text-slate-400 sm:text-lg">
-            ZYRA CRM unifies leads, customers, sales pipelines, marketing, support, finance, inventory,
-            no-code workflows, and 13 signature intelligence engines inside a strictly isolated multi-tenant architecture.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/register">
-              <Button size="lg">
-                Register Organization <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="outline" size="lg">
-                Sign In to Workspace
-              </Button>
-            </Link>
-            <Link href="/about">
-              <Button variant="ghost" size="lg">
-                About Platform
-              </Button>
-            </Link>
+      <main className="flex-1">
+        {/* 1. Hero Section */}
+        <section className="mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
+            <Badge variant="primary" className="mb-4">
+              Multi-Tenant CRM · Built for Every Industry
+            </Badge>
+            <h1 className="text-3xl font-black tracking-tight sm:text-5xl leading-tight">
+              Run Every Lead, Customer, Sale, and Team Operation in{' '}
+              <span className="text-[#DC2626]">ZARA CRM</span>
+            </h1>
+            <p className="mt-4 text-base text-neutral-600 dark:text-neutral-400 sm:text-lg">
+              Organize contacts and company accounts, track pipeline deals, coordinate follow-ups, automate workflows, bill with global or India GST taxes, and analyze performance from one strictly isolated workspace.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/register">
+                <Button size="lg">
+                  Get Started <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link href="/demo">
+                <Button variant="outline" size="lg">
+                  View Live Demo
+                </Button>
+              </Link>
+            </div>
           </div>
-        </div>
 
-        <section className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              icon: <Building2 className="h-5 w-5 text-[#B45309]" />,
-              title: 'Industry DNA Engine',
-              desc: 'Configure terminology, pipelines, custom fields, and widgets across 12 industries—from IT & Construction to Healthcare & Retail.',
-            },
-            {
-              icon: <ShieldCheck className="h-5 w-5 text-[#047857]" />,
-              title: 'PostgreSQL RLS & RBAC',
-              desc: 'Complete tenant isolation enforced across API guards, signed storage, Socket.IO rooms, and PostgreSQL Row-Level Security.',
-            },
-            {
-              icon: <Bot className="h-5 w-5 text-[#B45309]" />,
-              title: 'Zyra AI Intelligence',
-              desc: 'Permission-aware RAG queries, churn insights, draft generation, and strict separation of database facts from predictions.',
-            },
-            {
-              icon: <Network className="h-5 w-5 text-[#047857]" />,
-              title: 'Business Twin & What-If Lab',
-              desc: 'Simulate hiring, pricing, retention, and branch expansion against your actual historical operational baseline.',
-            },
-            {
-              icon: <Radar className="h-5 w-5 text-[#B45309]" />,
-              title: 'Friction & Revenue Leakage Radar',
-              desc: 'Detect stalled deals, delayed follow-ups, unbilled completed work, and expiring contracts automatically.',
-            },
-            {
-              icon: <Lock className="h-5 w-5 text-[#047857]" />,
-              title: 'Promise Tracker & Trust Passport',
-              desc: 'Track every customer commitment with escalation alerts alongside GDPR/CCPA consent and data-subject workflows.',
-            },
-          ].map((f) => (
-            <Card key={f.title} className="group p-6 hover:-translate-y-1">
-              <div className="mb-3 inline-flex rounded-lg bg-slate-100 p-2.5 transition-colors duration-200 group-hover:bg-[#B45309]/10 dark:bg-slate-800 dark:group-hover:bg-[#D97706]/20">
-                {f.icon}
+          {/* 2. Interactive Product Preview */}
+          <div className="mt-12">
+            <Card className="overflow-hidden border-neutral-200 dark:border-neutral-800 shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#0A0A0A] px-4 py-3 text-white">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-neutral-500" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white" />
+                  <span className="ml-2 text-xs font-semibold tracking-wide">
+                    ZARA CRM Interactive Workspace Preview
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: 'DASHBOARD' as const, label: 'Executive Dashboard' },
+                    { id: 'PIPELINE' as const, label: 'Sales Pipeline' },
+                    { id: 'CUSTOMERS' as const, label: 'Customer Records' },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setPreviewTab(t.id)}
+                      className={
+                        previewTab === t.id
+                          ? 'rounded-md bg-[#DC2626] px-2.5 py-1 text-xs font-semibold text-white'
+                          : 'rounded-md bg-neutral-900 px-2.5 py-1 text-xs text-neutral-300 hover:bg-neutral-800 hover:text-white'
+                      }
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h3 className="text-base font-semibold transition-colors group-hover:text-[#B45309] dark:group-hover:text-[#F59E0B]">
-                {f.title}
-              </h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">{f.desc}</p>
+
+              <div className="p-5 sm:p-6 bg-neutral-50 dark:bg-[#0D0D0D] space-y-5">
+                {previewTab === 'DASHBOARD' && (
+                  <>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {[
+                        { label: 'Collected Revenue (Sample)', val: '$142,800', note: 'Tracked from invoice payments' },
+                        { label: 'Open Pipeline Value', val: '$386,500', note: '18 active opportunities' },
+                        { label: 'Lead Conversion Rate', val: '28.4%', note: 'Qualified to customer' },
+                        { label: 'SLA Support Resolution', val: '94.2%', note: '2 escalated items open' },
+                      ].map((kpi) => (
+                        <Card key={kpi.label} className="p-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {kpi.label}
+                          </p>
+                          <p className="mt-1 text-xl font-bold tabular-nums">{kpi.val}</p>
+                          <p className="mt-0.5 text-[11px] text-[#DC2626]">{kpi.note}</p>
+                        </Card>
+                      ))}
+                    </div>
+
+                    <div className="grid gap-4 lg:grid-cols-3">
+                      <Card className="p-4 lg:col-span-2 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold">Sample Revenue Trend (Monthly Billed vs. Collected)</p>
+                          <Badge variant="neutral">Sample Preview</Badge>
+                        </div>
+                        <div className="grid grid-cols-6 gap-2 items-end h-28 pt-3">
+                          {[52, 68, 64, 82, 91, 100].map((pct, i) => (
+                            <div key={i} className="flex flex-col items-center gap-1 h-full justify-end">
+                              <div className="w-full flex items-end gap-1 h-20 justify-center">
+                                <div style={{ height: `${pct}%` }} className="w-3 rounded-t bg-[#DC2626]" />
+                                <div style={{ height: `${Math.max(30, pct - 14)}%` }} className="w-3 rounded-t bg-[#0A0A0A] dark:bg-white" />
+                              </div>
+                              <span className="text-[10px] text-muted-foreground">M{i + 1}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </Card>
+
+                      <Card className="p-4 space-y-2.5 text-xs">
+                        <p className="font-semibold">Recent Sample Activity</p>
+                        <div className="rounded-lg border border-border p-2.5">
+                          <p className="font-medium">Quotation QT-2026-001 Approved</p>
+                          <p className="text-muted-foreground text-[11px]">Northstar Health · $24,000</p>
+                        </div>
+                        <div className="rounded-lg border border-border p-2.5">
+                          <p className="font-medium">Promise Due in 48h</p>
+                          <p className="text-[#DC2626] text-[11px]">SOC2 Addendum · Alex Mercer</p>
+                        </div>
+                      </Card>
+                    </div>
+                  </>
+                )}
+
+                {previewTab === 'PIPELINE' && (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                      { stage: 'Discovery (15%)', deals: ['Lumina Robotics · $32k', 'Meridian Ops · $18.5k'] },
+                      { stage: 'Technical Demo (35%)', deals: ['Vanguard Compliance · $28k'] },
+                      { stage: 'Security & Proposal (60%)', deals: ['Skyline Civil Pkg II · INR 85L'] },
+                      { stage: 'Contract Negotiation (85%)', deals: ['Northstar Expansion · $48k'] },
+                    ].map((col) => (
+                      <Card key={col.stage} className="p-3.5 space-y-2">
+                        <p className="text-xs font-bold border-b border-border pb-1.5">{col.stage}</p>
+                        {col.deals.map((d) => (
+                          <div key={d} className="rounded-lg border border-border bg-card p-2.5 text-xs font-medium hover:border-[#DC2626]">
+                            {d}
+                          </div>
+                        ))}
+                      </Card>
+                    ))}
+                  </div>
+                )}
+
+                {previewTab === 'CUSTOMERS' && (
+                  <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-neutral-100 dark:bg-neutral-900 border-b border-border text-[11px] uppercase">
+                        <tr>
+                          <th className="p-3">Customer</th>
+                          <th className="p-3">Industry</th>
+                          <th className="p-3">Health</th>
+                          <th className="p-3">Lifetime Value</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        <tr>
+                          <td className="p-3 font-semibold">Northstar Health Systems</td>
+                          <td className="p-3 text-muted-foreground">Healthcare</td>
+                          <td className="p-3"><Badge variant="success">HEALTHY (88)</Badge></td>
+                          <td className="p-3 tabular-nums font-medium">$48,500</td>
+                        </tr>
+                        <tr>
+                          <td className="p-3 font-semibold">Vanguard FinTech Corp</td>
+                          <td className="p-3 text-muted-foreground">Finance &amp; Consulting</td>
+                          <td className="p-3"><Badge variant="danger">AT_RISK (46)</Badge></td>
+                          <td className="p-3 tabular-nums font-medium">$18,400</td>
+                        </tr>
+                        <tr>
+                          <td className="p-3 font-semibold">Skyline Metro Infrastructure</td>
+                          <td className="p-3 text-muted-foreground">Construction</td>
+                          <td className="p-3"><Badge variant="success">HEALTHY (82)</Badge></td>
+                          <td className="p-3 tabular-nums font-medium">INR 45,00,000</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </Card>
-          ))}
+          </div>
         </section>
 
-        {plans && plans.length > 0 && (
-          <section className="mt-16">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold">Commercial SaaS Subscription Plans</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Sandbox billing active for development; configurable by platform administrators.
-              </p>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {plans.map((plan) => (
-                <Card key={plan.id} className="flex flex-col justify-between p-5 hover:-translate-y-1">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold">{plan.name}</h3>
-                      <Badge variant="primary">{plan.code}</Badge>
-                    </div>
-                    <p className="mt-2 text-2xl font-bold tabular-nums">
-                      ${(plan.monthlyPriceCents / 100).toFixed(0)}
-                      <span className="text-xs font-normal text-muted-foreground"> / mo</span>
-                    </p>
-                    <p className="mt-2 text-xs text-muted-foreground">{plan.description}</p>
-                    <ul className="mt-4 space-y-1.5 text-xs">
-                      <li className="flex items-center gap-1.5">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                        Up to {plan.maxUsers.toLocaleString()} users
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                        Up to {plan.maxLeads.toLocaleString()} leads
-                      </li>
-                    </ul>
-                  </div>
-                  <Link href="/register" className="mt-5 block">
-                    <Button variant="outline" className="w-full" size="sm">
-                      Get Started
-                    </Button>
-                  </Link>
-                </Card>
+        {/* 3. Trust Bar — Verified Architecture & Security Assurances Only */}
+        <section className="border-y border-border bg-[#0A0A0A] text-white py-6">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-400 mb-4">
+              Verified Technical &amp; Security Architecture
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
+              {[
+                'PostgreSQL Row-Level Security',
+                'Argon2id Password Hashing',
+                'Optional TOTP 2FA',
+                'AES-256-GCM Secret Vault',
+                '18 Core CRM Modules',
+                '12 Industry DNA Templates',
+              ].map((assurance) => (
+                <div
+                  key={assurance}
+                  className="rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2.5 font-medium transition-colors hover:border-[#DC2626]"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] mx-auto mb-1" />
+                  {assurance}
+                </div>
               ))}
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
-        <section className="mt-16">
-          <Card className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border-[#B45309]/30 bg-gradient-to-br from-amber-50/60 via-white to-emerald-50/40 dark:from-[#1C1917] dark:via-slate-900 dark:to-emerald-950/20">
+        {/* 4. Core Benefits */}
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-6">
+          <div className="max-w-2xl">
+            <Badge variant="neutral">Core Outcomes</Badge>
+            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Designed Around Real Operational Outcomes</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Every ZARA CRM workflow is structured to keep teams accountable and revenue measurable.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { title: 'Organize Customers', desc: 'Unify contacts, accounts, documents, and communication threads in Customer 360°.' },
+              { title: 'Manage Sales', desc: 'Track pipelines, deal probabilities, approvals, quotations, and won/lost outcomes.' },
+              { title: 'Improve Follow-Ups', desc: 'Catch delayed leads, due tasks, and customer commitments with Promise Tracker.' },
+              { title: 'Coordinate Teams', desc: 'Assign branches, departments, role permissions, tasks, and calendars transparently.' },
+              { title: 'Understand Performance', desc: 'Inspect live BI reports, revenue leakage scans, and Business Twin scenarios.' },
+            ].map((b) => (
+              <Card key={b.title} className="p-5 hover:-translate-y-1 space-y-1.5">
+                <span className="inline-block h-1.5 w-8 rounded bg-[#DC2626]" />
+                <h3 className="text-sm font-bold">{b.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{b.desc}</p>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Key Features Grid Linking to Detail Pages */}
+        <section className="bg-neutral-50 dark:bg-[#0D0D0D] border-y border-border py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <Badge variant="primary">Platform Capabilities</Badge>
+                <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Explore Every CRM &amp; Intelligence Module</h2>
+              </div>
+              <Link href="/product">
+                <Button variant="outline" size="sm">
+                  View All Modules Overview <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { href: '/product/contacts', icon: <Users className="h-5 w-5 text-[#DC2626]" />, title: 'Contacts', desc: 'Stakeholder profiles, tags, communication history & CSV import/export.' },
+                { href: '/product/leads', icon: <Target className="h-5 w-5 text-[#DC2626]" />, title: 'Leads', desc: 'Multi-source lead capture, scoring, qualification & 1-click conversion.' },
+                { href: '/product/accounts', icon: <Building2 className="h-5 w-5 text-[#DC2626]" />, title: 'Companies', desc: 'Linked B2B contacts, account owners, Memory Graph & health scoring.' },
+                { href: '/product/deals', icon: <Briefcase className="h-5 w-5 text-[#DC2626]" />, title: 'Deals & Pipeline', desc: 'Configurable stages, weighted forecasting, discount approvals & quotes.' },
+                { href: '/product/tasks-calendar', icon: <UserCheck className="h-5 w-5 text-[#DC2626]" />, title: 'Tasks & Calendar', desc: 'Calls, meetings, reminders, team workload balancing & timelines.' },
+                { href: '/analytics', icon: <BarChart3 className="h-5 w-5 text-[#DC2626]" />, title: 'Reports & BI', desc: 'Sales, revenue, pipeline & team dashboards with CSV/Excel/PDF exports.' },
+                { href: '/automation', icon: <GitBranch className="h-5 w-5 text-[#DC2626]" />, title: 'Automation', desc: 'Trigger-condition-action rules, execution logs & Time Machine replay.' },
+                { href: '/ai-intelligence', icon: <Bot className="h-5 w-5 text-[#DC2626]" />, title: 'AI Intelligence', desc: 'Permission-aware summaries, risk signals & cited next best actions.' },
+              ].map((feat) => (
+                <Link key={feat.href} href={feat.href} className="block group">
+                  <Card className="h-full p-5 hover:-translate-y-1">
+                    <div className="mb-3 inline-flex rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5">
+                      {feat.icon}
+                    </div>
+                    <h3 className="text-sm font-bold flex items-center justify-between group-hover:text-[#DC2626]">
+                      {feat.title}
+                      <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5" />
+                    </h3>
+                    <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">{feat.desc}</p>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. How It Works */}
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-8">
+          <div className="text-center max-w-2xl mx-auto">
+            <Badge variant="neutral">Workflow</Badge>
+            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">How ZARA CRM Works in 4 Steps</h2>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { step: '01', icon: <Building2 className="h-4 w-4 text-[#DC2626]" />, title: 'Create Organization', desc: 'Register, verify email, and pick your Industry DNA template to provision stages and currencies.' },
+              { step: '02', icon: <Layers className="h-4 w-4 text-[#DC2626]" />, title: 'Add Your Team', desc: 'Invite members or create verified logins directly with 14 RBAC roles and branch/department scope.' },
+              { step: '03', icon: <Activity className="h-4 w-4 text-[#DC2626]" />, title: 'Manage Customer Work', desc: 'Convert leads, move deals, issue quotes & invoices, track tickets, and log promises.' },
+              { step: '04', icon: <TrendingUp className="h-4 w-4 text-[#DC2626]" />, title: 'Track Results', desc: 'Monitor live KPIs, friction alerts, revenue leakage, and exportable BI reports.' },
+            ].map((s) => (
+              <Card key={s.step} className="p-5 hover:-translate-y-1 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-black text-[#DC2626] tabular-nums">{s.step}</span>
+                  {s.icon}
+                </div>
+                <h3 className="text-sm font-bold">{s.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="p-8 sm:p-10 bg-[#0A0A0A] text-white border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left">
-              <h2 className="text-xl font-bold sm:text-2xl">Need a guided demo or multi-branch rollout?</h2>
-              <p className="text-sm text-muted-foreground max-w-xl">
-                Connect with our team to explore custom Industry DNA templates, India GST &amp; multi-currency workflows, or dedicated enterprise onboarding.
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626]">
+                <Lock className="h-3.5 w-3.5" /> Multi-Tenant · Zero Cross-Company Leakage
+              </div>
+              <h2 className="text-xl font-bold sm:text-2xl">Ready to explore ZARA CRM?</h2>
+              <p className="text-sm text-neutral-400 max-w-xl">
+                Register your organization workspace free, or explore pre-seeded IT SaaS &amp; Construction environments inside our guided Demo Center.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Link href="/about">
-                <Button variant="outline">Explore Story</Button>
+              <Link href="/demo">
+                <Button variant="outline" className="border-neutral-700 bg-neutral-900 text-white hover:bg-neutral-800">
+                  View Live Demo
+                </Button>
               </Link>
-              <Link href="/contact">
+              <Link href="/register">
                 <Button>
-                  Contact Us <ArrowRight className="h-4 w-4" />
+                  Get Started <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </div>

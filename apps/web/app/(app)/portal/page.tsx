@@ -166,7 +166,7 @@ export default function CustomerPortalPage() {
 
             <Card className="p-5 space-y-3">
               <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Star className="h-4 w-4 text-[#B45309]" /> Rate Your Experience (CSAT Feedback)
+                <Star className="h-4 w-4 text-[#DC2626]" /> Rate Your Experience (CSAT Feedback)
               </h2>
               <Select value={rating} onChange={(e) => setRating(e.target.value)}>
                 <option value="5">5 / 5 — Excellent</option>

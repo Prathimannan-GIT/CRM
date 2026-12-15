@@ -4,44 +4,44 @@
 
 @layer base {
   :root {
-    --background: 36 25% 98%;
-    --foreground: 24 14% 10%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 5%;
     --card: 0 0% 100%;
-    --card-foreground: 24 14% 10%;
-    --primary: 32 90% 37%;
+    --card-foreground: 0 0% 5%;
+    --primary: 0 72% 51%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 24 10% 12%;
+    --secondary: 0 0% 7%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 30 14% 95%;
-    --muted-foreground: 25 8% 45%;
-    --accent: 160 84% 24%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 0 72% 51%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 78% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 15% 89%;
-    --input: 30 15% 89%;
-    --ring: 32 90% 37%;
+    --border: 0 0% 89%;
+    --input: 0 0% 88%;
+    --ring: 0 72% 51%;
     --radius: 0.625rem;
   }
 
   .dark {
-    --background: 24 12% 7%;
-    --foreground: 36 20% 97%;
-    --card: 24 10% 11%;
-    --card-foreground: 36 20% 97%;
-    --primary: 38 92% 48%;
-    --primary-foreground: 24 14% 10%;
-    --secondary: 24 10% 18%;
-    --secondary-foreground: 36 20% 97%;
-    --muted: 24 10% 16%;
-    --muted-foreground: 30 10% 65%;
-    --accent: 160 65% 38%;
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 98%;
+    --primary: 0 76% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 0 76% 52%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 36 20% 97%;
-    --border: 24 10% 20%;
-    --input: 24 10% 20%;
-    --ring: 38 92% 48%;
+    --destructive: 0 65% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 0 76% 52%;
   }
 
   * {
@@ -68,13 +68,13 @@
   input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
   textarea:not(:disabled):hover,
   select:not(:disabled):hover {
-    border-color: rgba(180, 83, 9, 0.55);
+    border-color: rgba(220, 38, 38, 0.65);
   }
 
   .dark input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
   .dark textarea:not(:disabled):hover,
   .dark select:not(:disabled):hover {
-    border-color: rgba(245, 158, 11, 0.55);
+    border-color: rgba(239, 68, 68, 0.7);
   }
 
   button:not(:disabled) {
@@ -86,13 +86,13 @@
   }
 
   tbody tr:hover {
-    background-color: hsl(var(--muted) / 0.45);
+    background-color: hsl(var(--muted) / 0.5);
   }
 }
 
 @layer utilities {
   .hover-card-lift {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#B45309]/50 dark:hover:border-[#F59E0B]/50;
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#DC2626]/60 dark:hover:border-[#EF4444]/60;
   }
 }
 

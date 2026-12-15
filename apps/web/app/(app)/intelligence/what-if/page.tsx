@@ -66,7 +66,7 @@ export default function WhatIfLabPage() {
 
       <Card className="p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <FlaskConical className="h-4 w-4 text-[#047857] dark:text-[#10B981]" />
+          <FlaskConical className="h-4 w-4 text-[#171717] dark:text-[#E5E5E5]" />
           <h2 className="text-sm font-semibold">Scenario Parameters</h2>
         </div>
 

@@ -385,7 +385,7 @@ export default function PlatformSuperAdminPage() {
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#B45309]" /> Platform Global Mail Relay
+                <Mail className="h-4 w-4 text-[#DC2626]" /> Platform Global Mail Relay
               </h2>
               <Badge variant={smtp?.configured ? 'success' : 'warning'}>
                 {smtp?.configured ? `Active (${smtp.transport || 'SMTP'})` : 'Not Configured'}

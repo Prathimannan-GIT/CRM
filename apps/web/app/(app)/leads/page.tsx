@@ -238,7 +238,7 @@ export default function LeadsPage() {
               type="button"
               onClick={() => setView(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
-                view === t.id ? 'bg-[#B45309] text-white' : 'text-muted-foreground hover:text-foreground'
+                view === t.id ? 'bg-[#DC2626] text-white' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {t.icon} {t.label}
@@ -296,7 +296,7 @@ export default function LeadsPage() {
                       <button
                         type="button"
                         onClick={() => setActiveLead(lead)}
-                        className="font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline text-left"
+                        className="font-medium text-[#DC2626] dark:text-[#EF4444] hover:underline text-left"
                       >
                         {lead.firstName} {lead.lastName}
                       </button>
@@ -375,7 +375,7 @@ export default function LeadsPage() {
                       <button
                         type="button"
                         onClick={() => setActiveLead(lead)}
-                        className="text-[#B45309] dark:text-[#F59E0B] hover:underline"
+                        className="text-[#DC2626] dark:text-[#EF4444] hover:underline"
                       >
                         Details
                       </button>

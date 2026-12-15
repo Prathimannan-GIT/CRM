@@ -167,7 +167,7 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={() => setMode('CREATE')}
                 className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-                  mode === 'CREATE' ? 'bg-[#B45309] text-white' : 'text-muted-foreground hover:text-foreground'
+                  mode === 'CREATE' ? 'bg-[#DC2626] text-white' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Create Workspace
@@ -176,7 +176,7 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={() => setMode('JOIN')}
                 className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-                  mode === 'JOIN' ? 'bg-[#B45309] text-white' : 'text-muted-foreground hover:text-foreground'
+                  mode === 'JOIN' ? 'bg-[#DC2626] text-white' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Join with Invite

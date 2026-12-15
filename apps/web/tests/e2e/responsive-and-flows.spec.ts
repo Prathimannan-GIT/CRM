@@ -10,7 +10,7 @@ const BREAKPOINTS = [
 test.describe('ZYRA CRM End-to-End & Responsive Verification', () => {
   test('logs in, navigates core modules, switches dark mode, and checks zero horizontal overflow across all 4 breakpoints', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByText('Sign in to Zyra CRM')).toBeVisible();
+    await expect(page.getByText('Sign in to ZARA CRM')).toBeVisible();
 
     await page.fill('input[type="email"]', 'owner@apexcloud.io');
     await page.fill('input[type="password"]', 'ZaraDemo!2026');
@@ -27,7 +27,7 @@ test.describe('ZYRA CRM End-to-End & Responsive Verification', () => {
 
     // Check Command Center Ctrl+K opens
     await page.keyboard.press('Control+k');
-    await expect(page.getByText('Zyra Command Center & Global Search')).toBeVisible();
+    await expect(page.getByText('ZARA Command Center & Global Search')).toBeVisible();
     await page.getByLabel('Close modal').click();
 
     // Check key pages load cleanly at every responsive breakpoint without horizontal overflow

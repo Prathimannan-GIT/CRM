@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const [verifyToken, setVerifyToken] = useState<string | null>(null);
   const [emailConfigured, setEmailConfigured] = useState<boolean>(true);
   const [creds, setCreds] = useState<{ email: string; password: string } | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -33,13 +34,29 @@ export default function RegisterPage() {
 
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
   });
 
+  const watchedPassword = watch('password') || '';
+  const strengthScore = [
+    watchedPassword.length >= 8,
+    /[A-Z]/.test(watchedPassword),
+    /[a-z]/.test(watchedPassword),
+    /[0-9]/.test(watchedPassword),
+    /[^A-Za-z0-9]/.test(watchedPassword),
+  ].filter(Boolean).length;
+  const strengthLabel =
+    strengthScore <= 1 ? 'Weak' : strengthScore === 2 ? 'Fair' : strengthScore <= 4 ? 'Good' : 'Strong';
+
   const onSubmit = async (values: RegisterForm) => {
+    if (!acceptedTerms) {
+      toast.error('Please accept the Terms of Service and Privacy Policy to continue.');
+      return;
+    }
     setLoading(true);
     try {
       const res = await apiRequest<{
@@ -150,7 +167,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-slate-950 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -161,7 +178,7 @@ export default function RegisterPage() {
         <Card className="p-6 sm:p-7">
           {verifyToken === null ? (
             <>
-              <h1 className="text-xl font-semibold">Create your Zyra CRM Account</h1>
+              <h1 className="text-xl font-semibold">Create your ZARA CRM Account</h1>
               <p className="mt-1 text-xs text-muted-foreground">
                 Step 1 of 2: Register your administrator account, then configure your organization.
               </p>
@@ -186,11 +203,52 @@ export default function RegisterPage() {
                     {...register('password')}
                     className="mt-1"
                   />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      At least 8 characters with uppercase, lowercase, and a number.
-                    </p>
-                    {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
-                  </div>
+                  {watchedPassword.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      <div className="grid grid-cols-5 gap-1 h-1.5">
+                        {[1, 2, 3, 4, 5].map((step) => (
+                          <div
+                            key={step}
+                            className={
+                              step <= strengthScore
+                                ? strengthScore >= 4
+                                  ? 'rounded bg-[#0A0A0A] dark:bg-white'
+                                  : 'rounded bg-[#DC2626]'
+                                : 'rounded bg-neutral-200 dark:bg-neutral-800'
+                            }
+                          />
+                        ))}
+                      </div>
+                      <p className="text-[11px] font-medium text-muted-foreground">
+                        Password strength: <span className="text-foreground">{strengthLabel}</span>
+                      </p>
+                    </div>
+                  )}
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    At least 8 characters with uppercase, lowercase, and a number.
+                  </p>
+                  {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+                </div>
+
+                <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    I agree to the{' '}
+                    <Link href="/terms" className="font-medium text-[#DC2626] hover:underline">
+                      Terms of Service
+                    </Link>{' '}
+                    and{' '}
+                    <Link href="/privacy-policy" className="font-medium text-[#DC2626] hover:underline">
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
 
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Creating account...' : 'Create Account'}
@@ -230,7 +288,7 @@ export default function RegisterPage() {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={loading}
-                    className="font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline disabled:opacity-50"
+                    className="font-medium text-[#DC2626] hover:underline disabled:opacity-50"
                   >
                     Resend verification token
                   </button>
@@ -249,7 +307,7 @@ export default function RegisterPage() {
 
           <div className="mt-5 text-center text-xs text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/login" className="font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline">
+            <Link href="/login" className="font-medium text-[#DC2626] hover:underline">
               Sign in
             </Link>
           </div>

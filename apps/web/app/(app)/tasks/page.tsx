@@ -143,7 +143,7 @@ export default function TasksPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedTaskId(t.id)}
-                  className="text-left text-sm font-medium hover:text-[#B45309] transition-colors"
+                  className="text-left text-sm font-medium hover:text-[#DC2626] transition-colors"
                 >
                   {t.title}
                 </button>
@@ -186,7 +186,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedTaskId(t.id)}
-                      className="text-left text-xs font-semibold hover:text-[#B45309]"
+                      className="text-left text-xs font-semibold hover:text-[#DC2626]"
                     >
                       {t.title}
                     </button>
@@ -203,7 +203,7 @@ export default function TasksPage() {
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-semibold">Chronological Task Schedule</h2>
           {(tasks || []).map((t) => (
-            <div key={t.id} className="flex items-center gap-4 text-xs border-l-2 border-[#B45309] pl-3 py-1">
+            <div key={t.id} className="flex items-center gap-4 text-xs border-l-2 border-[#DC2626] pl-3 py-1">
               <span className="w-28 shrink-0 font-mono text-muted-foreground">{formatDate(t.dueDate)}</span>
               <span className="font-medium flex-1">{t.title}</span>
               <Badge>{t.status}</Badge>

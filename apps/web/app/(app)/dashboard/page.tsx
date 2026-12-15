@@ -290,8 +290,8 @@ export default function DashboardPage() {
                       <XAxis dataKey="month" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Area type="monotone" dataKey="billed" stroke="#B45309" fill="#B45309" fillOpacity={0.18} name="Billed" />
-                      <Area type="monotone" dataKey="collected" stroke="#047857" fill="#047857" fillOpacity={0.22} name="Collected" />
+                      <Area type="monotone" dataKey="billed" stroke="#DC2626" fill="#DC2626" fillOpacity={0.18} name="Billed" />
+                      <Area type="monotone" dataKey="collected" stroke="#171717" fill="#171717" fillOpacity={0.22} name="Collected" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -314,7 +314,7 @@ export default function DashboardPage() {
                       <XAxis dataKey="stage" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="value" fill="#B45309" radius={[6, 6, 0, 0]} name="Deal Value" />
+                      <Bar dataKey="value" fill="#DC2626" radius={[6, 6, 0, 0]} name="Deal Value" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -327,7 +327,7 @@ export default function DashboardPage() {
             {isWidgetVisible('upcoming_appointments') && (
               <Card className="p-5">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#B45309] dark:text-[#F59E0B]" /> Upcoming Appointments
+                  <Calendar className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" /> Upcoming Appointments
                 </h2>
                 <div className="mt-3 space-y-2.5">
                   {overview.upcomingAppointments.length ? (

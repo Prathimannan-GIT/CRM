@@ -204,7 +204,7 @@ export default function SupportPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedTicketId(t.id)}
-                  className="text-left text-sm font-semibold hover:text-[#B45309] transition-colors"
+                  className="text-left text-sm font-semibold hover:text-[#DC2626] transition-colors"
                 >
                   {t.ticketNumber} · {t.subject}
                 </button>

@@ -69,7 +69,7 @@ export default function CalendarPage() {
             <Card key={a.id} className="p-4 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CalIcon className="h-4 w-4 text-[#B45309] dark:text-[#F59E0B]" />
+                  <CalIcon className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
                   <p className="text-sm font-semibold">{a.title}</p>
                 </div>
                 <Badge variant="info">{a.status}</Badge>

@@ -31,10 +31,12 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-slate-950 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
-          <ZaraLogo size="lg" />
+          <Link href="/" className="inline-block">
+            <ZaraLogo size="lg" />
+          </Link>
         </div>
         <Card className="p-6">
           <h1 className="text-lg font-semibold">Reset Password</h1>
@@ -59,14 +61,14 @@ export default function ForgotPasswordPage() {
               <p className="mt-1 font-mono break-all">{devResetToken}</p>
               <Link
                 href={`/reset-password?token=${encodeURIComponent(devResetToken)}`}
-                className="mt-2 inline-block font-medium text-[#B45309] dark:text-[#F59E0B] hover:underline"
+                className="mt-2 inline-block font-medium text-[#DC2626] hover:underline"
               >
                 Continue to Reset Password →
               </Link>
             </div>
           )}
           <div className="mt-4 text-center text-xs">
-            <Link href="/login" className="text-[#B45309] dark:text-[#F59E0B] hover:underline">
+            <Link href="/login" className="text-[#DC2626] hover:underline">
               Back to Sign In
             </Link>
           </div>

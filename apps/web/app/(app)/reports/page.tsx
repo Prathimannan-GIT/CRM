@@ -385,7 +385,7 @@ export default function ReportsPage() {
                       <XAxis dataKey="stage" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="value" fill="#B45309" radius={[6, 6, 0, 0]} name="Stage Value" />
+                      <Bar dataKey="value" fill="#DC2626" radius={[6, 6, 0, 0]} name="Stage Value" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -433,7 +433,7 @@ export default function ReportsPage() {
                         <XAxis dataKey="status" fontSize={11} />
                         <YAxis fontSize={11} />
                         <Tooltip />
-                        <Bar dataKey="count" fill="#047857" radius={[6, 6, 0, 0]} name="Leads" />
+                        <Bar dataKey="count" fill="#171717" radius={[6, 6, 0, 0]} name="Leads" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -526,8 +526,8 @@ export default function ReportsPage() {
                         <XAxis dataKey="month" fontSize={11} />
                         <YAxis fontSize={11} />
                         <Tooltip />
-                        <Area type="monotone" dataKey="billed" stroke="#B45309" fill="#B45309" fillOpacity={0.2} name="Billed" />
-                        <Area type="monotone" dataKey="collected" stroke="#047857" fill="#047857" fillOpacity={0.25} name="Collected" />
+                        <Area type="monotone" dataKey="billed" stroke="#DC2626" fill="#DC2626" fillOpacity={0.2} name="Billed" />
+                        <Area type="monotone" dataKey="collected" stroke="#171717" fill="#171717" fillOpacity={0.25} name="Collected" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -580,7 +580,7 @@ export default function ReportsPage() {
                       <XAxis dataKey="priority" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="count" fill="#B45309" radius={[6, 6, 0, 0]} name="Tickets" />
+                      <Bar dataKey="count" fill="#DC2626" radius={[6, 6, 0, 0]} name="Tickets" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

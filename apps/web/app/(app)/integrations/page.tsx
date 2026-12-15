@@ -275,7 +275,7 @@ export default function IntegrationsPage() {
       {/* Live SMTP Status Banner */}
       <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 text-xs">
-          <Mail className="h-5 w-5 text-[#B45309] dark:text-[#F59E0B]" />
+          <Mail className="h-5 w-5 text-[#DC2626] dark:text-[#EF4444]" />
           <div>
             <p className="font-semibold">
               Email Relay Status:{' '}
@@ -376,7 +376,7 @@ export default function IntegrationsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Key className="h-4 w-4 text-[#B45309] dark:text-[#F59E0B]" />
+            <Key className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
             <h2 className="text-sm font-semibold">API Keys</h2>
           </div>
           <div className="flex gap-2">
@@ -407,7 +407,7 @@ export default function IntegrationsPage() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Webhook className="h-4 w-4 text-[#047857] dark:text-[#10B981]" />
+              <Webhook className="h-4 w-4 text-[#171717] dark:text-[#E5E5E5]" />
               <h2 className="text-sm font-semibold">Outgoing Webhooks</h2>
             </div>
             <Button size="sm" variant="outline" onClick={() => setWhOpen(true)}>

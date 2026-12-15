@@ -489,7 +489,7 @@ export default function OrganizationSettingsPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-[#B45309] dark:text-[#F59E0B]" />
+              <Shield className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
               <h2 className="text-sm font-semibold">Two-Factor Authentication (TOTP)</h2>
             </div>
             {!mfaSetup ? (
