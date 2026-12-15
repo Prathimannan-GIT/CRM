@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import * as crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { Worker } from 'bullmq';
 import IORedis from 'ioredis';
@@ -6,34 +7,93 @@ import * as nodemailer from 'nodemailer';
 
 const prisma = new PrismaClient();
 
-async function handleJob(jobName: string, payload: Record<string, unknown>) {
+function decryptSecret(cipherText: string): string {
+  const parts = cipherText.split(':');
+  if (parts.length !== 3) throw new Error('Invalid encrypted payload format');
+  const [ivHex, tagHex, dataHex] = parts;
+  const rawKey = process.env.ENCRYPTION_KEY || 'zara-dev-default-32-byte-secret-key-change';
+  const key = crypto.createHash('sha256').update(rawKey).digest();
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
+  decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+  return Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]).toString('utf8');
+}
+
+async function resolveSmtpForJob(organizationId?: string) {
+  if (organizationId) {
+    try {
+      const orgIntg = await prisma.integration.findFirst({
+        where: { organizationId, providerCode: 'SMTP' },
+        include: { credentials: true },
+      });
+      const cfg = (orgIntg?.configJson || {}) as Record<string, unknown>;
+      const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
+      if (host) {
+        const port = Number(cfg.port || 587);
+        const secure = Boolean(cfg.secure) || port === 465;
+        const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
+        const passCred = orgIntg?.credentials.find((c) => c.keyName === 'pass');
+        const pass = passCred ? decryptSecret(passCred.encryptedVal) : undefined;
+        const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
+        return { host, port, secure, user, pass, from };
+      }
+    } catch {
+      // Fall through to platform/env SMTP
+    }
+  }
+
+  try {
+    const platformCfg = await prisma.platformConfig.findUnique({ where: { key: 'SMTP' } });
+    if (platformCfg) {
+      const cfg = (platformCfg.valueJson || {}) as Record<string, unknown>;
+      const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
+      if (host) {
+        const port = Number(cfg.port || 587);
+        const secure = Boolean(cfg.secure) || port === 465;
+        const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
+        const pass = platformCfg.secretEnc ? decryptSecret(platformCfg.secretEnc) : undefined;
+        const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
+        return { host, port, secure, user, pass, from };
+      }
+    }
+  } catch {
+    // Fall through cleanly
+  }
+
+  const host = process.env.SMTP_HOST?.trim();
+  if (!host) return null;
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zyracrm.app';
+  return { host, port, secure, user, pass, from };
+}
+
+async function handleJob(jobName: string, payload: Record<string, unknown>): Promise<{ status?: string } | void> {
   if (jobName === 'send_email') {
-    const host = process.env.SMTP_HOST?.trim();
+    const orgId = payload.organizationId ? String(payload.organizationId) : undefined;
+    const smtp = await resolveSmtpForJob(orgId);
     const to = String(payload.to || '');
     const subject = String(payload.subject || '');
-    if (!host) {
-      console.warn(`[ZARA WORKER] [SANDBOX EMAIL] To=${to} | Subject="${subject}" — SMTP_HOST not configured.`);
-      return;
+    if (!smtp) {
+      console.warn(`[ZYRA WORKER] [AWAITING SMTP CONFIG] To=${to} | Subject="${subject}" — configure SMTP in Integrations or Super Admin.`);
+      return { status: 'AWAITING_PROVIDER_CONFIG' };
     }
-    const port = Number(process.env.SMTP_PORT || 587);
-    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
-    const user = process.env.SMTP_USER?.trim();
-    const pass = process.env.SMTP_PASS?.trim();
-    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zaracrm.local';
 
     const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      auth: user ? { user, pass: pass || '' } : undefined,
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: smtp.user ? { user: smtp.user, pass: smtp.pass || '' } : undefined,
     });
     const info = await transporter.sendMail({
-      from,
+      from: smtp.from,
       to,
       subject,
       html: String(payload.html || ''),
     });
-    console.log(`[ZARA WORKER] [EMAIL SENT] To=${to} | MessageId=${info.messageId}`);
+    console.log(`[ZYRA WORKER] [EMAIL SENT] To=${to} | MessageId=${info.messageId}`);
+    return { status: 'SENT' };
   } else if (jobName === 'notify_user' && payload.organizationId && payload.userId) {
     await prisma.systemNotification.create({
       data: {
@@ -94,10 +154,18 @@ async function bootstrap() {
           if (claimed.count === 0) continue;
 
           try {
-            await handleJob(job.jobName, job.payload as Record<string, unknown>);
+            const outcome = await handleJob(job.jobName, {
+              ...(job.payload as Record<string, unknown>),
+              organizationId: job.organizationId ?? (job.payload as Record<string, unknown>)?.organizationId,
+            });
+            const awaitingConfig = outcome && outcome.status === 'AWAITING_PROVIDER_CONFIG';
             await prisma.scheduledJob.update({
               where: { id: job.id },
-              data: { status: 'COMPLETED', completedAt: new Date() },
+              data: {
+                status: awaitingConfig ? 'AWAITING_CONFIG' : 'COMPLETED',
+                completedAt: new Date(),
+                ...(awaitingConfig ? { lastError: 'SMTP provider not configured yet' } : { lastError: null }),
+              },
             });
           } catch (jobErr) {
             const nextAttempts = job.attempts + 1;

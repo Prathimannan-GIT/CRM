@@ -60,7 +60,15 @@ export class MarketingService {
             take: 50,
           }),
           this.prisma.customerConsent.findMany({
-            where: { organizationId: tenant.organizationId, consentType: 'MARKETING', granted: false },
+            where: {
+              organizationId: tenant.organizationId,
+              granted: false,
+              OR: [
+                { purpose: { contains: 'MARKETING', mode: 'insensitive' } },
+                { purpose: { contains: 'EMAIL', mode: 'insensitive' } },
+                { purpose: 'DATA_PROCESSING' },
+              ],
+            },
             select: { customerId: true },
           }),
         ]);

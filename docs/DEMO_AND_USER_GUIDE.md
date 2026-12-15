@@ -1,5 +1,6 @@
-# ZARA CRM — Complete Team Demo & User Documentation
+# ZYRA CRM — Complete Team Demo & User Documentation
 
+> **Brand Identity:** Obsidian Charcoal, Champagne Gold & Emerald Enterprise Theme  
 > **Product Vision:** *One Platform. Every Business. Infinite Possibilities.*  
 > **Live Website:** `https://zara-crm-ten.vercel.app`  
 > **Live Backend API & Swagger Docs:** `https://crm-ypf4.onrender.com/api/v1` · `https://crm-ypf4.onrender.com/api/docs`  
@@ -11,15 +12,18 @@
 
 ### A. Before Starting Your Live Team Demo
 - **First Load Tip (Free Cloud Hosting):** On the live Render free plan, if nobody opens the app for ~15 minutes, the backend pauses to save energy. **Open `https://zara-crm-ten.vercel.app` 1 minute before your meeting** and sign in once—after that initial ~30–45 second wake-up, every module responds quickly.
+- **One-Time Mail Setup (Optional, for Real Emails):** Out of the box, ZYRA logs outgoing emails in the **Mail Delivery Outbox** (`/integrations` and `/admin`). To send real emails over Gmail, Brevo, SendGrid, or Mailtrap across **every login** (Invoices, Quotes, Reports, Campaigns, Comms Hub, Workflows, Invitations, Password Resets):
+  - **Company-level SMTP:** Sign in as Organization Owner → go to **Integrations** (`/integrations` → **Email SMTP & Outbox**) → pick a preset (Gmail/Brevo/Mailtrap), enter credentials, and click **Save & Test**.
+  - **Global Platform SMTP:** Sign in as `superadmin@zaracrm.io` → **Super Admin Console** (`/admin` → **Global SMTP & User Directory**) → configure fallback SMTP for signup verification, password resets, and any organization without custom SMTP.
 - **Seeded Evaluation Logins — Each Login's Purpose & When to Use It:**
 
-> Quick-fill buttons for accounts **1, 2, 4, 5, and 6** appear right on the `/login` screen (click any card to auto-fill credentials); account **3** (`owner@horizonbuilders.in`) can be typed manually.
+> Quick-fill buttons for all **6 accounts** appear right on the `/login` screen (click any card to auto-fill credentials):
 
 | Account & Name | Email & Password | System Role & Scope | Company Workspace(s) | Exact Purpose & What You Should Show With This Login |
 |---|---|---|---|---|
 | **1. Apex Owner**<br>*(Elena Vance)* | `owner@apexcloud.io`<br>`ZaraDemo!2026` | **Organization Owner**<br>(`ALL` records + Billing) | **Apex Cloud Systems**<br>(`IT_SOFTWARE` · USD · New York HQ & London Hub) | **Purpose:** Full boss/administrator view of an IT SaaS company.<br>**Can do:** Access every module, approve quotes/discounts, configure Industry DNA, invite employees, create custom roles, view SaaS subscription billing, enable 2FA, and run all 13 Zara Intelligence features.<br>**Demo use:** Main full-feature walkthrough. |
 | **2. Multi-Org Manager**<br>*(Alex Mercer)* | `alex@apexcloud.io`<br>`ZaraDemo!2026` | **Sales Manager**<br>(`DEPARTMENT` scope; no SaaS Billing or Super Admin) | **Apex Cloud Systems** (USA · USD)<br>**AND**<br>**Horizon Builders Ltd** (India · INR) | **Purpose:** Demonstrates **Multi-Company Switching & Strict Tenant Isolation** under one login.<br>**Can do:** Manage pipelines, leads, customers, discount approvals, tasks, calendar, comms, Zara AI, and Signature Intelligence—strictly isolated per selected company.<br>**Demo use:** Click the **top-bar Organization Switcher** to switch between US IT (`$`) and India Construction (`₹` + GST) live! |
-| **3. Horizon Owner**<br>*(Rohan Sharma)* | `owner@horizonbuilders.in`<br>`ZaraDemo!2026` | **Organization Owner**<br>(`ALL` records + Billing) | **Horizon Builders Ltd**<br>(`CONSTRUCTION` · `₹` INR · Mumbai Western HQ) | **Purpose:** Shows how the exact same platform adapts to a completely different industry & country.<br>**Can do:** Full owner control over Construction tender pipelines (*Site Survey → BOQ → Tender → Mobilization*), INR inventory, and **India GST 18% (`CGST + SGST`)** invoices (`HB-INV-2026-01`). Cannot see Apex Cloud data.<br>**Demo use:** Showcase Construction Industry DNA & India GST billing. |
+| **3. Horizon Owner**<br>*(Rohan Sharma)* | `owner@horizonbuilders.in`<br>`ZaraDemo!2026` | **Organization Owner**<br>(`ALL` records + Billing) | **Horizon Builders Ltd**<br>(`CONSTRUCTION` · `₹` INR · Mumbai Western HQ) | **Purpose:** Shows how the exact same platform adapts to a completely different industry & country.<br>**Can do:** Full owner control over Construction tender pipelines (*Site Survey → BOQ → Tender → Mobilization*), open Opportunities, Tasks, Tickets, Campaigns, Promise Tracker commitments, Email Comms, and **India GST 18% (`CGST + SGST`)** invoices (`HB-INV-2026-01`). Cannot see Apex Cloud data.<br>**Demo use:** Showcase Construction Industry DNA & India GST billing. |
 | **4. External Customer**<br>*(Marcus Sterling)* | `client@northstar.io`<br>`ZaraDemo!2026` | **External Customer**<br>(`OWN` scope · `portal:customer` only) | **Northstar Health Systems**<br>(Client of Apex Cloud Systems) | **Purpose:** Secure **Customer Self-Service Portal** (`/portal`).<br>**Can do:** Automatically opens `/portal` only. Can view & approve quotes, check invoices, track promises committed to them, and open support tickets.<br>**Blocked from:** All internal CRM tabs, leads, other customers, finance ledger, and company settings. |
 | **5. Partner / Vendor**<br>*(Priya Nair)* | `vendor@cloudops.io`<br>`ZaraDemo!2026` | **Partner / Vendor**<br>(`OWN` scope · `portal:partner` only) | **CloudOps Supply Partner**<br>(Vendor of Apex Cloud Systems) | **Purpose:** Restricted **Partner & Fulfillment Portal** (`/partner-portal`).<br>**Can do:** Automatically opens `/partner-portal` only. Views only fulfillment/supply orders assigned to them and updates order status to **`SHIPPED`** or **`DELIVERED`**.<br>**Blocked from:** Internal customer CRM, sales deals, and unrelated orders. |
 | **6. Platform Super Admin**<br>*(Zara Platform Admin)* | `superadmin@zaracrm.io`<br>`ZaraAdmin!2026` | **Platform Super Admin**<br>(`platform:admin` only) | **Global SaaS Platform Console** (`/admin`) | **Purpose:** SaaS operator governance panel for the software provider.<br>**Can do:** View registered companies, active/suspended org controls, Sandbox MRR, global AI token metering, and global Feature Flags.<br>**Privacy rule:** Does **not** get implicit access to read any tenant company's private leads, deals, or customer data. |
@@ -35,12 +39,12 @@ When your company invites real employees via **Org, Roles & Security (`/settings
 | **Organization Admin** | All Org Records | Full operational management across modules and employees (everything except SaaS billing management). |
 | **Department Manager** | Assigned Department | Oversees team leads, customers, deals, tasks, calendar, comms, reports, and Zara AI within their department. |
 | **Sales Manager** | Assigned Department | Manages sales pipelines, leads, customers, quotations, **discount approvals**, documents, and sales reports. |
-| **Sales Executive** | Own Assigned Records | Handles their own leads, customers, deals, quotations, tasks, calendar, and customer communications. |
+| **Sales Executive** | Own Assigned Records | Handles their own leads, customers, deals, quotations, tasks, calendar, customer communications, and BI reports. |
 | **Marketing Manager** | All Org Records | Runs campaigns, public lead-capture forms, leads, attribution analytics, privacy consents, and customer outreach. |
-| **Support Executive** | All Org Records | Manages helpdesk tickets, SLA escalations, Knowledge Base articles, tasks, and customer replies. |
+| **Support Executive** | All Org Records | Manages helpdesk tickets, SLA escalations, Knowledge Base articles, tasks, customer replies, and BI reports. |
 | **Finance Manager** | All Org Records | Manages invoices, payments, taxes/India GST, discount approvals, financial documents, and revenue exports. |
 | **HR / Team Manager** | All Org Records | Handles employee invitations, directory, role assignments, team workload/tasks, audit logs, and continuity/reports. |
-| **Employee** | Own Assigned Records | Everyday team member with access to assigned tasks, calendar, AI assistant, and read access to core operational context. |
+| **Employee** | Own Assigned Records | Everyday team member with access to assigned tasks, calendar, BI reports, customer communications, and AI assistant. |
 | **Read-Only Viewer** | All Org Records (View Only) | Auditors, advisors, or executives who need visibility across dashboards & reports without edit/delete rights. |
 | **External Customer** | Own Portal Records | Logs directly into **Customer Portal (`/portal`)** to view/approve quotes, view invoices, track promises & open tickets. |
 | **Partner / Vendor** | Own Assigned Orders | Logs directly into **Partner Portal (`/partner-portal`)** to view assigned orders and update shipping/delivery progress. |
@@ -141,35 +145,34 @@ This is how every module connects as one unified business operating system:
 ### Module 04 — Sales & Opportunity Management (`/sales`)
 - **Features:**
   - **3 Tabs:** **Kanban Pipeline**, **Quotations & Approvals**, and **Forecast & Win/Loss**.
-  - Weighted sales forecast calculation, win rate tracking, deal probability stages, discount approval workflow, and quotation-to-deal linking.
+  - Weighted sales forecast calculation, win rate tracking, deal probability stages, discount approval workflow, **Send Email** on any Quotation directly to the customer, and **1-Click Convert Quotation to Invoice**.
 - **How to Use:**
   1. Create an opportunity in **Kanban Pipeline** and advance deals across stages.
   2. Open **Create Quotation**, pick a customer, add items/discounts, and generate a formal quote.
-  3. In **Quotations & Approvals**, authorized managers click **Approve** or reject, or customers approve directly inside `/portal`.
+  3. In **Quotations & Approvals**, authorized managers click **Approve**, click **Email Quote** to send directly to the client, or click **Convert to Invoice** to hand off straight to `/finance`.
 
 ---
 
 ### Module 05 — Marketing & Lead Generation (`/marketing`)
 - **Features:**
-  - Multi-channel campaign tracking (Email/SMS/Referral/Loyalty) with budget tracking and **Launch Campaign**.
-  - **Public Lead Capture Forms:** Create embeddable/shareable public enquiry forms that feed leads directly into `/leads`.
-- **How to Use:** Click **Create Campaign** to launch marketing initiatives, or **Create Public Lead Capture Form** to capture inbound web enquiries directly into your CRM pipeline.
+  - **Campaigns:** Multi-channel campaign tracking (Email/SMS/Referral/Loyalty) with budget/ROI tracking. Launching an Email campaign dispatches real emails to opted-in Leads & Customers while respecting **Customer Trust Passport** consent opt-outs.
+  - **Public Lead Capture Forms + Live Form Tester:** Create embeddable public enquiry forms and test live submissions directly from the UI to create CRM Leads immediately.
+  - **Landing Pages & Referral Programs:** Publish branded campaign landing pages and manage referral reward codes.
 
 ---
 
 ### Module 06 — Customer Support & Helpdesk (`/support`)
 - **Features:**
-  - **2 Tabs:** **Tickets** and **Knowledge Base (KB)**.
-  - Ticket statuses (`OPEN`, `ASSIGNED`, `IN_PROGRESS`, `WAITING_FOR_CUSTOMER`, `ESCALATED`, `RESOLVED`, `CLOSED`), SLA policies, priority levels, **Escalate** and **Resolve** quick actions.
-  - Self-service **Knowledge Base Article** publishing.
-- **How to Use:** Create a ticket (or have a client submit one from `/portal`), track SLA state, click **Escalate** if urgent, or **Resolve** once closed. Publish repeatable fixes in **KB**.
+  - **2 Tabs:** **Support Tickets** (with status filter & Customer picker) and searchable **Knowledge Base (KB)**.
+  - **Ticket Detail & Replies Drawer:** Click any ticket or **Replies** to post **Customer Replies** or **Internal Notes**, trigger **Escalate** on SLA breaches, or **Resolve**.
+  - Self-service **Knowledge Base Article** publishing with category filters.
 
 ---
 
 ### Module 07 — Workflow Automation & Time Machine (`/workflows`)
 - **Features:**
-  - Visual no-code **Trigger + Action** rule builder (triggers such as `RECORD_CREATED`, status changes, overdue invoices, ticket escalations; actions such as `CREATE_TASK`, `SEND_NOTIFICATION`, webhook trigger).
-  - Toggle workflows Active/Inactive, run **Test Mode**, inspect execution logs, and prevent infinite loops.
+  - Visual no-code **Trigger + Action** rule builder (triggers such as `RECORD_CREATED`, status changes, overdue invoices, ticket escalations; actions such as `CREATE_TASK`, `SEND_EMAIL`, `SEND_NOTIFICATION`, webhook trigger).
+  - Toggle workflows Active/Inactive, run **Test Mode**, inspect detailed **Execution Logs** per run, and prevent infinite loops.
   - Includes **Signature Feature #08: Workflow Time Machine** (detailed in Section 5).
 - **How to Use:** Click **Create No-Code Automation Workflow**, choose trigger + entity + action title, save, run **Test**, or click **Time Machine** to replay historical events safely in sandbox mode.
 
@@ -187,8 +190,7 @@ This is how every module connects as one unified business operating system:
 ### Module 09 — Tasks & Team Productivity (`/tasks`)
 - **Features:**
   - **4 Views:** **List**, **Kanban**, **Timeline / Calendar**, and **Team Workload**.
-  - Task assignment, due dates, priority levels, project/customer linking, one-click completion (`DONE`), and chronological schedules.
-- **How to Use:** Create tasks manually or via Automation Workflows, switch to **Team Workload** to spot overloaded employees, and mark tasks done.
+  - Team member assignment directly inside **New Task** or Task Details, interactive **Task Comments** thread, priority levels, due dates, and one-click completion (`DONE`).
 
 ---
 
@@ -196,15 +198,17 @@ This is how every module connects as one unified business operating system:
 - **Features:**
   - KPI strip: **Total Billed**, **Total Collected**, **Outstanding Balance**, and **Overdue Exposure** (with Collection Rate %).
   - **Configurable Global Tax & India GST Engine:** Supports **Standard Tax**, **India GST (CGST + SGST)** (splits intra-state tax cleanly), **India GST (IGST)** (inter-state), or **None**, across 8 seeded currencies.
+  - **Email Invoice to Customer:** One-click **Email** button renders an itemized HTML invoice (including CGST/SGST/IGST tax summary) and sends via org/platform SMTP.
   - **Immutable Financial Payment Ledger:** Record full or partial payments via **Record Payment** without overwriting historical transaction records.
-- **How to Use:** Create a customer invoice, select customer & tax mode (`GST_INTRA`, `GST_INTER`, `STANDARD`, or `NONE`), then click **Record Payment** to watch collected balances and Dashboard revenue update immediately.
 
 ---
 
 ### Module 11 — Reports & Business Intelligence (`/reports`)
 - **Features:**
-  - Pre-built KPI cards: **Lead Conversion Rate**, **Revenue Collected**, **Support Resolution**, **Workflow Success**, and **Employee Task Productivity Report**.
-  - **Custom Report Builder:** Pick any CRM entity (`Leads`, `Customers`, `Deals`, `Invoices`, `Tickets`, `Tasks`), run live queries, export **CSV** (`zara-*-report.csv`), or click **Print / Save PDF**.
+  - **Available across every internal role** (Owners, Managers, Sales Execs, Support Execs, Finance, HR, Employees, and Read-Only Viewers) respecting record ownership and tenant scope.
+  - **Global Report Filters:** Filter all dashboards by **Start Date**, **End Date**, **Department**, and **Branch**.
+  - **6 Interactive BI Tabs with Recharts Visuals:** **Executive Overview**, **Sales & Pipeline**, **Marketing ROI**, **Finance & Overdue**, **Support & Workflows**, and **Custom Report Builder**.
+  - **Custom Report Builder:** Pick any of 9 CRM modules (`Leads`, `Customers`, `Opportunities`, `Invoices`, `Payments`, `Support Tickets`, `Tasks`, `Campaigns`, `Commitments`), toggle custom columns (clean human-readable fields, no raw UUID noise), export **CSV**, export **Excel (`.xls`)**, **Print / Save PDF**, or click **Email Report** to send formatted analytics straight to stakeholders.
 
 ---
 
@@ -224,32 +228,33 @@ This is how every module connects as one unified business operating system:
 ### Module 14 — Unified Communication Hub (`/communications`)
 - **Features:**
   - Central inbox across **Email, WhatsApp, SMS, and Call Logs**, plus internal team notes inside conversation threads.
-  - Displays **authentic provider delivery statuses** rather than faking delivery when external provider API keys are unconfigured.
+  - Enter a **Recipient Email** directly when creating threads (or auto-link to a customer email), update conversation status (`OPEN` / `ASSIGNED` / `RESOLVED`), and view real SMTP delivery statuses (`SENT` / `QUEUED` / `AWAITING_PROVIDER_CONFIG`) tied to the **Mail Delivery Outbox**.
 
 ---
 
 ### Module 15 — Customer & Partner Portals (`/portal` & `/partner-portal`)
-- **Customer Portal (`/portal`):** Dedicated restricted view where external clients log in to review & approve quotations, track invoices, monitor active promises/commitments made to them, and open support tickets.
-- **Partner / Vendor Portal (`/partner-portal`):** Restricted vendor interface showing only orders assigned to that partner, with **SHIPPED** and **DELIVERED** status updates.
+- **Customer Portal (`/portal`):** Dedicated 4-tab portal (**Quotations**, **Invoices, Payments & Promises**, **Support Tickets**, **Documents & Feedback**) where external clients approve or **Decline** quotations, check invoices & payments, track commitments, submit support tickets, download signed documents, and rate **CSAT Feedback**.
+- **Partner / Vendor Portal (`/partner-portal`):** Restricted vendor interface showing assigned **Fulfillment Sales Orders** (`SHIPPED` / `DELIVERED` updates) alongside **Linked Supplier Accounts & Purchase Orders**.
 
 ---
 
 ### Module 16 — Organization, Industry DNA, Billing & Super Admin
 - **Org, Roles & Security (`/settings/organization`):**
-  - **4 Tabs:** **Branches & Departments** (add offices & depts), **Employees & Invitations** (send invites & inspect directory), **Roles & Permissions** (14 built-in system roles + custom role creation with 50+ granular permissions), and **2FA & Sessions** (setup Authenticator QR TOTP & click **Logout All Devices**).
+  - **5 Tabs:** **Company, Branches & Departments** (update company profile, currency & India GSTIN + add offices/depts), **Employees & Invitations** (send email invites, copy offline invite tokens, assign member roles), **Roles & Custom Permissions** (14 built-in system roles + custom role builder), **2FA & Sessions** (setup Authenticator QR TOTP & click **Logout All Devices**), and **Audit Logs** (full immutable security audit trail).
 - **Industry DNA (`/settings/industry`):** Re-configure industry template, customize terminology labels, toggle modules, and add custom fields dynamically.
 - **SaaS Subscription (`/settings/billing`):** Live usage metering (active users, lead capacity, AI tokens) across `Starter`, `Growth`, `Professional`, and `Enterprise` tiers (sandbox billing mode).
-- **Platform Super Admin (`/admin`):** Available to `superadmin@zaracrm.io` — monitors registered orgs, active/suspended tenants, SaaS MRR, global feature flags, and platform AI usage while keeping tenant business records strictly private.
+- **Platform Super Admin (`/admin`):** Available to `superadmin@zaracrm.io` — monitors registered orgs, active/suspended tenants, SaaS MRR, platform **User Directory** (suspend/reactivate), **Global SMTP Settings & Delivery Logs**, AI usage, and Feature Flags while keeping tenant business records strictly private.
 
 ---
 
 ### Module 17 — Inventory & Order Management (`/inventory`)
-- **Features:** Product & service catalog, SKU codes, unit/cost prices, warehouse stock quantities, atomic **INBOUND / OUTBOUND** stock adjustments, automatic **Reorder Alerts**, and **Sales Orders**. Can be turned off via Industry DNA for service-only companies.
+- **Features:** Product & service catalog, SKU codes, unit/cost prices, warehouse stock quantities, atomic **INBOUND / OUTBOUND** stock adjustments, automatic **Reorder Alerts**, **Suppliers & Purchase Orders**, and **Create Sales Order** (with optional assignment to a **Partner Vendor** for Portal fulfillment). Can be turned off via Industry DNA for service-only companies.
 
 ---
 
 ### Module 18 — Integrations & Developer Platform (`/integrations`)
 - **Features:**
+  - **Email SMTP & Live Mail Outbox:** Configure company SMTP (`Host`, `Port`, `TLS`, `User`, `Password`, `From Email`), run **Send Test Email**, and inspect live mail delivery logs (`SENT`, `AWAITING_CONFIG`, `FAILED`).
   - Configure third-party integration adapters in sandbox or live mode.
   - **API Keys:** Generate and revoke scoped REST API keys (e.g., `ERP Sync`).
   - **Outgoing Webhooks:** Register endpoints and test **HMAC-SHA256 webhook signatures**.
