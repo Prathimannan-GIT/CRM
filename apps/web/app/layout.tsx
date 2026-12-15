@@ -3,7 +3,7 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'ZYRA CRM — Universal Business Management & Intelligence',
+  title: 'ZARA CRM — Universal Business Management & Intelligence',
   description: 'One Platform. Every Business. Infinite Possibilities.',
 };
 

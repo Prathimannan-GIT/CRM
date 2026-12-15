@@ -4,18 +4,18 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ZaraLogo } from '@/components/brand/zara-logo';
 import { StatCard, Modal, EmptyState, Button } from '@/components/ui/primitives';
 
-describe('Zyra CRM Design System Components', () => {
+describe('ZARA CRM Design System Components', () => {
   it('renders ZaraLogo wordmark and tagline', () => {
     render(<ZaraLogo showTagline />);
-    expect(screen.getByText('ZYRA')).toBeInTheDocument();
+    expect(screen.getByText((_content, el) => el?.textContent === 'ZARA')).toBeInTheDocument();
     expect(screen.getByText('CRM')).toBeInTheDocument();
     expect(screen.getByText('One Platform. Every Business. Infinite Possibilities.')).toBeInTheDocument();
   });
 
   it('hides wordmark when sidebar logo is collapsed', () => {
     render(<ZaraLogo collapsed />);
-    expect(screen.queryByText('ZYRA')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Zyra CRM Mark')).toBeInTheDocument();
+    expect(screen.queryByText((_content, el) => el?.textContent === 'ZARA')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('ZARA CRM Mark')).toBeInTheDocument();
   });
 
   it('renders StatCard KPI values and hint text', () => {

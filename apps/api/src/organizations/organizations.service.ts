@@ -13,7 +13,7 @@ import {
 import { PrismaService } from '../database/prisma.service';
 import { QueueService } from '../queue/queue.service';
 import { AuditService } from '../common/services/audit.service';
-import { generateSecureToken } from '../common/security/crypto.util';
+import { generateSecureToken, hashPassword } from '../common/security/crypto.util';
 
 @Injectable()
 export class OrganizationsService {
@@ -500,6 +500,147 @@ export class OrganizationsService {
     });
 
     return invitation;
+  }
+
+  async createDirectMember(
+    organizationId: string,
+    actorUserId: string,
+    dto: {
+      fullName: string;
+      email: string;
+      password?: string;
+      roleId?: string;
+      roleCode?: string;
+      departmentId?: string;
+      branchId?: string;
+      sendWelcomeEmail?: boolean;
+    },
+  ) {
+    const email = dto.email?.trim().toLowerCase();
+    const fullName = dto.fullName?.trim();
+    if (!email || !email.includes('@')) {
+      throw new BadRequestException('A valid email address is required');
+    }
+
+    const role = await this.prisma.role.findFirst({
+      where: {
+        OR: [{ organizationId }, { organizationId: null }],
+        ...(dto.roleId ? { id: dto.roleId } : { code: dto.roleCode || SystemRoleCode.EMPLOYEE }),
+      },
+      orderBy: { organizationId: 'desc' },
+    });
+    if (!role || role.code === SystemRoleCode.PLATFORM_SUPER_ADMIN) {
+      throw new BadRequestException('Invalid role specified for workspace member');
+    }
+
+    const [org, sub, activeCount, existingUser] = await Promise.all([
+      this.prisma.organization.findUnique({ where: { id: organizationId }, select: { id: true, name: true } }),
+      this.prisma.subscription.findFirst({
+        where: { organizationId },
+        include: { plan: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.organizationMembership.count({ where: { organizationId, status: 'ACTIVE' } }),
+      this.prisma.user.findUnique({ where: { email } }),
+    ]);
+
+    if (!org) throw new NotFoundException('Organization not found');
+    if (sub?.plan?.maxUsers && activeCount >= sub.plan.maxUsers) {
+      throw new BadRequestException(
+        `Active user limit (${sub.plan.maxUsers}) reached for your current ${sub.plan.name} plan.`,
+      );
+    }
+
+    if (existingUser) {
+      const alreadyMember = await this.prisma.organizationMembership.findUnique({
+        where: { organizationId_userId: { organizationId, userId: existingUser.id } },
+      });
+      if (alreadyMember) {
+        throw new BadRequestException('This user is already a member of your organization');
+      }
+    } else {
+      if (!fullName || fullName.length < 2) {
+        throw new BadRequestException('Full name (at least 2 characters) is required for a new user');
+      }
+      if (!dto.password || dto.password.length < 8) {
+        throw new BadRequestException('Initial password must be at least 8 characters long');
+      }
+    }
+
+    const passwordHash = existingUser ? null : await hashPassword(dto.password!);
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      const user = existingUser
+        ? existingUser
+        : await tx.user.create({
+            data: {
+              email,
+              fullName,
+              passwordHash: passwordHash!,
+              emailVerified: true,
+              status: 'ACTIVE',
+              profile: { create: {} },
+            },
+          });
+
+      const membership = await tx.organizationMembership.create({
+        data: {
+          organizationId,
+          userId: user.id,
+          branchId: dto.branchId || null,
+          departmentId: dto.departmentId || null,
+          status: 'ACTIVE',
+        },
+      });
+
+      await tx.userRoleAssignment.create({
+        data: { membershipId: membership.id, roleId: role.id },
+      });
+
+      if (role.code === SystemRoleCode.EXTERNAL_CUSTOMER) {
+        await tx.customer.updateMany({
+          where: { organizationId, email, portalUserId: null, deletedAt: null },
+          data: { portalUserId: user.id },
+        });
+      }
+
+      return { user, membership, createdNewUser: !existingUser };
+    });
+
+    await this.audit.log({
+      organizationId,
+      actorUserId,
+      action: created.createdNewUser ? 'ORG_USER_CREATED' : 'ORG_EXISTING_USER_ADDED',
+      entityType: 'OrganizationMembership',
+      entityId: created.membership.id,
+      details: { email, roleCode: role.code },
+    });
+
+    let mailStatus = 'SKIPPED';
+    if (dto.sendWelcomeEmail !== false) {
+      const mailRes = await this.queueService.deliverEmail(
+        email,
+        `Your ZYRA CRM account for ${org.name} is ready`,
+        `<p>Hello ${created.user.fullName},</p><p>An administrator has provisioned your ZYRA CRM workspace access for <strong>${org.name}</strong> with the <strong>${role.name}</strong> role.</p><p>You can sign in directly with your email <strong>${email}</strong>${created.createdNewUser ? ' and the initial password shared by your administrator' : ' using your existing ZYRA CRM password'}.</p>`,
+        {
+          organizationId,
+          throwOnError: false,
+          recordLog: true,
+          source: 'org_member_created',
+        },
+      );
+      mailStatus = mailRes.status;
+    }
+
+    return {
+      membershipId: created.membership.id,
+      userId: created.user.id,
+      email: created.user.email,
+      fullName: created.user.fullName,
+      role: role.name,
+      createdNewUser: created.createdNewUser,
+      mailStatus,
+    };
   }
 
   async acceptInvitation(userId: string, token: string) {

@@ -68,6 +68,29 @@ export class OrganizationsController {
     return { message: 'Members retrieved', data };
   }
 
+  @Post(':id/members')
+  @RequirePermissions(PERMISSIONS.EMPLOYEES_MANAGE)
+  async createMember(
+    @CurrentTenant() tenant: TenantContext,
+    @Body()
+    body: {
+      fullName: string;
+      email: string;
+      password?: string;
+      roleId?: string;
+      roleCode?: string;
+      departmentId?: string;
+      branchId?: string;
+      sendWelcomeEmail?: boolean;
+    },
+  ) {
+    const data = await this.orgService.createDirectMember(tenant.organizationId, tenant.userId, body);
+    return {
+      message: data.createdNewUser ? 'User account created and added to organization' : 'Existing user added to organization',
+      data,
+    };
+  }
+
   @Get(':id/invitations')
   @RequirePermissions(PERMISSIONS.EMPLOYEES_VIEW)
   async invitations(@CurrentTenant() tenant: TenantContext) {

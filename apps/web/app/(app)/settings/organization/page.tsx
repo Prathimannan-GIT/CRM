@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, LogOut, Plus, Shield } from 'lucide-react';
+import { Check, Copy, LogOut, Plus, Shield, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
-import { Badge, Button, Card, Input, Modal, PageHeader, Select } from '@/components/ui/primitives';
+import { Badge, Button, Card, Input, Modal, PageHeader, PasswordInput, Select } from '@/components/ui/primitives';
 import { formatDate } from '@/lib/utils';
 
 type OrgTab = 'ORG' | 'TEAM' | 'ROLES' | 'SECURITY' | 'AUDIT';
@@ -40,6 +40,16 @@ export default function OrganizationSettingsPage() {
     'customers:view',
     'reports:view',
   ]);
+
+  // Create direct user modal
+  const [userModalOpen, setUserModalOpen] = useState(false);
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserPass, setNewUserPass] = useState('');
+  const [newUserRoleId, setNewUserRoleId] = useState('');
+  const [newUserBranchId, setNewUserBranchId] = useState('');
+  const [newUserDeptId, setNewUserDeptId] = useState('');
+  const [newUserSendMail, setNewUserSendMail] = useState(true);
 
   const [mfaSetup, setMfaSetup] = useState<{ secret: string; qrCodeDataUrl: string; backupCodes: string[] } | null>(null);
   const [mfaCode, setMfaCode] = useState('');
@@ -162,6 +172,33 @@ export default function OrganizationSettingsPage() {
       queryClient.invalidateQueries({ queryKey: ['org-invitations'] });
       toast.success('Employee invitation created & queued for delivery');
     },
+  });
+
+  const createUserMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{ createdNewUser: boolean; mailStatus: string }>(`/organizations/${activeOrgId}/members`, {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: newUserName,
+          email: newUserEmail,
+          password: newUserPass || undefined,
+          roleId: newUserRoleId || undefined,
+          roleCode: newUserRoleId ? undefined : 'EMPLOYEE',
+          branchId: newUserBranchId || undefined,
+          departmentId: newUserDeptId || undefined,
+          sendWelcomeEmail: newUserSendMail,
+        }),
+      }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['org-members'] });
+      queryClient.invalidateQueries({ queryKey: ['tasks-workload'] });
+      toast.success(res.createdNewUser ? 'User account created & ready to sign in!' : 'Existing user added to workspace');
+      setNewUserName('');
+      setNewUserEmail('');
+      setNewUserPass('');
+      setUserModalOpen(false);
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to create user'),
   });
 
   const assignRoleMutation = useMutation({
@@ -345,22 +382,29 @@ export default function OrganizationSettingsPage() {
 
       {tab === 'TEAM' && (
         <div className="space-y-4">
-          <Card className="p-4 flex flex-wrap gap-2 items-center">
-            <Input value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="Invite employee email..." className="max-w-xs" />
-            <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="w-52">
-              <option value="EMPLOYEE">Employee</option>
-              <option value="SALES_EXECUTIVE">Sales Executive</option>
-              <option value="SALES_MANAGER">Sales Manager</option>
-              <option value="MARKETING_MANAGER">Marketing Manager</option>
-              <option value="SUPPORT_EXECUTIVE">Support Executive</option>
-              <option value="FINANCE_MANAGER">Finance Manager</option>
-              <option value="READ_ONLY_VIEWER">Read-Only Viewer</option>
-              <option value="ORGANIZATION_ADMIN">Organization Admin</option>
-            </Select>
-            <Button size="sm" onClick={() => inviteMutation.mutate()} disabled={!inviteEmail}>
-              Send Invitation
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Card className="p-4 flex flex-wrap gap-2 items-center flex-1">
+              <Input value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="Invite employee email..." className="max-w-xs" />
+              <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="w-52">
+                <option value="EMPLOYEE">Employee</option>
+                <option value="SALES_EXECUTIVE">Sales Executive</option>
+                <option value="SALES_MANAGER">Sales Manager</option>
+                <option value="MARKETING_MANAGER">Marketing Manager</option>
+                <option value="SUPPORT_EXECUTIVE">Support Executive</option>
+                <option value="FINANCE_MANAGER">Finance Manager</option>
+                <option value="HR_TEAM_MANAGER">HR / Team Manager</option>
+                <option value="DEPARTMENT_MANAGER">Department Manager</option>
+                <option value="READ_ONLY_VIEWER">Read-Only Viewer</option>
+                <option value="ORGANIZATION_ADMIN">Organization Admin</option>
+              </Select>
+              <Button size="sm" variant="outline" onClick={() => inviteMutation.mutate()} disabled={!inviteEmail}>
+                Send Invitation
+              </Button>
+            </Card>
+            <Button size="sm" onClick={() => setUserModalOpen(true)}>
+              <UserPlus className="h-3.5 w-3.5" /> Create User Directly
             </Button>
-          </Card>
+          </div>
 
           <Card className="divide-y divide-border">
             <div className="p-3 bg-muted/40 text-xs font-semibold">Active Team Members</div>
@@ -523,6 +567,92 @@ export default function OrganizationSettingsPage() {
             <Button variant="outline" onClick={() => setRoleModalOpen(false)}>Cancel</Button>
             <Button onClick={() => createRoleMutation.mutate()} disabled={!newRoleName || selectedPerms.length === 0}>
               Save Custom Role
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={userModalOpen}
+        onClose={() => setUserModalOpen(false)}
+        title="Create Team User Account"
+        description="Provision a login directly (verified immediately) or attach an existing ZYRA CRM user to this organization."
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium">Full Name *</label>
+            <Input
+              value={newUserName}
+              onChange={(e) => setNewUserName(e.target.value)}
+              placeholder="e.g. Priya Verma"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium">Work Email *</label>
+            <Input
+              type="email"
+              value={newUserEmail}
+              onChange={(e) => setNewUserEmail(e.target.value)}
+              placeholder="priya@company.com"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium">Initial Password (min 8 chars for new users) *</label>
+            <PasswordInput
+              value={newUserPass}
+              onChange={(e) => setNewUserPass(e.target.value)}
+              placeholder="At least 8 characters"
+              className="mt-1"
+            />
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <div>
+              <label className="text-xs font-medium">Workspace Role</label>
+              <Select value={newUserRoleId} onChange={(e) => setNewUserRoleId(e.target.value)} className="mt-1">
+                <option value="">Employee (Default)</option>
+                {(rolesData?.roles || [])
+                  .filter((r) => r.code !== 'PLATFORM_SUPER_ADMIN')
+                  .map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-medium">Branch</label>
+              <Select value={newUserBranchId} onChange={(e) => setNewUserBranchId(e.target.value)} className="mt-1">
+                <option value="">Default / None</option>
+                {(org?.branches || []).map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-medium">Department</label>
+              <Select value={newUserDeptId} onChange={(e) => setNewUserDeptId(e.target.value)} className="mt-1">
+                <option value="">Default / None</option>
+                {(org?.departments || []).map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={newUserSendMail}
+              onChange={(e) => setNewUserSendMail(e.target.checked)}
+            />
+            Send welcome notification email (via configured Global / Org Mail Relay)
+          </label>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="outline" onClick={() => setUserModalOpen(false)}>Cancel</Button>
+            <Button
+              onClick={() => createUserMutation.mutate()}
+              disabled={!newUserEmail.trim() || (!newUserName.trim() && !newUserPass) || createUserMutation.isPending}
+            >
+              {createUserMutation.isPending ? 'Creating...' : 'Create User Account'}
             </Button>
           </div>
         </div>

@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { PlatformAdminOnly } from '../common/decorators/auth.decorators';
+import { SystemRoleCode } from '@zara/shared-types';
+import { AuthenticatedUser, CurrentUser, PlatformAdminOnly } from '../common/decorators/auth.decorators';
 import { PrismaService } from '../database/prisma.service';
 import { QueueService } from '../queue/queue.service';
-import { encryptSecret } from '../common/security/crypto.util';
+import { encryptSecret, hashPassword } from '../common/security/crypto.util';
 
 @ApiTags('Platform Super Admin')
 @ApiBearerAuth()
@@ -130,6 +131,141 @@ export class AdminController {
       take: 100,
     });
     return { message: 'Platform users retrieved', data };
+  }
+
+  @Post('users')
+  async createPlatformUser(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Body()
+    body: {
+      fullName: string;
+      email: string;
+      password: string;
+      organizationId?: string;
+      roleCode?: string;
+      isPlatformAdmin?: boolean;
+      sendWelcomeEmail?: boolean;
+    },
+  ) {
+    const fullName = body.fullName?.trim();
+    const email = body.email?.trim().toLowerCase();
+    if (!fullName || fullName.length < 2) {
+      throw new BadRequestException('Full name (min 2 characters) is required');
+    }
+    if (!email || !email.includes('@')) {
+      throw new BadRequestException('Valid email address is required');
+    }
+    if (!body.password || body.password.length < 8) {
+      throw new BadRequestException('Password must be at least 8 characters long');
+    }
+
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new BadRequestException('A user with this email already exists on ZYRA CRM');
+    }
+
+    let orgName: string | null = null;
+    let resolvedRole: { id: string; code: string; name: string } | null = null;
+    if (body.organizationId) {
+      const org = await this.prisma.organization.findFirst({
+        where: { id: body.organizationId, deletedAt: null },
+        select: { id: true, name: true },
+      });
+      if (!org) throw new BadRequestException('Selected organization not found');
+      orgName = org.name;
+      const role = await this.prisma.role.findFirst({
+        where: {
+          code: body.roleCode || SystemRoleCode.EMPLOYEE,
+          OR: [{ organizationId: org.id }, { organizationId: null }],
+        },
+        orderBy: { organizationId: 'desc' },
+      });
+      if (!role || role.code === SystemRoleCode.PLATFORM_SUPER_ADMIN) {
+        throw new BadRequestException('Invalid workspace role selected');
+      }
+      resolvedRole = role;
+    }
+
+    const passwordHash = await hashPassword(body.password);
+
+    const createdUser = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          fullName,
+          email,
+          passwordHash,
+          emailVerified: true,
+          isPlatformAdmin: Boolean(body.isPlatformAdmin),
+          status: 'ACTIVE',
+          profile: { create: {} },
+        },
+      });
+
+      if (body.organizationId && resolvedRole) {
+        const mem = await tx.organizationMembership.create({
+          data: {
+            organizationId: body.organizationId,
+            userId: user.id,
+            status: 'ACTIVE',
+          },
+        });
+        await tx.userRoleAssignment.create({
+          data: { membershipId: mem.id, roleId: resolvedRole.id },
+        });
+        if (resolvedRole.code === SystemRoleCode.EXTERNAL_CUSTOMER) {
+          await tx.customer.updateMany({
+            where: { organizationId: body.organizationId, email, portalUserId: null, deletedAt: null },
+            data: { portalUserId: user.id },
+          });
+        }
+      }
+
+      await tx.auditLog.create({
+        data: {
+          organizationId: body.organizationId || null,
+          actorUserId: actor.userId,
+          action: 'PLATFORM_USER_CREATED',
+          entityType: 'User',
+          entityId: user.id,
+          detailsJson: {
+            email,
+            isPlatformAdmin: Boolean(body.isPlatformAdmin),
+            roleCode: resolvedRole?.code || null,
+          },
+        },
+      });
+
+      return user;
+    });
+
+    let mailStatus = 'SKIPPED';
+    if (body.sendWelcomeEmail !== false) {
+      const mailRes = await this.queueService.deliverEmail(
+        email,
+        'Welcome to ZYRA CRM — Your Account Is Ready',
+        `<p>Hello ${createdUser.fullName},</p><p>A Platform Administrator has created your ZYRA CRM user account${orgName && resolvedRole ? ` for <strong>${orgName}</strong> (${resolvedRole.name})` : ''}.</p><p>Sign in with email <strong>${email}</strong> and the initial password provided by your administrator.</p>`,
+        {
+          organizationId: body.organizationId || undefined,
+          throwOnError: false,
+          recordLog: true,
+          source: 'platform_user_created',
+        },
+      );
+      mailStatus = mailRes.status;
+    }
+
+    return {
+      message: `User ${createdUser.email} created successfully`,
+      data: {
+        id: createdUser.id,
+        email: createdUser.email,
+        fullName: createdUser.fullName,
+        isPlatformAdmin: createdUser.isPlatformAdmin,
+        organizationName: orgName,
+        role: resolvedRole?.name || null,
+        mailStatus,
+      },
+    };
   }
 
   @Patch('users/:id/status')

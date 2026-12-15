@@ -441,5 +441,31 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
     const saved = await prisma.scheduledJob.findUnique({ where: { id: contactRes.body.data.inquiryId } });
     expect(saved?.queueName).toBe('contact_inquiry');
   });
+
+  it('8. Allows Organization Owner to directly provision a new verified employee user who can immediately log in', async () => {
+    const newEmpEmail = `direct-emp-${Date.now()}@example.com`;
+    const newEmpPass = 'EmpDirectPass!2026';
+
+    const createdRes = await request(app.getHttpServer())
+      .post(`/api/v1/organizations/${orgAId}/members`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({
+        fullName: 'Priya Direct Employee',
+        email: newEmpEmail,
+        password: newEmpPass,
+        roleCode: 'SALES_EXECUTIVE',
+        sendWelcomeEmail: false,
+      })
+      .expect(201);
+    expect(createdRes.body.data.createdNewUser).toBe(true);
+
+    const loginEmp = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: newEmpEmail, password: newEmpPass })
+      .expect(201);
+    expect(loginEmp.body.data.accessToken).toBeTruthy();
+    expect(loginEmp.body.data.organizations[0].roles).toContain('SALES_EXECUTIVE');
+  });
 });
 

@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Mail, Send } from 'lucide-react';
+import { CheckCircle2, Mail, Send, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiRequest, ApiError } from '@/lib/api-client';
-import { Badge, Button, Card, Input, PageHeader, StatCard } from '@/components/ui/primitives';
+import { Badge, Button, Card, Input, Modal, PageHeader, PasswordInput, Select, StatCard } from '@/components/ui/primitives';
 import { MailProviderFields, type MailTransport } from '@/components/mail/mail-provider-fields';
 import { formatDate } from '@/lib/utils';
 
@@ -24,6 +24,16 @@ export default function PlatformSuperAdminPage() {
   const [smtpPass, setSmtpPass] = useState('');
   const [smtpFrom, setSmtpFrom] = useState('');
   const [testEmail, setTestEmail] = useState('');
+
+  // Create platform/tenant user modal
+  const [userModalOpen, setUserModalOpen] = useState(false);
+  const [newFullName, setNewFullName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newOrgId, setNewOrgId] = useState('');
+  const [newRoleCode, setNewRoleCode] = useState('EMPLOYEE');
+  const [newIsAdmin, setNewIsAdmin] = useState(false);
+  const [newSendMail, setNewSendMail] = useState(true);
 
   const handleTransportChange = (next: MailTransport) => {
     setMailTransport(next);
@@ -159,6 +169,36 @@ export default function PlatformSuperAdminPage() {
       queryClient.invalidateQueries({ queryKey: ['platform-admin-users'] });
       toast.success('User status updated');
     },
+  });
+
+  const createUserMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{ email: string }>('/admin/users', {
+        method: 'POST',
+        skipOrgHeader: true,
+        body: JSON.stringify({
+          fullName: newFullName,
+          email: newEmail,
+          password: newPassword,
+          organizationId: newOrgId || undefined,
+          roleCode: newOrgId ? newRoleCode : undefined,
+          isPlatformAdmin: newIsAdmin,
+          sendWelcomeEmail: newSendMail,
+        }),
+      }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['platform-admin-users'] });
+      queryClient.invalidateQueries({ queryKey: ['platform-admin-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['platform-admin-mail-logs'] });
+      toast.success(`User ${res.email} created cleanly!`);
+      setNewFullName('');
+      setNewEmail('');
+      setNewPassword('');
+      setNewOrgId('');
+      setNewIsAdmin(false);
+      setUserModalOpen(false);
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Unable to create user'),
   });
 
   const toggleFlag = useMutation({
@@ -302,32 +342,42 @@ export default function PlatformSuperAdminPage() {
       )}
 
       {tab === 'USERS' && (
-        <Card className="divide-y divide-border">
-          {(users || []).map((u) => (
-            <div key={u.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div>
-                <p className="font-semibold">
-                  {u.fullName} {u.isPlatformAdmin && <Badge variant="violet">Super Admin</Badge>}
-                </p>
-                <p className="text-muted-foreground">
-                  {u.email} · {u._count.memberships} workspace(s) · {u.emailVerified ? 'Verified' : 'Unverified'}
-                </p>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">
+              Manage all registered platform accounts or provision a new company/admin user directly.
+            </p>
+            <Button size="sm" onClick={() => setUserModalOpen(true)}>
+              <UserPlus className="h-3.5 w-3.5" /> Create User
+            </Button>
+          </div>
+          <Card className="divide-y divide-border">
+            {(users || []).map((u) => (
+              <div key={u.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                  <p className="font-semibold">
+                    {u.fullName} {u.isPlatformAdmin && <Badge variant="violet">Super Admin</Badge>}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {u.email} · {u._count.memberships} workspace(s) · {u.emailVerified ? 'Verified' : 'Unverified'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={u.status === 'ACTIVE' ? 'success' : 'danger'}>{u.status}</Badge>
+                  {!u.isPlatformAdmin && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => toggleUserStatus.mutate({ id: u.id, status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' })}
+                    >
+                      {u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                    </Button>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={u.status === 'ACTIVE' ? 'success' : 'danger'}>{u.status}</Badge>
-                {!u.isPlatformAdmin && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => toggleUserStatus.mutate({ id: u.id, status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' })}
-                  >
-                    {u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </Card>
+            ))}
+          </Card>
+        </div>
       )}
 
       {tab === 'MAIL' && (
@@ -434,6 +484,74 @@ export default function PlatformSuperAdminPage() {
           </Card>
         </div>
       )}
+
+      <Modal
+        open={userModalOpen}
+        onClose={() => setUserModalOpen(false)}
+        title="Create Platform or Tenant User"
+        description="Provision a verified login and optionally assign them directly to any registered company workspace."
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium">Full Name *</label>
+            <Input value={newFullName} onChange={(e) => setNewFullName(e.target.value)} placeholder="e.g. Ananya Rao" className="mt-1" />
+          </div>
+          <div>
+            <label className="text-xs font-medium">Email Address *</label>
+            <Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="ananya@company.com" className="mt-1" />
+          </div>
+          <div>
+            <label className="text-xs font-medium">Password (min 8 characters) *</label>
+            <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Set secure initial password" className="mt-1" />
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <label className="text-xs font-medium">Assign to Organization</label>
+              <Select value={newOrgId} onChange={(e) => setNewOrgId(e.target.value)} className="mt-1">
+                <option value="">None (Platform-level only)</option>
+                {(data?.organizations || []).map((org) => (
+                  <option key={org.id} value={org.id}>{org.name}</option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-medium">Role in Organization</label>
+              <Select value={newRoleCode} onChange={(e) => setNewRoleCode(e.target.value)} disabled={!newOrgId} className="mt-1">
+                <option value="ORGANIZATION_OWNER">Organization Owner</option>
+                <option value="ORGANIZATION_ADMIN">Organization Admin</option>
+                <option value="DEPARTMENT_MANAGER">Department Manager</option>
+                <option value="SALES_MANAGER">Sales Manager</option>
+                <option value="SALES_EXECUTIVE">Sales Executive</option>
+                <option value="MARKETING_MANAGER">Marketing Manager</option>
+                <option value="SUPPORT_EXECUTIVE">Support Executive</option>
+                <option value="FINANCE_MANAGER">Finance Manager</option>
+                <option value="HR_TEAM_MANAGER">HR / Team Manager</option>
+                <option value="EMPLOYEE">Employee</option>
+                <option value="READ_ONLY_VIEWER">Read-Only Viewer</option>
+                <option value="EXTERNAL_CUSTOMER">External Customer</option>
+                <option value="PARTNER_VENDOR">Partner / Vendor</option>
+              </Select>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={newIsAdmin} onChange={(e) => setNewIsAdmin(e.target.checked)} />
+            Grant Platform Super Admin privilege (`platform:admin`)
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={newSendMail} onChange={(e) => setNewSendMail(e.target.checked)} />
+            Send welcome email notification
+          </label>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="outline" onClick={() => setUserModalOpen(false)}>Cancel</Button>
+            <Button
+              onClick={() => createUserMutation.mutate()}
+              disabled={!newFullName.trim() || !newEmail.trim() || newPassword.length < 8 || createUserMutation.isPending}
+            >
+              {createUserMutation.isPending ? 'Creating...' : 'Create User'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
