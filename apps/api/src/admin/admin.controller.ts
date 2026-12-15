@@ -152,61 +152,76 @@ export class AdminController {
       data: {
         configured: Boolean(resolved),
         source: resolved?.source || null,
+        transport: (cfg.transport as 'SMTP' | 'BREVO_API' | 'RESEND_API') || resolved?.transport || 'SMTP',
         host: (cfg.host as string) || resolved?.host || '',
         port: Number(cfg.port || resolved?.port || 587),
         secure: cfg.secure !== undefined ? Boolean(cfg.secure) : Boolean(resolved?.secure),
         user: (cfg.user as string) || resolved?.user || '',
         fromEmail: (cfg.fromEmail as string) || resolved?.from || '',
-        hasPassword: Boolean(row?.secretEnc || process.env.SMTP_PASS),
+        hasPassword: Boolean(row?.secretEnc || resolved?.pass),
       },
     };
   }
 
   @Post('smtp')
   async savePlatformSmtp(
-    @Body() body: { host: string; port?: number; secure?: boolean; user?: string; pass?: string; fromEmail?: string },
+    @Body()
+    body: {
+      transport?: 'SMTP' | 'BREVO_API' | 'RESEND_API';
+      host?: string;
+      port?: number;
+      secure?: boolean;
+      user?: string;
+      pass?: string;
+      fromEmail?: string;
+    },
   ) {
     const existing = await this.prisma.platformConfig.findUnique({ where: { key: 'SMTP' } }).catch(() => null);
     const secretEnc = body.pass?.trim() ? encryptSecret(body.pass.trim()) : existing?.secretEnc ?? null;
+    const transport = body.transport || (body.host?.trim() === 'api.brevo.com' ? 'BREVO_API' : body.host?.trim() === 'api.resend.com' ? 'RESEND_API' : 'SMTP');
+    const host =
+      body.host?.trim() ||
+      (transport === 'BREVO_API' ? 'api.brevo.com' : transport === 'RESEND_API' ? 'api.resend.com' : '');
+    const valueJson = {
+      transport,
+      host,
+      port: transport === 'SMTP' ? Number(body.port || 587) : 443,
+      secure: transport === 'SMTP' ? Boolean(body.secure) || Number(body.port) === 465 : true,
+      user: body.user?.trim() || '',
+      fromEmail: body.fromEmail?.trim() || body.user?.trim() || '',
+    };
     const data = await this.prisma.platformConfig.upsert({
       where: { key: 'SMTP' },
-      update: {
-        valueJson: {
-          host: body.host.trim(),
-          port: Number(body.port || 587),
-          secure: Boolean(body.secure) || Number(body.port) === 465,
-          user: body.user?.trim() || '',
-          fromEmail: body.fromEmail?.trim() || body.user?.trim() || '',
-        },
-        secretEnc,
-      },
-      create: {
-        key: 'SMTP',
-        valueJson: {
-          host: body.host.trim(),
-          port: Number(body.port || 587),
-          secure: Boolean(body.secure) || Number(body.port) === 465,
-          user: body.user?.trim() || '',
-          fromEmail: body.fromEmail?.trim() || body.user?.trim() || '',
-        },
-        secretEnc,
-      },
+      update: { valueJson, secretEnc },
+      create: { key: 'SMTP', valueJson, secretEnc },
     });
-    return { message: 'Platform SMTP relay saved (used for registration verification & password resets)', data: { key: data.key } };
+    return { message: 'Platform Mail relay saved (used for registration, password resets & org fallback)', data: { key: data.key } };
   }
 
   @Post('smtp/test')
   async testPlatformSmtp(
-    @Body() body: { toEmail: string; host?: string; port?: number; secure?: boolean; user?: string; pass?: string; fromEmail?: string },
+    @Body()
+    body: {
+      toEmail: string;
+      transport?: 'SMTP' | 'BREVO_API' | 'RESEND_API';
+      host?: string;
+      port?: number;
+      secure?: boolean;
+      user?: string;
+      pass?: string;
+      fromEmail?: string;
+    },
   ) {
+    const hasExplicit = Boolean(body.host?.trim() || body.transport);
     const data = await this.queueService.deliverEmail(
       body.toEmail,
-      'Zyra CRM Platform — Live SMTP Verification Test',
-      `<p>Your Zyra CRM Platform SMTP relay succeeded at ${new Date().toISOString()}.</p><p>Signup verification and password reset emails are ready.</p>`,
+      'Zyra CRM Platform — Live Email Relay Verification Test',
+      `<p>Your Zyra CRM Platform mail relay succeeded at ${new Date().toISOString()}.</p><p>Signup verification, password reset links, and default CRM emails are ready.</p>`,
       {
-        explicitConfig: body.host?.trim()
+        explicitConfig: hasExplicit
           ? {
-              host: body.host.trim(),
+              transport: body.transport,
+              host: body.host?.trim(),
               port: body.port,
               secure: body.secure,
               user: body.user,
@@ -220,7 +235,7 @@ export class AdminController {
       },
     );
     return {
-      message: data.status === 'SENT' ? 'Platform test email sent successfully' : data.error || 'Platform SMTP check failed',
+      message: data.status === 'SENT' ? 'Platform test email sent successfully' : data.error || 'Platform email test failed',
       data,
     };
   }

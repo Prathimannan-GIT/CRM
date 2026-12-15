@@ -104,6 +104,7 @@ export class IntegrationsController {
     @Body()
     body: {
       toEmail: string;
+      transport?: 'SMTP' | 'BREVO_API' | 'RESEND_API';
       host?: string;
       port?: number;
       secure?: boolean;

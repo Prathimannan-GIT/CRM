@@ -7,7 +7,10 @@ import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { SOCKET_EVENTS } from '@zara/shared-types';
 import { decryptSecret } from '../common/security/crypto.util';
 
+export type MailTransportType = 'SMTP' | 'BREVO_API' | 'RESEND_API';
+
 export interface SmtpResolvedConfig {
+  transport: MailTransportType;
   host: string;
   port: number;
   secure: boolean;
@@ -211,6 +214,31 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return notif;
   }
 
+  private inferTransport(rawTransport: unknown, host?: string): MailTransportType {
+    const h = (host || '').trim().toLowerCase();
+    if (rawTransport === 'BREVO_API' || h === 'api.brevo.com') return 'BREVO_API';
+    if (rawTransport === 'RESEND_API' || h === 'api.resend.com') return 'RESEND_API';
+    return 'SMTP';
+  }
+
+  private extractMailConfig(
+    cfg: Record<string, unknown>,
+    pass: string | undefined,
+    source: SmtpResolvedConfig['source'],
+  ): SmtpResolvedConfig | null {
+    const rawHost = typeof cfg.host === 'string' ? cfg.host.trim() : '';
+    const transport = this.inferTransport(cfg.transport, rawHost);
+    const host = rawHost || (transport === 'BREVO_API' ? 'api.brevo.com' : transport === 'RESEND_API' ? 'api.resend.com' : '');
+    if (transport === 'SMTP' && !host) return null;
+    if (transport !== 'SMTP' && !pass) return null;
+
+    const port = transport === 'SMTP' ? Number(cfg.port || 587) : 443;
+    const secure = transport === 'SMTP' ? Boolean(cfg.secure) || port === 465 : true;
+    const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
+    const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
+    return { transport, host, port, secure, user, pass, from, source };
+  }
+
   async resolveSmtpConfig(organizationId?: string): Promise<SmtpResolvedConfig | null> {
     if (organizationId) {
       try {
@@ -219,16 +247,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
           include: { credentials: true },
         });
         const cfg = (orgIntg?.configJson || {}) as Record<string, unknown>;
-        const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
-        if (host) {
-          const port = Number(cfg.port || 587);
-          const secure = Boolean(cfg.secure) || port === 465;
-          const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
-          const passCred = orgIntg?.credentials.find((c) => c.keyName === 'pass');
-          const pass = passCred ? decryptSecret(passCred.encryptedVal) : undefined;
-          const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
-          return { host, port, secure, user, pass, from, source: 'ORGANIZATION_INTEGRATION' };
-        }
+        const passCred = orgIntg?.credentials.find((c) => c.keyName === 'pass');
+        const pass = passCred ? decryptSecret(passCred.encryptedVal) : undefined;
+        const resolvedOrg = this.extractMailConfig(cfg, pass, 'ORGANIZATION_INTEGRATION');
+        if (resolvedOrg) return resolvedOrg;
       } catch (err) {
         this.logger.warn(`Failed reading org SMTP integration: ${String(err)}`);
       }
@@ -238,36 +260,134 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       const platformCfg = await this.prisma.platformConfig.findUnique({ where: { key: 'SMTP' } });
       if (platformCfg) {
         const cfg = (platformCfg.valueJson || {}) as Record<string, unknown>;
-        const host = typeof cfg.host === 'string' ? cfg.host.trim() : '';
-        if (host) {
-          const port = Number(cfg.port || 587);
-          const secure = Boolean(cfg.secure) || port === 465;
-          const user = typeof cfg.user === 'string' ? cfg.user.trim() : undefined;
-          const pass = platformCfg.secretEnc ? decryptSecret(platformCfg.secretEnc) : undefined;
-          const from = (typeof cfg.fromEmail === 'string' && cfg.fromEmail.trim()) || user || 'noreply@zyracrm.app';
-          return { host, port, secure, user, pass, from, source: 'PLATFORM_SETTINGS' };
-        }
+        const pass = platformCfg.secretEnc ? decryptSecret(platformCfg.secretEnc) : undefined;
+        const resolvedPlatform = this.extractMailConfig(cfg, pass, 'PLATFORM_SETTINGS');
+        if (resolvedPlatform) return resolvedPlatform;
       }
     } catch {
       // Fall through cleanly if platform_configs is unavailable in minimal mocks
     }
 
     const envHost = process.env.SMTP_HOST?.trim();
-    if (!envHost) return null;
-    const port = Number(process.env.SMTP_PORT || 587);
-    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
-    const user = process.env.SMTP_USER?.trim();
-    const pass = process.env.SMTP_PASS?.trim();
-    const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zyracrm.app';
-    return { host: envHost, port, secure, user, pass, from, source: 'ENVIRONMENT' };
+    if (envHost) {
+      const port = Number(process.env.SMTP_PORT || 587);
+      const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+      const user = process.env.SMTP_USER?.trim();
+      const pass = process.env.SMTP_PASS?.trim();
+      const from = process.env.SMTP_FROM?.trim() || user || 'noreply@zyracrm.app';
+      return {
+        transport: this.inferTransport(undefined, envHost),
+        host: envHost,
+        port,
+        secure,
+        user,
+        pass,
+        from,
+        source: 'ENVIRONMENT',
+      };
+    }
+
+    if (process.env.BREVO_API_KEY?.trim()) {
+      return {
+        transport: 'BREVO_API',
+        host: 'api.brevo.com',
+        port: 443,
+        secure: true,
+        pass: process.env.BREVO_API_KEY.trim(),
+        from: process.env.SMTP_FROM?.trim() || 'noreply@zyracrm.app',
+        source: 'ENVIRONMENT',
+      };
+    }
+
+    if (process.env.RESEND_API_KEY?.trim()) {
+      return {
+        transport: 'RESEND_API',
+        host: 'api.resend.com',
+        port: 443,
+        secure: true,
+        pass: process.env.RESEND_API_KEY.trim(),
+        from: process.env.SMTP_FROM?.trim() || 'onboarding@resend.dev',
+        source: 'ENVIRONMENT',
+      };
+    }
+
+    return null;
   }
 
   isEmailConfigured(): boolean {
-    return Boolean(process.env.SMTP_HOST?.trim());
+    return Boolean(
+      process.env.SMTP_HOST?.trim() || process.env.BREVO_API_KEY?.trim() || process.env.RESEND_API_KEY?.trim(),
+    );
   }
 
   async isEmailConfiguredAsync(organizationId?: string): Promise<boolean> {
     return Boolean(await this.resolveSmtpConfig(organizationId));
+  }
+
+  private async sendViaProvider(
+    config: SmtpResolvedConfig,
+    to: string,
+    subject: string,
+    html: string,
+  ): Promise<string> {
+    if (config.transport === 'BREVO_API') {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': config.pass || '',
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'Zyra CRM', email: config.from },
+          to: [{ email: to }],
+          subject,
+          htmlContent: html,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string; code?: string };
+      if (!res.ok) {
+        throw new Error(`Brevo API error (${res.status}): ${json.message || json.code || 'Request rejected'}`);
+      }
+      return json.messageId || `brevo-${Date.now()}`;
+    }
+
+    if (config.transport === 'RESEND_API') {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${config.pass || ''}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: config.from,
+          to: [to],
+          subject,
+          html,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
+      if (!res.ok) {
+        throw new Error(`Resend API error (${res.status}): ${json.message || json.name || 'Request rejected'}`);
+      }
+      return json.id || `resend-${Date.now()}`;
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: config.host,
+      port: config.port,
+      secure: config.secure,
+      auth: config.user ? { user: config.user, pass: config.pass || '' } : undefined,
+      connectionTimeout: 12000,
+      greetingTimeout: 12000,
+    });
+    const info = await transporter.sendMail({
+      from: config.from,
+      to,
+      subject,
+      html,
+    });
+    return info.messageId;
   }
 
   async deliverEmail(
@@ -276,32 +396,49 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     html: string,
     options?: {
       organizationId?: string;
-      explicitConfig?: { host: string; port?: number; secure?: boolean; user?: string; pass?: string; fromEmail?: string };
+      explicitConfig?: {
+        transport?: MailTransportType;
+        host?: string;
+        port?: number;
+        secure?: boolean;
+        user?: string;
+        pass?: string;
+        fromEmail?: string;
+      };
       throwOnError?: boolean;
       recordLog?: boolean;
       source?: string;
     },
   ): Promise<{ status: string; providerId?: string; error?: string }> {
-    let smtp: SmtpResolvedConfig | null = null;
-    if (options?.explicitConfig?.host?.trim()) {
+    const savedConfig = await this.resolveSmtpConfig(options?.organizationId);
+    let mailCfg: SmtpResolvedConfig | null = null;
+    if (options?.explicitConfig && (options.explicitConfig.host?.trim() || options.explicitConfig.transport)) {
       const ec = options.explicitConfig;
-      const port = Number(ec.port || 587);
-      smtp = {
-        host: ec.host.trim(),
-        port,
-        secure: Boolean(ec.secure) || port === 465,
-        user: ec.user?.trim(),
-        pass: ec.pass,
-        from: ec.fromEmail?.trim() || ec.user?.trim() || 'noreply@zyracrm.app',
-        source: 'ORGANIZATION_INTEGRATION',
-      };
+      const transport = this.inferTransport(ec.transport, ec.host);
+      const host =
+        ec.host?.trim() ||
+        (transport === 'BREVO_API' ? 'api.brevo.com' : transport === 'RESEND_API' ? 'api.resend.com' : '');
+      const port = transport === 'SMTP' ? Number(ec.port || 587) : 443;
+      const pass = ec.pass?.trim() || savedConfig?.pass;
+      if (host || (transport !== 'SMTP' && pass)) {
+        mailCfg = {
+          transport,
+          host,
+          port,
+          secure: transport === 'SMTP' ? Boolean(ec.secure) || port === 465 : true,
+          user: ec.user?.trim(),
+          pass,
+          from: ec.fromEmail?.trim() || ec.user?.trim() || savedConfig?.from || 'noreply@zyracrm.app',
+          source: 'ORGANIZATION_INTEGRATION',
+        };
+      }
     } else {
-      smtp = await this.resolveSmtpConfig(options?.organizationId);
+      mailCfg = savedConfig;
     }
 
-    if (!smtp) {
+    if (!mailCfg) {
       this.logger.warn(
-        `[SANDBOX EMAIL] To=${to} | Subject="${subject}" — SMTP is not configured; email was queued as awaiting config.`,
+        `[SANDBOX EMAIL] To=${to} | Subject="${subject}" — Mail provider not configured; email queued as awaiting config.`,
       );
       if (options?.recordLog) {
         await this.prisma.scheduledJob.create({
@@ -311,31 +448,17 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
             jobName: 'send_email',
             status: 'AWAITING_CONFIG',
             payload: { to, subject, source: options.source || 'direct' },
-            lastError: 'SMTP not configured (set up SMTP in Integrations or Platform Admin)',
+            lastError: 'Mail provider not configured (connect Brevo API, Resend API, or SMTP in Integrations or Super Admin)',
             completedAt: new Date(),
           },
         }).catch(() => {});
       }
-      return { status: 'AWAITING_PROVIDER_CONFIG', error: 'SMTP provider not configured yet' };
+      return { status: 'AWAITING_PROVIDER_CONFIG', error: 'Mail provider not configured yet' };
     }
 
-    const transporter = nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.secure,
-      auth: smtp.user ? { user: smtp.user, pass: smtp.pass || '' } : undefined,
-      connectionTimeout: 12000,
-      greetingTimeout: 12000,
-    });
-
     try {
-      const info = await transporter.sendMail({
-        from: smtp.from,
-        to,
-        subject,
-        html,
-      });
-      this.logger.log(`[EMAIL SENT via ${smtp.source}] To=${to} | MessageId=${info.messageId}`);
+      const messageId = await this.sendViaProvider(mailCfg, to, subject, html);
+      this.logger.log(`[EMAIL SENT via ${mailCfg.transport}/${mailCfg.source}] To=${to} | MessageId=${messageId}`);
       if (options?.recordLog) {
         await this.prisma.scheduledJob.create({
           data: {
@@ -343,15 +466,20 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
             queueName: 'mail',
             jobName: 'send_email',
             status: 'SENT',
-            payload: { to, subject, messageId: info.messageId, source: options.source || 'direct' },
+            payload: { to, subject, messageId, source: options.source || 'direct' },
             completedAt: new Date(),
           },
         }).catch(() => {});
       }
-      return { status: 'SENT', providerId: info.messageId };
+      return { status: 'SENT', providerId: messageId };
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      this.logger.error(`[EMAIL FAILED via ${smtp.source}] To=${to} | Subject="${subject}" | Error=${message}`);
+      const rawMessage = err instanceof Error ? err.message : String(err);
+      const isPortTimeout =
+        mailCfg.transport === 'SMTP' && /ETIMEDOUT|ECONNREFUSED|greeting never received/i.test(rawMessage);
+      const message = isPortTimeout
+        ? `${rawMessage} (Note: Render free servers block SMTP ports 465/587 — switch provider to Brevo API or Resend API over HTTPS Port 443 in Integrations or Super Admin)`
+        : rawMessage;
+      this.logger.error(`[EMAIL FAILED via ${mailCfg.transport}/${mailCfg.source}] To=${to} | Subject="${subject}" | Error=${message}`);
       if (options?.recordLog) {
         await this.prisma.scheduledJob.create({
           data: {

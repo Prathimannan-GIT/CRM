@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/services/audit.service';
-import { QueueService } from '../queue/queue.service';
+import { MailTransportType, QueueService } from '../queue/queue.service';
 import { encryptSecret, generateSecureToken, sha256, signHmac } from '../common/security/crypto.util';
 import { TenantContext } from '../common/guards/tenant-rbac.guard';
 
@@ -58,8 +58,10 @@ export class IntegrationsService {
     if (!provider) throw new NotFoundException('Integration provider not supported');
 
     const cfgHost = typeof dto.config?.host === 'string' ? dto.config.host.trim() : '';
+    const cfgTransport = typeof dto.config?.transport === 'string' ? dto.config.transport : '';
+    const hasEmailProvider = cfgHost.length > 0 || cfgTransport === 'BREVO_API' || cfgTransport === 'RESEND_API';
     const status =
-      dto.mode === 'LIVE' || (providerCode === 'SMTP' && cfgHost.length > 0 && dto.mode !== 'SANDBOX')
+      dto.mode === 'LIVE' || (providerCode === 'SMTP' && hasEmailProvider && dto.mode !== 'SANDBOX')
         ? 'CONNECTED_LIVE'
         : 'CONNECTED_SANDBOX';
     const integration = await this.prisma.integration.upsert({
@@ -200,6 +202,7 @@ export class IntegrationsService {
       configured: Boolean(resolved),
       source: resolved?.source || null,
       status: orgIntg?.status || (resolved ? 'CONNECTED_FALLBACK' : 'AWAITING_CONFIG'),
+      transport: (cfg.transport as MailTransportType) || resolved?.transport || 'SMTP',
       host: (cfg.host as string) || resolved?.host || '',
       port: Number(cfg.port || resolved?.port || 587),
       secure: cfg.secure !== undefined ? Boolean(cfg.secure) : Boolean(resolved?.secure),
@@ -213,6 +216,7 @@ export class IntegrationsService {
     tenant: TenantContext,
     dto: {
       toEmail: string;
+      transport?: MailTransportType;
       host?: string;
       port?: number;
       secure?: boolean;
@@ -221,15 +225,17 @@ export class IntegrationsService {
       fromEmail?: string;
     },
   ) {
+    const hasExplicit = Boolean(dto.host?.trim() || dto.transport);
     const res = await this.queueService.deliverEmail(
       dto.toEmail,
-      'Zyra CRM — Live SMTP Verification Test',
-      `<p>Your Zyra CRM email relay test succeeded at ${new Date().toISOString()}.</p><p>Emails from Communication Hub, Marketing Campaigns, Invoices, Quotations, Reports, and Team Invitations will deliver through this configuration.</p>`,
+      'Zyra CRM — Live Email Relay Verification Test',
+      `<p>Your Zyra CRM email delivery test succeeded at ${new Date().toISOString()}.</p><p>Emails from Communication Hub, Marketing Campaigns, Invoices, Quotations, Reports, and Team Invitations will deliver through this configuration.</p>`,
       {
         organizationId: tenant.organizationId,
-        explicitConfig: dto.host?.trim()
+        explicitConfig: hasExplicit
           ? {
-              host: dto.host.trim(),
+              transport: dto.transport,
+              host: dto.host?.trim(),
               port: dto.port,
               secure: dto.secure,
               user: dto.user,
