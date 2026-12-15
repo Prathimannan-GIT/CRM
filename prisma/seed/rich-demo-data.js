@@ -445,7 +445,7 @@ async function seedRichOrgVolume(prisma, org, orgKey, depts, usersMap) {
             amount: paid,
             method: i % 2 === 0 ? 'BANK_TRANSFER' : 'CARD',
             reference: `${prefix}-TXN-${10000 + i}`,
-            recordedByUserId: financeUser.id,
+            recordedById: financeUser.id,
             allocations: { create: [{ invoiceId: inv.id, amount: paid }] },
             transactions: {
               create: [{ organizationId: org.id, entryType: 'CREDIT', amount: paid, gateway: 'MANUAL', immutableHash: `hash-${prefix}-${i}` }],
@@ -783,3 +783,4 @@ module.exports = {
   DEMO_LOGIN_ACCOUNTS,
   ensureRichDemoData,
 };
+

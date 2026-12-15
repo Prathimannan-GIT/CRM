@@ -76,3 +76,4 @@ Use these **36 structured test inputs & expected results** across all logins:
 34. **TD-34 (`finance@apexcloud.io` · Revenue Leakage Detection):** Intelligence -> Revenue Leakage -> Click `Scan Leakage` -> Surfaces unbilled completed tasks (`isBilled = false`) + overdue balances.
 35. **TD-35 (`owner@apexcloud.io` · What-If Lab Simulation):** Intelligence -> What-If Lab -> Run Scenario: Churn `-3%`, Price `+8%`, Reps `+4` -> Computes projected ARR impact isolated from actual ledger.
 36. **TD-36 (`marketing@apexcloud.io` · Trust Passport DSR Processing):** Intelligence -> Trust Passport -> Create Privacy `EXPORT` request for `Northstar Health Systems` -> Process & verify `COMPLETED` JSON bundle.
+
