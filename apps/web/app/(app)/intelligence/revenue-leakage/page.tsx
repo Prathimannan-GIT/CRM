@@ -24,7 +24,7 @@ export default function RevenueLeakagePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Revenue Leakage Detector"
+        title="Zyra Revenue Leakage Detector"
         subtitle="Read-only exposure scan across unpaid invoices, unbilled completed work, expiring contracts, and abandoned quotes."
         actions={
           <Button size="sm" onClick={() => scanMutation.mutate()} disabled={scanMutation.isPending}>

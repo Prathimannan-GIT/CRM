@@ -159,7 +159,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         title: 'Overview',
         items: [
           { href: '/dashboard', label: 'Executive Dashboard', icon: <BarChart3 className="h-4 w-4" />, perm: PERMISSIONS.DASHBOARD_VIEW },
-          { href: '/ai', label: 'Zara AI Intelligence', icon: <Bot className="h-4 w-4" />, moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
+          { href: '/ai', label: 'Zyra AI Intelligence', icon: <Bot className="h-4 w-4" />, moduleKey: 'ai', perm: PERMISSIONS.AI_USE },
         ],
       },
       {
@@ -186,7 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ],
       },
       {
-        title: 'Zara Signature Suite',
+        title: 'Zyra Signature Suite',
         items: [
           { href: '/intelligence/business-twin', label: 'Business Twin', icon: <Network className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
           { href: '/intelligence/promises', label: 'Promise Tracker', icon: <UserCheck className="h-4 w-4" />, perm: PERMISSIONS.INTELLIGENCE_VIEW },
@@ -495,7 +495,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Modal
         open={cmdOpen}
         onClose={() => setCmdOpen(false)}
-        title="Zara Command Center & Global Search"
+        title="Zyra Command Center & Global Search"
         description="Search across permitted CRM entities or trigger quick actions."
       >
         <div className="space-y-4">
@@ -601,7 +601,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 { label: 'Create a Task', href: '/tasks', perm: PERMISSIONS.TASKS_MANAGE },
                 { label: 'Create an Invoice', href: '/finance', perm: PERMISSIONS.FINANCE_MANAGE },
                 { label: 'Open Reports & BI', href: '/reports', perm: PERMISSIONS.REPORTS_VIEW },
-                { label: 'Ask Zara AI', href: '/ai', perm: PERMISSIONS.AI_USE },
+                { label: 'Ask Zyra AI', href: '/ai', perm: PERMISSIONS.AI_USE },
                 { label: 'Open Settings', href: '/settings/organization', perm: PERMISSIONS.DASHBOARD_VIEW },
                 { label: 'Check Friction Radar', href: '/intelligence/friction-radar', perm: PERMISSIONS.INTELLIGENCE_VIEW },
               ]

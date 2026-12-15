@@ -72,7 +72,7 @@ export default function ZaraAiPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara AI Intelligence"
+        title="Zyra AI Intelligence"
         subtitle="Permission-aware CRM analyst with RAG record citations, prompt-injection guardrails, and fact/prediction separation."
         actions={
           <Button variant="outline" size="sm" onClick={() => reindexMutation.mutate()}>
@@ -102,7 +102,7 @@ export default function ZaraAiPage() {
               {messages.length === 0 ? (
                 <div className="py-12 text-center text-xs text-muted-foreground">
                   <Bot className="mx-auto h-8 w-8 mb-2 text-[#7C3AED] opacity-60" />
-                  Ask Zara AI about leads, churn risk, pipeline priority, or revenue performance.
+                  Ask Zyra AI about leads, churn risk, pipeline priority, or revenue performance.
                 </div>
               ) : (
                 messages.map((m, idx) => (
@@ -155,7 +155,7 @@ export default function ZaraAiPage() {
             <Input
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Ask Zara AI a question about your organization's data..."
+              placeholder="Ask Zyra AI a question about your organization's data..."
             />
             <Button type="submit" disabled={chatMutation.isPending || !prompt.trim()}>
               <Send className="h-4 w-4" /> Ask

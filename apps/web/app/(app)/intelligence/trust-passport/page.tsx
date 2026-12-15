@@ -78,7 +78,7 @@ export default function TrustPassportPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Customer Trust Passport"
+        title="Zyra Customer Trust Passport"
         subtitle="Consent ledger, privacy preferences, and GDPR/CCPA data-subject access, export, and erasure workflows."
         actions={
           <>

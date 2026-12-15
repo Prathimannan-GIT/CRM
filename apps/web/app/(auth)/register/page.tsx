@@ -97,7 +97,7 @@ export default function RegisterPage() {
         <Card className="p-6 sm:p-7">
           {verifyToken === null ? (
             <>
-              <h1 className="text-xl font-semibold">Create your Zara CRM Account</h1>
+              <h1 className="text-xl font-semibold">Create your Zyra CRM Account</h1>
               <p className="mt-1 text-xs text-muted-foreground">
                 Step 1 of 2: Register your administrator account, then configure your organization.
               </p>

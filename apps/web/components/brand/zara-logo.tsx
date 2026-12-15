@@ -24,8 +24,8 @@ export function ZaraLogo({
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       <img
         src="/brand/zara-logo.jpg"
-        alt="Zara CRM Mark"
-        aria-label="Zara CRM Mark"
+        alt="Zyra CRM Mark"
+        aria-label="Zyra CRM Mark"
         width={iconDim}
         height={iconDim}
         style={{ width: iconDim, height: iconDim }}
@@ -48,7 +48,7 @@ export function ZaraLogo({
                 darkSurface ? 'text-white' : 'text-slate-900 dark:text-white',
               )}
             >
-              ZARA
+              ZYRA
             </span>
             <span
               className={cn(

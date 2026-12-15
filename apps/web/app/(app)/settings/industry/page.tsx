@@ -99,7 +99,7 @@ export default function IndustryDnaPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Industry DNA Configuration"
+        title="Zyra Industry DNA Configuration"
         subtitle="Tailor active modules, CRM terminology, and custom data fields to your exact industry workflow."
         actions={
           <Button size="sm" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>

@@ -50,7 +50,7 @@ export default function FrictionRadarPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Business Friction Radar"
+        title="Zyra Business Friction Radar"
         subtitle="Automatically detect delayed leads, stagnant deals, escalated support complaints, overdue invoices, and workload bottlenecks."
         actions={
           <Button size="sm" onClick={() => scanMutation.mutate()} disabled={scanMutation.isPending}>

@@ -71,7 +71,7 @@ export default function PromisesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Promise Tracker"
+        title="Zyra Promise Tracker"
         subtitle="Capture, track, and guarantee every delivery, callback, proposal, and payment promise made to customers."
         actions={
           <Button size="sm" onClick={() => setModalOpen(true)}>

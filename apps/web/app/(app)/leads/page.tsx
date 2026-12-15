@@ -190,7 +190,7 @@ export default function LeadsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => downloadCsv('zara-leads.csv', leads as unknown as Record<string, unknown>[])}
+              onClick={() => downloadCsv('zyra-leads.csv', leads as unknown as Record<string, unknown>[])}
             >
               <Download className="h-3.5 w-3.5" /> Export
             </Button>

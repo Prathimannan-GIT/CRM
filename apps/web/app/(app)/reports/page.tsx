@@ -99,7 +99,7 @@ export default function ReportsPage() {
               <Play className="h-3.5 w-3.5" /> Run Report
             </Button>
             {customRows.length > 0 && (
-              <Button variant="outline" size="sm" onClick={() => downloadCsv(`zara-${entity.toLowerCase()}-report.csv`, customRows)}>
+              <Button variant="outline" size="sm" onClick={() => downloadCsv(`zyra-${entity.toLowerCase()}-report.csv`, customRows)}>
                 <Download className="h-3.5 w-3.5" /> Export CSV
               </Button>
             )}

@@ -77,7 +77,7 @@ export default function DecisionJournalPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Decision Journal"
+        title="Zyra Decision Journal"
         subtitle="Institutional memory capturing executive decisions, alternatives, expected results, and post-decision outcome reviews."
         actions={
           <Button size="sm" onClick={() => setModalOpen(true)}>

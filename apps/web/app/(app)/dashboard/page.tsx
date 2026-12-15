@@ -147,7 +147,7 @@ export default function DashboardPage() {
 
   const handleExport = () => {
     if (!overview) return;
-    downloadCsv('zara-executive-dashboard.csv', [overview.metrics as unknown as Record<string, unknown>]);
+    downloadCsv('zyra-executive-dashboard.csv', [overview.metrics as unknown as Record<string, unknown>]);
     toast.success('Executive metrics exported');
   };
 

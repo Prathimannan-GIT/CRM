@@ -91,7 +91,7 @@ export default function CustomersPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => downloadCsv('zara-customers.csv', customers as unknown as Record<string, unknown>[])}
+              onClick={() => downloadCsv('zyra-customers.csv', customers as unknown as Record<string, unknown>[])}
             >
               <Download className="h-3.5 w-3.5" /> Export CSV
             </Button>

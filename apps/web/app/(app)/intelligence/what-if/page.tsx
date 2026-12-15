@@ -60,7 +60,7 @@ export default function WhatIfLabPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara What-If Lab"
+        title="Zyra What-If Lab"
         subtitle="Model pricing, marketing spend, hiring, retention, and opex shifts safely isolated from live accounting."
       />
 

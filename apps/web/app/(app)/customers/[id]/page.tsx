@@ -130,7 +130,7 @@ export default function Customer360Page() {
         actions={
           <>
             <Button variant="outline" size="sm" onClick={loadAiSummary}>
-              <Bot className="h-3.5 w-3.5" /> Zara AI Brief
+              <Bot className="h-3.5 w-3.5" /> Zyra AI Brief
             </Button>
             <Button variant="outline" size="sm" onClick={() => recalcMutation.mutate()}>
               <RefreshCw className="h-3.5 w-3.5" /> Recalculate Health
@@ -157,7 +157,7 @@ export default function Customer360Page() {
 
       {aiSummary && (
         <Card className="p-4 border-violet-300 dark:border-violet-800 bg-violet-50/40 dark:bg-violet-950/20">
-          <p className="text-xs font-semibold text-[#7C3AED] mb-2">Zara AI Customer Intelligence Summary</p>
+          <p className="text-xs font-semibold text-[#7C3AED] mb-2">Zyra AI Customer Intelligence Summary</p>
           <ul className="list-disc pl-4 space-y-1 text-xs">
             {aiSummary.facts.map((f, i) => (
               <li key={i}>{f}</li>
@@ -229,7 +229,7 @@ export default function Customer360Page() {
         <Card className="p-5">
           <div className="flex items-center gap-2 mb-4">
             <Network className="h-4 w-4 text-[#7C3AED]" />
-            <h2 className="text-sm font-semibold">Zara Customer Memory Graph</h2>
+            <h2 className="text-sm font-semibold">Zyra Customer Memory Graph</h2>
           </div>
           {memoryGraph ? (
             <div className="grid gap-4 lg:grid-cols-3">

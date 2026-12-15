@@ -74,7 +74,7 @@ export default function OnboardingPage() {
         <Card className="p-6 sm:p-8">
           <h1 className="text-xl font-semibold">Configure Your Organization Workspace</h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Zara Industry DNA automatically provisions pipelines, custom fields, modules, workflows, and executive widgets tailored to your industry.
+            Zyra Industry DNA automatically provisions pipelines, custom fields, modules, workflows, and executive widgets tailored to your industry.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">

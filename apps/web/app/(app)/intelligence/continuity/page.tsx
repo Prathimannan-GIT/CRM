@@ -40,7 +40,7 @@ export default function KnowledgeContinuityPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Knowledge Continuity"
+        title="Zyra Knowledge Continuity"
         subtitle="Preserve customer context, unresolved issues, and strategic decisions during team transitions."
         actions={
           <Button size="sm" onClick={() => setModalOpen(true)}>

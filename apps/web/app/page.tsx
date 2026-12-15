@@ -75,7 +75,7 @@ export default function LandingPage() {
             One Platform. Every Business. Infinite Possibilities.
           </h1>
           <p className="mt-4 text-base text-slate-600 dark:text-slate-400 sm:text-lg">
-            ZARA CRM unifies leads, customers, sales pipelines, marketing, support, finance, inventory,
+            ZYRA CRM unifies leads, customers, sales pipelines, marketing, support, finance, inventory,
             no-code workflows, and 13 signature intelligence engines inside a strictly isolated multi-tenant architecture.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -106,7 +106,7 @@ export default function LandingPage() {
             },
             {
               icon: <Bot className="h-5 w-5 text-[#4F46E5]" />,
-              title: 'Zara AI Intelligence',
+              title: 'Zyra AI Intelligence',
               desc: 'Permission-aware RAG queries, churn insights, draft generation, and strict separation of database facts from predictions.',
             },
             {

@@ -55,7 +55,7 @@ export default function BusinessTwinPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Zara Business Twin"
+        title="Zyra Business Twin"
         subtitle="Live digital twin linking customers, pipeline, revenue, workforce, tasks, and support operations."
       />
 
