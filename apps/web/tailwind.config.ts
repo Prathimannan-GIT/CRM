@@ -40,7 +40,7 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        zara: {
+        zyra: {
           navy: '#1C1917',
           darkNavy: '#141210',
           violet: '#047857',

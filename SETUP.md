@@ -1,4 +1,4 @@
-# ZARA CRM — Setup & Local Development Guide
+# ZYRA CRM — Setup & Local Development Guide
 
 ## Prerequisites
 
@@ -53,10 +53,10 @@
 
 ## Seeded Evaluation Accounts
 
-- **Apex Cloud Systems (IT & Software, USD):** `owner@apexcloud.io` / `ZaraDemo!2026`
-- **Horizon Builders Ltd (Construction, INR + GST):** `owner@horizonbuilders.in` / `ZaraDemo!2026`
-- **Multi-Organization Switcher User:** `alex@apexcloud.io` / `ZaraDemo!2026`
-- **External Customer Portal:** `client@northstar.io` / `ZaraDemo!2026`
-- **Partner Vendor Portal:** `vendor@cloudops.io` / `ZaraDemo!2026`
-- **Platform Super Admin:** `superadmin@zaracrm.io` / `ZaraAdmin!2026`
+- **Apex Cloud Systems (IT & Software, USD):** `owner@apexcloud.io` / `ZyraDemo!2026`
+- **Horizon Builders Ltd (Construction, INR + GST):** `owner@horizonbuilders.in` / `ZyraDemo!2026`
+- **Multi-Organization Switcher User:** `alex@apexcloud.io` / `ZyraDemo!2026`
+- **External Customer Portal:** `client@northstar.io` / `ZyraDemo!2026`
+- **Partner Vendor Portal:** `vendor@cloudops.io` / `ZyraDemo!2026`
+- **Platform Super Admin:** `superadmin@zyracrm.io` / `ZyraAdmin!2026`
 

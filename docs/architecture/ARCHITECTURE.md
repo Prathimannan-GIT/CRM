@@ -1,11 +1,11 @@
-# ZARA CRM — System Architecture
+# ZYRA CRM — System Architecture
 
 ## 1. Monorepo Layout
 
 - `apps/web`: Next.js App Router (Strict TypeScript, Tailwind CSS, TanStack Query, Zustand, React Hook Form + Zod, Recharts, Socket.IO Client).
 - `apps/api`: NestJS REST API (`/api/v1`), Swagger (`/api/docs`), Prisma ORM, Socket.IO WebSocket Gateway, RBAC & Tenant Guards, AI Orchestrator.
 - `apps/worker`: Standalone BullMQ / PostgreSQL durable background worker handling async email delivery, overdue invoice sweeps, commitment reminders, and scheduled jobs.
-- `packages/config`: Canonical ZARA CRM design tokens (`#111827`, `#172554`, `#7C3AED`, `#4F46E5`, `#FFFFFF`, `#F8FAFC`, `#E2E8F0`) and responsive breakpoints.
+- `packages/config`: Canonical ZYRA CRM design tokens (`#111827`, `#172554`, `#7C3AED`, `#4F46E5`, `#FFFFFF`, `#F8FAFC`, `#E2E8F0`) and responsive breakpoints.
 - `packages/shared-types`: API response envelopes, RBAC permission keys, 14 system role definitions, Socket.IO event constants, 12 Industry DNA packs, and SaaS subscription tiers.
 - `packages/validation`: Shared Zod schemas imported by both frontend forms and backend `ZodValidationPipe`.
 

@@ -20,7 +20,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('ZARA CRM API')
+    .setTitle('ZYRA CRM API')
     .setDescription(
       'One Platform. Every Business. Infinite Possibilities. Multi-tenant Universal CRM & Business Intelligence REST API.',
     )
@@ -34,7 +34,7 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT || 4000);
   await app.listen(port);
-  console.log(`[ZARA API] Listening on http://127.0.0.1:${port}/api/v1 (Swagger: /api/docs)`);
+  console.log(`[ZYRA API] Listening on http://127.0.0.1:${port}/api/v1 (Swagger: /api/docs)`);
 }
 
 bootstrap();

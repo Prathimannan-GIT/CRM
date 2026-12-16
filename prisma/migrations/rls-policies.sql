@@ -1,20 +1,20 @@
 -- ============================================================================
--- ZARA CRM - PostgreSQL Row-Level Security (RLS) Policies
+-- ZYRA CRM - PostgreSQL Row-Level Security (RLS) Policies
 -- Defense-in-depth multi-tenant isolation enforced at the PostgreSQL layer.
 -- Application transactions set: SET LOCAL app.current_organization_id = '<uuid>';
 -- ============================================================================
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'zara_app') THEN
-    CREATE ROLE zara_app NOLOGIN;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'zyra_app') THEN
+    CREATE ROLE zyra_app NOLOGIN;
   END IF;
-  GRANT USAGE ON SCHEMA public TO zara_app;
-  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO zara_app;
-  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO zara_app;
+  GRANT USAGE ON SCHEMA public TO zyra_app;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO zyra_app;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO zyra_app;
 EXCEPTION
   WHEN insufficient_privilege THEN
-    RAISE NOTICE 'Skipping zara_app role creation (managed non-superuser database); RLS policies still enforced.';
+    RAISE NOTICE 'Skipping zyra_app role creation (managed non-superuser database); RLS policies still enforced.';
 END
 $$;
 

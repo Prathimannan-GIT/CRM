@@ -2233,7 +2233,7 @@ model WebhookDeliveryLog {
 }
 
 // ============================================================================
-// L. ZARA SIGNATURE FEATURE TABLES
+// L. ZYRA SIGNATURE FEATURE TABLES
 // ============================================================================
 
 model BusinessTwinSnapshot {
@@ -2927,7 +2927,7 @@ model AiProviderConfig {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   provider       String   @db.VarChar(40) // DETERMINISTIC, OPENAI, ANTHROPIC, GEMINI
-  model          String   @default("zara-crm-analyst-v1") @db.VarChar(80)
+  model          String   @default("zyra-crm-analyst-v1") @db.VarChar(80)
   isDefault      Boolean  @default(false) @map("is_default")
   isEnabled      Boolean  @default(true) @map("is_enabled")
   apiKeyEnc      String?  @map("api_key_enc") @db.Text

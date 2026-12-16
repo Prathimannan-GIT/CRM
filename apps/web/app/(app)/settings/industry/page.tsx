@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Save } from 'lucide-react';
 import { toast } from 'sonner';
-import { INDUSTRY_DNA_PACKS } from '@zara/shared-types';
+import { INDUSTRY_DNA_PACKS } from '@zyra/shared-types';
 import { apiRequest } from '@/lib/api-client';
 import { OrgSummary, useAuthStore } from '@/store/auth.store';
 import { Badge, Button, Card, Input, PageHeader, Select } from '@/components/ui/primitives';

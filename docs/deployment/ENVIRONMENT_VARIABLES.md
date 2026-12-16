@@ -1,4 +1,4 @@
-# ZARA CRM — Environment Variables Reference
+# ZYRA CRM — Environment Variables Reference
 
 Copy `.env.example` to `.env` before running locally. Never commit `.env` or real secrets.
 
@@ -8,7 +8,7 @@ Copy `.env.example` to `.env` before running locally. Never commit `.env` or rea
 | `PORT` | NestJS API port | `4000` |
 | `NEXT_PUBLIC_API_URL` | Frontend REST API base URL | `http://localhost:4000/api/v1` |
 | `NEXT_PUBLIC_WS_URL` | Frontend Socket.IO server URL | `http://localhost:4000` |
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://zara_admin:zara_dev_password@127.0.0.1:5433/zara_crm` |
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://zyra_admin:zyra_dev_password@127.0.0.1:5433/zyra_crm` |
 | `REDIS_ENABLED` | Enable Redis/BullMQ (`true` in Docker/AWS, `false` for local DB fallback) | `false` |
 | `REDIS_URL` | Redis connection URI | `redis://127.0.0.1:6379` |
 | `JWT_ACCESS_SECRET` | Signing secret for short-lived access JWTs | `replace-in-prod` |

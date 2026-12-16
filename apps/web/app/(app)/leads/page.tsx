@@ -16,7 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { createLeadSchema } from '@zara/validation';
+import { createLeadSchema } from '@zyra/validation';
 import { apiRequest, apiRequestWithMeta, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import {

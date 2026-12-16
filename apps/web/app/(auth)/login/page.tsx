@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { loginSchema } from '@zara/validation';
+import { loginSchema } from '@zyra/validation';
 import { z } from 'zod';
-import { ZaraLogo } from '@/components/brand/zara-logo';
+import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { Button, Card, Input, PasswordInput, Badge } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { AuthUser, OrgSummary, useAuthStore } from '@/store/auth.store';
@@ -90,7 +90,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
-            <ZaraLogo size="lg" showTagline />
+            <ZyraLogo size="lg" showTagline />
           </Link>
         </div>
 
@@ -161,24 +161,24 @@ export default function LoginPage() {
           </p>
           <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto pr-1 text-[11px]">
             {[
-              { label: 'Apex · Owner (All Menus)', email: 'owner@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Org Admin (Operations)', email: 'admin@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Multi-Org · Sales Mgr (Apex + Horizon)', email: 'alex@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Department Manager (Sales)', email: 'dept.mgr@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Sales Exec (Sales Dept Menus)', email: 'sales.exec@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Marketing Mgr (Marketing Menus)', email: 'marketing@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Support Exec (Support Menus)', email: 'support@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Finance Mgr (Finance Menus)', email: 'finance@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · HR / Team Mgr (Ops Menus)', email: 'hr@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Employee (Ops Menus)', email: 'employee@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'Apex · Read-Only Viewer', email: 'viewer@apexcloud.io', pass: 'ZaraDemo!2026' },
-              { label: 'External Customer Portal', email: 'client@northstar.io', pass: 'ZaraDemo!2026' },
-              { label: 'Partner Vendor Portal', email: 'vendor@cloudops.io', pass: 'ZaraDemo!2026' },
-              { label: 'Horizon · Owner (INR / GST Construction)', email: 'owner@horizonbuilders.in', pass: 'ZaraDemo!2026' },
-              { label: 'Horizon · Sales Executive (INR)', email: 'sales@horizonbuilders.in', pass: 'ZaraDemo!2026' },
-              { label: 'Horizon · Support Coordinator (INR)', email: 'support@horizonbuilders.in', pass: 'ZaraDemo!2026' },
-              { label: 'Horizon · Finance & GST Controller', email: 'finance@horizonbuilders.in', pass: 'ZaraDemo!2026' },
-              { label: 'Platform Super Admin', email: 'superadmin@zaracrm.io', pass: 'ZaraAdmin!2026' },
+              { label: 'Apex · Owner (All Menus)', email: 'owner@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Org Admin (Operations)', email: 'admin@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Multi-Org · Sales Mgr (Apex + Horizon)', email: 'alex@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Department Manager (Sales)', email: 'dept.mgr@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Sales Exec (Sales Dept Menus)', email: 'sales.exec@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Marketing Mgr (Marketing Menus)', email: 'marketing@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Support Exec (Support Menus)', email: 'support@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Finance Mgr (Finance Menus)', email: 'finance@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · HR / Team Mgr (Ops Menus)', email: 'hr@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Employee (Ops Menus)', email: 'employee@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'Apex · Read-Only Viewer', email: 'viewer@apexcloud.io', pass: 'ZyraDemo!2026' },
+              { label: 'External Customer Portal', email: 'client@northstar.io', pass: 'ZyraDemo!2026' },
+              { label: 'Partner Vendor Portal', email: 'vendor@cloudops.io', pass: 'ZyraDemo!2026' },
+              { label: 'Horizon · Owner (INR / GST Construction)', email: 'owner@horizonbuilders.in', pass: 'ZyraDemo!2026' },
+              { label: 'Horizon · Sales Executive (INR)', email: 'sales@horizonbuilders.in', pass: 'ZyraDemo!2026' },
+              { label: 'Horizon · Support Coordinator (INR)', email: 'support@horizonbuilders.in', pass: 'ZyraDemo!2026' },
+              { label: 'Horizon · Finance & GST Controller', email: 'finance@horizonbuilders.in', pass: 'ZyraDemo!2026' },
+              { label: 'Platform Super Admin', email: 'superadmin@zyracrm.io', pass: 'ZyraAdmin!2026' },
             ].map((acc) => (
               <button
                 key={acc.email}

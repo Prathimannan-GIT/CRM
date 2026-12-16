@@ -24,7 +24,7 @@ const SUGGESTED_PROMPTS = [
   'Create a report showing revenue and overdue invoices.',
 ];
 
-export default function ZaraAiPage() {
+export default function ZyraAiPage() {
   const activeOrgId = useAuthStore((s) => s.activeOrgId);
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string; meta?: AiChatReply }>>([]);

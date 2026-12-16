@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { PERMISSIONS } from '@zara/shared-types';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/services/audit.service';
 import { decryptSecret, encryptSecret } from '../common/security/crypto.util';
@@ -24,7 +24,7 @@ export class AiService {
     for (const pattern of PROMPT_INJECTION_PATTERNS) {
       if (pattern.test(prompt)) {
         throw new BadRequestException(
-          'Prompt rejected by Zara AI Security Guard: suspected prompt-injection or unauthorized override instruction.',
+          'Prompt rejected by Zyra AI Security Guard: suspected prompt-injection or unauthorized override instruction.',
         );
       }
     }
@@ -102,7 +102,7 @@ export class AiService {
         predictions: [],
         citations: [],
         answer:
-          'Confirmation required: Zara AI never approves payments or deletes CRM records automatically. Please confirm explicitly in your workspace to proceed.',
+          'Confirmation required: Zyra AI never approves payments or deletes CRM records automatically. Please confirm explicitly in your workspace to proceed.',
         providerUsed: 'deterministic',
       };
     }
@@ -239,7 +239,7 @@ export class AiService {
               {
                 role: 'system',
                 content:
-                  'You are Zara AI CRM Analyst. Only cite verified facts provided below. Clearly separate Facts from Predictions.',
+                  'You are Zyra AI CRM Analyst. Only cite verified facts provided below. Clearly separate Facts from Predictions.',
               },
               { role: 'user', content: `Facts:\n${facts.join('\n')}\n\nQuestion: ${prompt}` },
             ],
@@ -274,7 +274,7 @@ export class AiService {
         organizationId: orgId,
         userId: tenant.userId,
         provider: providerUsed,
-        model: activeProviderCfg?.model || 'zara-crm-analyst-v1',
+        model: activeProviderCfg?.model || 'zyra-crm-analyst-v1',
         feature: 'CHAT',
         promptTokens,
         completionTokens,
@@ -327,7 +327,7 @@ export class AiService {
         organizationId: tenant.organizationId,
         userId: tenant.userId,
         provider: 'DETERMINISTIC',
-        model: 'zara-crm-analyst-v1',
+        model: 'zyra-crm-analyst-v1',
         feature: 'CUSTOMER_SUMMARY',
         promptTokens: 120,
         completionTokens: 140,
@@ -354,13 +354,13 @@ export class AiService {
 
   async draftEmailOrProposal(tenant: TenantContext, dto: { purpose: string; recipientName?: string; context?: string }) {
     const recipient = dto.recipientName || 'Valued Partner';
-    const draft = `Subject: Follow-up regarding ${dto.purpose}\n\nHi ${recipient},\n\nThank you for collaborating with our team. Based on our latest review (${dto.context || 'upcoming priorities'}), here are our proposed next steps and delivery timeline.\n\nPlease let us know your preferred time this week to confirm details.\n\nBest regards,\nZARA CRM Team`;
+    const draft = `Subject: Follow-up regarding ${dto.purpose}\n\nHi ${recipient},\n\nThank you for collaborating with our team. Based on our latest review (${dto.context || 'upcoming priorities'}), here are our proposed next steps and delivery timeline.\n\nPlease let us know your preferred time this week to confirm details.\n\nBest regards,\nZYRA CRM Team`;
     await this.prisma.aiUsageLog.create({
       data: {
         organizationId: tenant.organizationId,
         userId: tenant.userId,
         provider: 'DETERMINISTIC',
-        model: 'zara-crm-analyst-v1',
+        model: 'zyra-crm-analyst-v1',
         feature: 'DRAFT_ASSIST',
         promptTokens: 60,
         completionTokens: 90,

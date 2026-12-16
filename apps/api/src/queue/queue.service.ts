@@ -4,7 +4,7 @@ import IORedis from 'ioredis';
 import * as nodemailer from 'nodemailer';
 import { PrismaService } from '../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
-import { SOCKET_EVENTS } from '@zara/shared-types';
+import { SOCKET_EVENTS } from '@zyra/shared-types';
 import { decryptSecret } from '../common/security/crypto.util';
 
 export type MailTransportType = 'SMTP' | 'BREVO_API' | 'RESEND_API';
@@ -40,9 +40,9 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         this.redisConn = new IORedis(process.env.REDIS_URL || 'redis://127.0.0.1:6379', {
           maxRetriesPerRequest: null,
         });
-        this.mainQueue = new Queue('zara-crm-jobs', { connection: this.redisConn });
+        this.mainQueue = new Queue('zyra-crm-jobs', { connection: this.redisConn });
         this.worker = new Worker(
-          'zara-crm-jobs',
+          'zyra-crm-jobs',
           async (job) => {
             await this.processJobPayload(job.name, job.data as Record<string, unknown>);
           },

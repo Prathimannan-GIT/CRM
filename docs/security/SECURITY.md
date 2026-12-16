@@ -1,4 +1,4 @@
-# ZARA CRM — Security & Data Protection Architecture
+# ZYRA CRM — Security & Data Protection Architecture
 
 1. **Password Security:** Passwords hashed with **Argon2id** (`@node-rs/argon2`, memoryCost 19456, timeCost 2, parallelism 1). Plaintext passwords are never stored or returned.
 2. **Session & Token Rotation:** Short-lived JWT access tokens bound to PostgreSQL `sessions` records. Refresh tokens are SHA-256 hashed and rotated on every use; reuse of a rotated token revokes the entire session family.

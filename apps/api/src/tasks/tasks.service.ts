@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { SOCKET_EVENTS } from '@zara/shared-types';
+import { SOCKET_EVENTS } from '@zyra/shared-types';
 import { PrismaService } from '../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { QueueService } from '../queue/queue.service';

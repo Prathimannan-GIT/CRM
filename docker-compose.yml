@@ -1,31 +1,31 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: zara-postgres
+    container_name: zyra-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-zara_admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zara_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-zara_crm}
+      POSTGRES_USER: ${POSTGRES_USER:-zyra_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zyra_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-zyra_crm}
     ports:
       - '5432:5432'
     volumes:
-      - zara_pg_data:/var/lib/postgresql/data
+      - zyra_pg_data:/var/lib/postgresql/data
       - ./infrastructure/docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-init.sql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-zara_admin} -d ${POSTGRES_DB:-zara_crm}']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-zyra_admin} -d ${POSTGRES_DB:-zyra_crm}']
       interval: 10s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: zara-redis
+    container_name: zyra-redis
     restart: unless-stopped
     ports:
       - '6379:6379'
     volumes:
-      - zara_redis_data:/data
+      - zyra_redis_data:/data
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 10s
@@ -36,7 +36,7 @@ services:
     build:
       context: .
       dockerfile: infrastructure/docker/Dockerfile.api
-    container_name: zara-api
+    container_name: zyra-api
     restart: unless-stopped
     depends_on:
       postgres:
@@ -45,7 +45,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-zara_admin}:${POSTGRES_PASSWORD:-zara_dev_password}@postgres:5432/${POSTGRES_DB:-zara_crm}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-zyra_admin}:${POSTGRES_PASSWORD:-zyra_dev_password}@postgres:5432/${POSTGRES_DB:-zyra_crm}
       REDIS_ENABLED: 'true'
       REDIS_URL: redis://redis:6379
       SMTP_HOST: ${SMTP_HOST:-}
@@ -53,7 +53,7 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-false}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-noreply@zaracrm.local}
+      SMTP_FROM: ${SMTP_FROM:-noreply@zyracrm.local}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-access-secret}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-secret}
       FILE_SIGNING_SECRET: ${FILE_SIGNING_SECRET:-change-me-file-secret}
@@ -64,17 +64,17 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-false}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-noreply@zaracrm.local}
+      SMTP_FROM: ${SMTP_FROM:-noreply@zyracrm.local}
     ports:
       - '4000:4000'
     volumes:
-      - zara_storage:/app/storage
+      - zyra_storage:/app/storage
 
   worker:
     build:
       context: .
       dockerfile: infrastructure/docker/Dockerfile.worker
-    container_name: zara-worker
+    container_name: zyra-worker
     restart: unless-stopped
     depends_on:
       postgres:
@@ -83,7 +83,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-zara_admin}:${POSTGRES_PASSWORD:-zara_dev_password}@postgres:5432/${POSTGRES_DB:-zara_crm}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-zyra_admin}:${POSTGRES_PASSWORD:-zyra_dev_password}@postgres:5432/${POSTGRES_DB:-zyra_crm}
       REDIS_ENABLED: 'true'
       REDIS_URL: redis://redis:6379
       SMTP_HOST: ${SMTP_HOST:-}
@@ -91,13 +91,13 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-false}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-noreply@zaracrm.local}
+      SMTP_FROM: ${SMTP_FROM:-noreply@zyracrm.local}
 
   web:
     build:
       context: .
       dockerfile: infrastructure/docker/Dockerfile.web
-    container_name: zara-web
+    container_name: zyra-web
     restart: unless-stopped
     depends_on:
       - api
@@ -109,7 +109,7 @@ services:
       - '3000:3000'
 
 volumes:
-  zara_pg_data:
-  zara_redis_data:
-  zara_storage:
+  zyra_pg_data:
+  zyra_redis_data:
+  zyra_storage:
 

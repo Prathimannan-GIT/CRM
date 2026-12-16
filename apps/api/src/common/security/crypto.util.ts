@@ -27,7 +27,7 @@ export function generateSecureToken(bytes = 32): string {
 }
 
 function getEncryptionKey(): Buffer {
-  const raw = process.env.ENCRYPTION_KEY || 'zara-dev-default-32-byte-secret-key-change';
+  const raw = process.env.ENCRYPTION_KEY || 'zyra-dev-default-32-byte-secret-key-change';
   return crypto.createHash('sha256').update(raw).digest();
 }
 

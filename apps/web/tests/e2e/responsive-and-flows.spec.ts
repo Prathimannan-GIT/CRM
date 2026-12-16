@@ -13,7 +13,7 @@ test.describe('ZYRA CRM End-to-End & Responsive Verification', () => {
     await expect(page.getByText('Sign in to ZYRA CRM')).toBeVisible();
 
     await page.fill('input[type="email"]', 'owner@apexcloud.io');
-    await page.fill('input[type="password"]', 'ZaraDemo!2026');
+    await page.fill('input[type="password"]', 'ZyraDemo!2026');
     await page.click('button[type="submit"]');
 
     await page.waitForURL('**/dashboard', { timeout: 15000 });

@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { registerSchema } from '@zara/validation';
+import { registerSchema } from '@zyra/validation';
 import { z } from 'zod';
-import { ZaraLogo } from '@/components/brand/zara-logo';
+import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { Button, Card, Input, PasswordInput } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { AuthUser, OrgSummary, useAuthStore } from '@/store/auth.store';
@@ -171,7 +171,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
-            <ZaraLogo size="lg" showTagline />
+            <ZyraLogo size="lg" showTagline />
           </Link>
         </div>
 

@@ -6,7 +6,7 @@ COPY prisma ./prisma
 COPY apps/worker ./apps/worker
 RUN npm install --no-audit --no-fund
 RUN npx prisma generate --schema=prisma/schema.prisma
-RUN npm run build:packages && npm --workspace=@zara/worker run build
+RUN npm run build:packages && npm --workspace=@zyra/worker run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app

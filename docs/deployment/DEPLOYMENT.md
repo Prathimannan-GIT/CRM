@@ -1,4 +1,4 @@
-# ZARA CRM — Deployment & DevOps Architecture
+# ZYRA CRM — Deployment & DevOps Architecture
 
 ## 1. Local & Containerized Deployment
 
@@ -14,14 +14,14 @@
 - **Compute:** AWS ECS Fargate services (`api`, `web`, `worker`) behind HTTPS Application Load Balancer.
 - **Database:** Amazon RDS PostgreSQL 16 (Multi-AZ, automated snapshots, `pgvector` extension enabled) + `prisma migrate deploy`.
 - **Cache & Queues:** Amazon ElastiCache for Redis (`REDIS_ENABLED=true`).
-- **Storage:** Private Amazon S3 bucket (`zara-crm-documents-*`) with versioning, AES-256 server-side encryption, and pre-signed expiring URLs.
+- **Storage:** Private Amazon S3 bucket (`zyra-crm-documents-*`) with versioning, AES-256 server-side encryption, and pre-signed expiring URLs.
 - **Monitoring & Secrets:** AWS Secrets Manager for runtime secrets and CloudWatch Log Groups + ALB 5XX Metric Alarms.
 
 ## 3. Automated Backup & Restoration (`infrastructure/deployment/backup-restore.sh`)
 
 ```bash
 DATABASE_URL="postgresql://..." ./infrastructure/deployment/backup-restore.sh backup ./backups
-DATABASE_URL="postgresql://..." ./infrastructure/deployment/backup-restore.sh restore ./backups/zara_crm_YYYYMMDDTHHMMSSZ.sql.gz
+DATABASE_URL="postgresql://..." ./infrastructure/deployment/backup-restore.sh restore ./backups/zyra_crm_YYYYMMDDTHHMMSSZ.sql.gz
 ```
 
 ## 4. CI/CD Pipeline (`.github/workflows/ci-cd.yml`)

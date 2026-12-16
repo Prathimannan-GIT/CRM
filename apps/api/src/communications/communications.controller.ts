@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { PERMISSIONS } from '@zara/shared-types';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { CurrentTenant, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
 import { CommunicationsService } from './communications.service';
 

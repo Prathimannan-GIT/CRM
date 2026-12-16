@@ -38,8 +38,8 @@ export class AuthService {
       jobName: 'send_email',
       payload: {
         to: email,
-        subject: 'Verify your ZARA CRM email address',
-        html: `<p>Welcome to ZARA CRM, ${fullName}.</p><p>Use this verification token to confirm your email:</p><p><b style="font-size:16px;letter-spacing:0.5px;">${verificationToken}</b></p><p>Or open this link: <a href="${verifyUrl}">${verifyUrl}</a></p>`,
+        subject: 'Verify your ZYRA CRM email address',
+        html: `<p>Welcome to ZYRA CRM, ${fullName}.</p><p>Use this verification token to confirm your email:</p><p><b style="font-size:16px;letter-spacing:0.5px;">${verificationToken}</b></p><p>Or open this link: <a href="${verifyUrl}">${verifyUrl}</a></p>`,
       },
     });
   }
@@ -269,7 +269,7 @@ export class AuthService {
         isPlatformAdmin: user.isPlatformAdmin,
       },
       {
-        secret: process.env.JWT_ACCESS_SECRET || 'zara-dev-access-secret-change-me',
+        secret: process.env.JWT_ACCESS_SECRET || 'zyra-dev-access-secret-change-me',
         expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
       },
     );
@@ -327,7 +327,7 @@ export class AuthService {
         isPlatformAdmin: stored.user.isPlatformAdmin,
       },
       {
-        secret: process.env.JWT_ACCESS_SECRET || 'zara-dev-access-secret-change-me',
+        secret: process.env.JWT_ACCESS_SECRET || 'zyra-dev-access-secret-change-me',
         expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
       },
     );
@@ -385,8 +385,8 @@ export class AuthService {
       jobName: 'send_email',
       payload: {
         to: user.email,
-        subject: 'Reset your ZARA CRM password',
-        html: `<p>Your ZARA CRM password reset token is: <b>${resetToken}</b> (valid 1 hour)</p>`,
+        subject: 'Reset your ZYRA CRM password',
+        html: `<p>Your ZYRA CRM password reset token is: <b>${resetToken}</b> (valid 1 hour)</p>`,
       },
     });
     return {
@@ -431,7 +431,7 @@ export class AuthService {
     if (!user) throw new UnauthorizedException();
 
     const secret = authenticator.generateSecret();
-    const otpauth = authenticator.keyuri(user.email, 'ZARA CRM', secret);
+    const otpauth = authenticator.keyuri(user.email, 'ZYRA CRM', secret);
     const qrCodeDataUrl = await QRCode.toDataURL(otpauth);
     const rawBackups = Array.from({ length: 6 }, () => generateSecureToken(4).toUpperCase());
 

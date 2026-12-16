@@ -26,7 +26,7 @@ async function hashPassword(plain: string): Promise<string> {
 }
 
 async function main() {
-  console.log('[ZARA SEED] Starting database seed...');
+  console.log('[ZYRA SEED] Starting database seed...');
 
   // 1. Currencies
   const currencies = [
@@ -318,8 +318,8 @@ async function main() {
 
   // 6. Platform Feature Flags
   const defaultFlags = [
-    { key: 'zara_ai_enabled', description: 'Enable Zara AI Intelligence across eligible plans', enabled: true },
-    { key: 'signature_intelligence_enabled', description: 'Enable Zara 13 signature differentiating features', enabled: true },
+    { key: 'zyra_ai_enabled', description: 'Enable Zyra AI Intelligence across eligible plans', enabled: true },
+    { key: 'signature_intelligence_enabled', description: 'Enable Zyra 13 signature differentiating features', enabled: true },
     { key: 'sandbox_billing_mode', description: 'Use sandbox subscription billing mode when payment keys are omitted', enabled: true },
     { key: 'self_service_onboarding', description: 'Allow new companies to register and create workspaces', enabled: true },
   ];
@@ -332,15 +332,15 @@ async function main() {
   }
 
   // 7. Seeded Evaluation Users & Two Isolated Multi-Tenant Organizations
-  const adminPasswordHash = await hashPassword('ZaraAdmin!2026');
-  const demoPasswordHash = await hashPassword('ZaraDemo!2026');
+  const adminPasswordHash = await hashPassword('ZyraAdmin!2026');
+  const demoPasswordHash = await hashPassword('ZyraDemo!2026');
 
   await prisma.user.upsert({
-    where: { email: 'superadmin@zaracrm.io' },
+    where: { email: 'superadmin@zyracrm.io' },
     update: { isPlatformAdmin: true, emailVerified: true },
     create: {
-      email: 'superadmin@zaracrm.io',
-      fullName: 'Zara Platform Admin',
+      email: 'superadmin@zyracrm.io',
+      fullName: 'Zyra Platform Admin',
       passwordHash: adminPasswordHash,
       emailVerified: true,
       isPlatformAdmin: true,
@@ -537,7 +537,7 @@ async function main() {
     // Products & Warehouse Inventory
     const wh = await prisma.warehouse.create({ data: { organizationId: apex.id, name: 'US East Fulfillment', code: 'US-EAST', isDefault: true } });
     const prod = await prisma.product.create({
-      data: { organizationId: apex.id, sku: 'ZARA-ENT-SEAT', name: 'Enterprise Platform License (Annual)', category: 'Software', unitPrice: 1200, currencyCode: 'USD' },
+      data: { organizationId: apex.id, sku: 'ZYRA-ENT-SEAT', name: 'Enterprise Platform License (Annual)', category: 'Software', unitPrice: 1200, currencyCode: 'USD' },
     });
     const invProd = await prisma.inventoryProduct.create({
       data: { organizationId: apex.id, warehouseId: wh.id, sku: 'HW-SEC-KEY', name: 'Hardware MFA Security Key', category: 'Hardware', unitPrice: 45, costPrice: 22, stockQuantity: 120, reorderLevel: 25 },
@@ -589,7 +589,7 @@ async function main() {
       },
     });
 
-    // Leads (including one stale 9-day lead for Friction Radar / Zara AI queries!)
+    // Leads (including one stale 9-day lead for Friction Radar / Zyra AI queries!)
     const nineDaysAgo = new Date(now.getTime() - 9 * 86400_000);
     await prisma.lead.create({
       data: {
@@ -1142,12 +1142,12 @@ async function main() {
   const { ensureRichDemoData } = require('./rich-demo-data');
   await ensureRichDemoData(prisma);
 
-  console.log('[ZARA SEED] Seed completed successfully.');
+  console.log('[ZYRA SEED] Seed completed successfully.');
 }
 
 main()
   .catch((e) => {
-    console.error('[ZARA SEED] Error:', e);
+    console.error('[ZYRA SEED] Error:', e);
     process.exit(1);
   })
   .finally(async () => {

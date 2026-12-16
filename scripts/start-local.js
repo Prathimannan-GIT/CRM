@@ -1,5 +1,5 @@
 /**
- * ZARA CRM — Unified Local Launcher
+ * ZYRA CRM — Unified Local Launcher
  * Starts Embedded PostgreSQL (port 5433), NestJS API (port 4000),
  * Background Worker, and Next.js Web App (port 3000).
  */
@@ -35,7 +35,7 @@ async function waitForHttp(url, timeoutMs = 60000) {
 
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
-  const pgPort = Number(process.env.ZARA_LOCAL_PG_PORT || 5433);
+  const pgPort = Number(process.env.ZYRA_LOCAL_PG_PORT || 5433);
   const apiPort = Number(process.env.PORT || 4000);
   const webPort = Number(process.env.WEB_PORT || 3000);
 
@@ -47,8 +47,8 @@ async function main() {
     const alreadyInit = fs.existsSync(path.join(dataDir, 'PG_VERSION'));
     pg = new EmbeddedPostgres({
       databaseDir: dataDir,
-      user: 'zara_admin',
-      password: 'zara_dev_password',
+      user: 'zyra_admin',
+      password: 'zyra_dev_password',
       port: pgPort,
       persistent: true,
       initdbFlags: ['--encoding=UTF8', '--locale=C'],
@@ -56,7 +56,7 @@ async function main() {
     if (!alreadyInit) await pg.initialise();
     await pg.start();
     try {
-      await pg.createDatabase('zara_crm');
+      await pg.createDatabase('zyra_crm');
     } catch (e) {
       if (!String(e.message || e).includes('already exists')) throw e;
     }
@@ -66,7 +66,7 @@ async function main() {
     ...process.env,
     NODE_ENV: process.env.NODE_ENV || 'development',
     PORT: String(apiPort),
-    DATABASE_URL: process.env.DATABASE_URL || `postgresql://zara_admin:zara_dev_password@127.0.0.1:${pgPort}/zara_crm`,
+    DATABASE_URL: process.env.DATABASE_URL || `postgresql://zyra_admin:zyra_dev_password@127.0.0.1:${pgPort}/zyra_crm`,
     NEXT_PUBLIC_API_URL: `http://localhost:${apiPort}/api/v1`,
     NEXT_PUBLIC_WS_URL: `http://localhost:${apiPort}`,
     CORS_ORIGINS: `http://localhost:${webPort},http://127.0.0.1:${webPort}`,
@@ -92,11 +92,11 @@ async function main() {
   await waitForHttp(`http://127.0.0.1:${webPort}`);
 
   console.log('\n==============================================================');
-  console.log('ZARA CRM Local Stack Running:');
+  console.log('ZYRA CRM Local Stack Running:');
   console.log(`  Web App:      http://localhost:${webPort}`);
   console.log(`  REST API:     http://localhost:${apiPort}/api/v1`);
   console.log(`  Swagger Docs: http://localhost:${apiPort}/api/docs`);
-  console.log(`  PostgreSQL:   127.0.0.1:${pgPort} (database: zara_crm)`);
+  console.log(`  PostgreSQL:   127.0.0.1:${pgPort} (database: zyra_crm)`);
   console.log('==============================================================\n');
 
   const cleanup = async () => {
@@ -118,7 +118,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[ZARA LOCAL] Failed to start:', err);
+  console.error('[ZYRA LOCAL] Failed to start:', err);
   process.exit(1);
 });
 

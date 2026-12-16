@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Download, Eye, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { createCustomerSchema } from '@zara/validation';
+import { createCustomerSchema } from '@zyra/validation';
 import { apiRequest, apiRequestWithMeta, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import {

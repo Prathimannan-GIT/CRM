@@ -1,4 +1,4 @@
-# ZARA CRM — REST API & Real-Time Documentation
+# ZYRA CRM — REST API & Real-Time Documentation
 
 - **Base URL:** `/api/v1`
 - **Interactive Swagger / OpenAPI:** `/api/docs`
@@ -46,7 +46,7 @@
 - **Inventory (`/inventory/*`):** Warehouses, products, atomic stock movements, suppliers, orders
 - **Reports (`/reports/overview`, `/reports/custom`):** Standard BI reports and custom query builder
 - **Workflows & Time Machine (`/workflows/*`):** Rules CRUD, activate/deactivate, test mode, execute, replay, rollback
-- **Zara AI (`/ai/*`):** `POST /chat`, `POST /customer-summary`, `POST /lead-insights`, `POST /business-insights`, `POST /report-generation`, `POST /draft`, `POST /reindex`, `GET /usage`, `POST /providers`
+- **Zyra AI (`/ai/*`):** `POST /chat`, `POST /customer-summary`, `POST /lead-insights`, `POST /business-insights`, `POST /report-generation`, `POST /draft`, `POST /reindex`, `GET /usage`, `POST /providers`
 - **Signature Intelligence:** `/business-twin/*`, `/simulations/*`, `/commitments/*`, `/friction/*`, `/privacy/*`, `/decisions/*`, `/intelligence/memory-graph/:customerId`, `/intelligence/effort-and-health`, `/intelligence/handovers`, `/intelligence/revenue-leakage/scan`
 - **Industry DNA & Integrations:** `/industry/*`, `/integrations/*`
 - **Portals, Subscriptions & Platform Admin:** `/portal/customer/*`, `/portal/partner/*`, `/subscriptions/*`, `/admin/*`

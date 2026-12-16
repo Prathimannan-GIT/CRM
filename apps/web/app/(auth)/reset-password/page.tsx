@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ZaraLogo } from '@/components/brand/zara-logo';
+import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { Button, Card, Input, PasswordInput } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 
@@ -43,7 +43,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
-            <ZaraLogo size="lg" />
+            <ZyraLogo size="lg" />
           </Link>
         </div>
         <Card className="p-6">

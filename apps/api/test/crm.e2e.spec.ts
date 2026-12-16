@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/database/prisma.service';
 import { signHmac } from '../src/common/security/crypto.util';
 
-describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
+describe('ZYRA CRM Full-Stack Integration & Security Suite', () => {
   let app: INestApplication;
   let prisma: PrismaService;
 
@@ -44,7 +44,7 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
   });
 
   it('1. Registers user, verifies email, logs in, rotates refresh token, and detects token reuse', async () => {
-    const email = `e2e-${Date.now()}@zara-test.io`;
+    const email = `e2e-${Date.now()}@zyra-test.io`;
     const reg = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({ fullName: 'E2E Architect', email, password: 'SecurePass!2026' })
@@ -88,7 +88,7 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
   });
 
   it('1b. Creates a brand new CRM account end-to-end (register -> resend -> verify -> login -> onboarding -> dashboard/leads)', async () => {
-    const email = `new-crm-${Date.now()}@zara-test.io`;
+    const email = `new-crm-${Date.now()}@zyra-test.io`;
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({ fullName: 'New CRM Owner', email, password: 'SecurePass!2026' })
@@ -157,27 +157,27 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
     // Login as seeded Tenant A owner & Tenant B owner
     const loginA = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'owner@apexcloud.io', password: 'ZaraDemo!2026' })
+      .send({ email: 'owner@apexcloud.io', password: 'ZyraDemo!2026' })
       .expect(201);
     ownerToken = loginA.body.data.accessToken;
     orgAId = loginA.body.data.organizations[0].organizationId;
 
     const loginB = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'owner@horizonbuilders.in', password: 'ZaraDemo!2026' })
+      .send({ email: 'owner@horizonbuilders.in', password: 'ZyraDemo!2026' })
       .expect(201);
     orgBToken = loginB.body.data.accessToken;
     orgBId = loginB.body.data.organizations[0].organizationId;
 
     const loginAdmin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'superadmin@zaracrm.io', password: 'ZaraAdmin!2026' })
+      .send({ email: 'superadmin@zyracrm.io', password: 'ZyraAdmin!2026' })
       .expect(201);
     adminToken = loginAdmin.body.data.accessToken;
 
     const loginPortal = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'client@northstar.io', password: 'ZaraDemo!2026' })
+      .send({ email: 'client@northstar.io', password: 'ZyraDemo!2026' })
       .expect(201);
     customerPortalToken = loginPortal.body.data.accessToken;
 
@@ -212,7 +212,7 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
 
   it('3. Enforces PostgreSQL Row-Level Security (RLS) directly at the DB layer', async () => {
     const orgBCustomersViaRls = await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SET LOCAL ROLE zara_app`;
+      await tx.$executeRaw`SET LOCAL ROLE zyra_app`;
       await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${orgAId}, true)`;
       return tx.customer.findMany({ where: { organizationId: orgBId } });
     });
@@ -307,7 +307,7 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
     expect(dash.body.data.metrics.totalRevenue).toBeGreaterThanOrEqual(11800);
   });
 
-  it('5. Executes Workflows, Tasks, Support Tickets, Zara AI, Promise Tracker, Friction Radar, and Trust Passport', async () => {
+  it('5. Executes Workflows, Tasks, Support Tickets, Zyra AI, Promise Tracker, Friction Radar, and Trust Passport', async () => {
     // Support ticket & Task
     const tkt = await request(app.getHttpServer())
       .post('/api/v1/tickets')
@@ -354,7 +354,7 @@ describe('ZARA CRM Full-Stack Integration & Security Suite', () => {
       .expect(201);
     expect(wfTest.body.data.status).toBe('TEST_MODE');
 
-    // Zara AI permitted retrieval + Prompt injection block
+    // Zyra AI permitted retrieval + Prompt injection block
     const aiRes = await request(app.getHttpServer())
       .post('/api/v1/ai/chat')
       .set('Authorization', `Bearer ${ownerToken}`)

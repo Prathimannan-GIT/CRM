@@ -35,7 +35,7 @@ const WORKING_INTEGRATIONS = [
     name: 'Signed Outgoing Webhooks (HMAC-SHA256)',
     status: 'LIVE SIGNATURE ENGINE',
     direction: 'Outbound Event Push',
-    data: 'Subscribed CRM events such as lead.created and invoice.paid with X-Zara-Signature.',
+    data: 'Subscribed CRM events such as lead.created and invoice.paid with X-Zyra-Signature.',
     setup: 'Register HTTPS endpoint URL in Integrations -> Outgoing Webhooks and trigger Test Signature.',
     disconnect: 'Remove or disable webhook subscriptions from your Integrations console.',
   },

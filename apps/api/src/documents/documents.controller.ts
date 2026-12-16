@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { PERMISSIONS } from '@zara/shared-types';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { CurrentTenant, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
 import { DocumentsService } from './documents.service';
 

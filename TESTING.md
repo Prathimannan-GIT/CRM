@@ -1,4 +1,4 @@
-# ZARA CRM — Testing & Quality Assurance Guide
+# ZYRA CRM — Testing & Quality Assurance Guide
 
 ## Test Suites
 
@@ -6,10 +6,10 @@
 Located in `apps/api/test/crm.e2e.spec.ts`. Executes against live PostgreSQL with RLS enabled:
 - Auth registration, verification, Argon2id login, refresh token rotation & reuse revocation
 - Cross-tenant API rejection (`403`), role escalation blocking (`403`), Platform Super Admin isolation (`403`)
-- Direct PostgreSQL Row-Level Security verification under non-superuser `zara_app`
+- Direct PostgreSQL Row-Level Security verification under non-superuser `zyra_app`
 - Signed file URL tamper rejection & Customer Portal record isolation
 - Full CRM business flow: Lead -> Customer -> Opportunity -> Quotation -> Discount Approval -> Invoice (GST breakdown) -> Payment -> Executive Dashboard metrics
-- Support tickets, Tasks, Workflow test mode, Zara AI citations & prompt-injection rejection, Promise Tracker, Friction Radar, Trust Passport DSR export
+- Support tickets, Tasks, Workflow test mode, Zyra AI citations & prompt-injection rejection, Promise Tracker, Friction Radar, Trust Passport DSR export
 
 Run:
 ```bash

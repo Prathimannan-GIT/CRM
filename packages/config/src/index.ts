@@ -1,6 +1,6 @@
-export const ZARA_BRAND = {
-  name: 'ZARA CRM',
-  shortName: 'ZARA',
+export const ZYRA_BRAND = {
+  name: 'ZYRA CRM',
+  shortName: 'ZYRA',
   tagline: 'One Platform. Every Business. Infinite Possibilities.',
   colors: {
     deepMidnightNavy: '#111827',

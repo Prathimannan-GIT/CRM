@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { INDUSTRY_DNA_PACKS } from '@zara/shared-types';
-import { ZaraLogo } from '@/components/brand/zara-logo';
+import { INDUSTRY_DNA_PACKS } from '@zyra/shared-types';
+import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { Button, Card, Input, Select, Badge } from '@/components/ui/primitives';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { OrgSummary, useAuthStore } from '@/store/auth.store';
@@ -137,7 +137,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-white dark:bg-[#0A0A0A] px-4 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <ZaraLogo size="md" showTagline />
+          <ZyraLogo size="md" showTagline />
           <div className="flex items-center gap-2">
             {organizations.length > 0 && (
               <Link href="/dashboard">

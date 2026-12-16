@@ -13,7 +13,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { CurrentTenant, Public, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
-import { PERMISSIONS } from '@zara/shared-types';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { StorageService } from './storage.service';
 
 @ApiTags('Storage')

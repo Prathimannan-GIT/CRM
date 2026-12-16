@@ -110,7 +110,7 @@ export class IntegrationsService {
   }
 
   async createApiKey(tenant: TenantContext, dto: { name: string; scopes?: string[] }) {
-    const rawKey = `zara_live_${generateSecureToken(20)}`;
+    const rawKey = `zyra_live_${generateSecureToken(20)}`;
     const prefix = rawKey.slice(0, 14);
     const created = await this.prisma.apiKey.create({
       data: {
@@ -159,15 +159,15 @@ export class IntegrationsService {
       where: { id: webhookId, organizationId: tenant.organizationId },
     });
     if (!wh) throw new NotFoundException('Webhook endpoint not found');
-    const payload = JSON.stringify({ event: 'zara.webhook.test', timestamp: new Date().toISOString() });
+    const payload = JSON.stringify({ event: 'zyra.webhook.test', timestamp: new Date().toISOString() });
     const sig = signHmac(payload, wh.id);
     const log = await this.prisma.webhookDeliveryLog.create({
       data: {
         webhookEndpointId: wh.id,
-        eventType: 'zara.webhook.test',
+        eventType: 'zyra.webhook.test',
         statusCode: 200,
         succeeded: true,
-        responseSnippet: `Signed test payload prepared (X-Zara-Signature: ${sig.slice(0, 16)}...)`,
+        responseSnippet: `Signed test payload prepared (X-Zyra-Signature: ${sig.slice(0, 16)}...)`,
       },
     });
     return log;

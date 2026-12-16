@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PERMISSIONS } from '@zara/shared-types';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/services/audit.service';
 import { TenantContext } from '../common/guards/tenant-rbac.guard';

@@ -97,7 +97,7 @@ export const useAuthStore = create<AuthState>()(
         }),
     }),
     {
-      name: 'zara-crm-auth',
+      name: 'zyra-crm-auth',
     },
   ),
 );

@@ -100,7 +100,7 @@ const COMPANY_PROFILES = [
 const PERSON_NAMES = [
   ['Aarav', 'Mehta'], ['Sophia', 'Laurent'], ['Daniel', 'Kowalski'], ['Maya', 'Lin'],
   ['Lucas', 'Fernandez'], ['Neha', 'Kapoor'], ['Ethan', 'Brooks'], ['Isabella', 'Rossi'],
-  ['Liam', 'OConnor'], ['Priya', 'Subramanian'], ['Noah', 'Goldstein'], ['Zara', 'Al-Mansoor'],
+  ['Liam', 'OConnor'], ['Priya', 'Subramanian'], ['Noah', 'Goldstein'], ['Zyra', 'Al-Mansoor'],
   ['Caleb', 'Wright'], ['Anika', 'Deshmukh'], ['Mateo', 'Silva'], ['Hannah', 'Weber'],
   ['Rishi', 'Agarwal'], ['Olivia', 'Carter'], ['Sebastian', 'Lind'], ['Meera', 'Joshi'],
   ['Julian', 'Mercer'], ['Elena', 'Volkova'], ['Siddharth', 'Nair'], ['Grace', 'Kim'],
@@ -119,7 +119,7 @@ async function hashDemoPassword(plain) {
 }
 
 async function ensureUsersAndMemberships(prisma, apex, horizon) {
-  const demoHash = await hashDemoPassword('ZaraDemo!2026');
+  const demoHash = await hashDemoPassword('ZyraDemo!2026');
   const roleRows = await prisma.role.findMany({ where: { organizationId: null } });
   const roleByCode = new Map(roleRows.map((r) => [r.code, r]));
 
@@ -651,7 +651,7 @@ async function seedRichOrgVolume(prisma, org, orgKey, depts, usersMap) {
         budget,
         actualSpend: Math.round(budget * 0.72),
         attributedRev: Math.round(budget * 3.4),
-        subject: `ZARA Suite Briefing Series #${i + 1}`,
+        subject: `ZYRA Suite Briefing Series #${i + 1}`,
         content: 'Automated multi-touch enterprise customer outreach sequence.',
       },
     });

@@ -1,5 +1,5 @@
 {
-  "name": "@zara/validation",
+  "name": "@zyra/validation",
   "version": "1.0.0",
   "private": true,
   "main": "dist/index.js",
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@zara/shared-types": "*",
+    "@zyra/shared-types": "*",
     "zod": "^3.23.8"
   },
   "devDependencies": {

@@ -3,7 +3,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-interface ZaraLogoProps {
+interface ZyraLogoProps {
   collapsed?: boolean;
   darkSurface?: boolean;
   size?: 'sm' | 'md' | 'lg';
@@ -11,37 +11,29 @@ interface ZaraLogoProps {
   className?: string;
 }
 
-export function ZaraLogo({
+export function ZyraLogo({
   collapsed = false,
   darkSurface = false,
   size = 'md',
   showTagline = false,
   className,
-}: ZaraLogoProps) {
+}: ZyraLogoProps) {
   const iconDim = size === 'lg' ? 48 : size === 'sm' ? 30 : 38;
 
   return (
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
-      <svg
+      <img
+        src="/brand/zyra-logo.jpg"
+        alt="ZYRA CRM Mark"
+        aria-label="ZYRA CRM Mark"
         width={iconDim}
         height={iconDim}
-        viewBox="0 0 48 48"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-label="ZYRA CRM Mark"
+        style={{ width: iconDim, height: iconDim }}
         className={cn(
-          'shrink-0 shadow-sm',
+          'shrink-0 object-cover shadow-sm border border-[#DC2626]/30 bg-[#0A0A0A]',
           size === 'sm' ? 'rounded-lg' : 'rounded-xl',
         )}
-      >
-        <rect width="48" height="48" rx="11" fill="#0A0A0A" />
-        <rect x="1" y="1" width="46" height="46" rx="10" stroke="#DC2626" strokeOpacity="0.45" strokeWidth="1.5" />
-        <path d="M12 13H36L28.5 21H12V13Z" fill="#FFFFFF" />
-        <path d="M36 13L21 35H12L27 13H36Z" fill="#DC2626" />
-        <path d="M19.5 27H36V35H12L19.5 27Z" fill="#FFFFFF" />
-        <circle cx="38" cy="10" r="2.2" fill="#DC2626" />
-      </svg>
+      />
 
       {!collapsed && (
         <div className="flex flex-col leading-none text-left">

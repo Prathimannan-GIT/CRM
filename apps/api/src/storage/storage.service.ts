@@ -119,7 +119,7 @@ export class StorageService {
 
     const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
     const payload = `${file.id}:${organizationId}:${expires}`;
-    const sig = signHmac(payload, process.env.FILE_SIGNING_SECRET || 'zara-dev-file-secret');
+    const sig = signHmac(payload, process.env.FILE_SIGNING_SECRET || 'zyra-dev-file-secret');
     return {
       url: `/api/v1/storage/raw-download/${file.id}?org=${organizationId}&expires=${expires}&sig=${sig}`,
       expiresAt: new Date(expires * 1000).toISOString(),
@@ -131,7 +131,7 @@ export class StorageService {
       throw new ForbiddenException('Signed download URL has expired');
     }
     const payload = `${fileId}:${organizationId}:${expires}`;
-    const valid = verifyHmac(payload, sig, process.env.FILE_SIGNING_SECRET || 'zara-dev-file-secret');
+    const valid = verifyHmac(payload, sig, process.env.FILE_SIGNING_SECRET || 'zyra-dev-file-secret');
     if (!valid) {
       throw new ForbiddenException('Invalid file download signature');
     }

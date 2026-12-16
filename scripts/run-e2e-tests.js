@@ -33,7 +33,7 @@ async function waitForHttp(url, timeoutMs = 60000) {
 
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
-  const pgPort = Number(process.env.ZARA_LOCAL_PG_PORT || 5433);
+  const pgPort = Number(process.env.ZYRA_LOCAL_PG_PORT || 5433);
   let pg = null;
   let apiProc = null;
   let webProc = null;
@@ -43,8 +43,8 @@ async function main() {
     const dataDir = path.join(rootDir, '.local-pg');
     pg = new EmbeddedPostgres({
       databaseDir: dataDir,
-      user: 'zara_admin',
-      password: 'zara_dev_password',
+      user: 'zyra_admin',
+      password: 'zyra_dev_password',
       port: pgPort,
       persistent: true,
       initdbFlags: ['--encoding=UTF8', '--locale=C'],
@@ -59,7 +59,7 @@ async function main() {
       ...process.env,
       NODE_ENV: 'production',
       PORT: '4000',
-      DATABASE_URL: process.env.DATABASE_URL || `postgresql://zara_admin:zara_dev_password@127.0.0.1:${pgPort}/zara_crm`,
+      DATABASE_URL: process.env.DATABASE_URL || `postgresql://zyra_admin:zyra_dev_password@127.0.0.1:${pgPort}/zyra_crm`,
       NEXT_PUBLIC_API_URL: 'http://127.0.0.1:4000/api/v1',
       NEXT_PUBLIC_WS_URL: 'http://127.0.0.1:4000',
       CORS_ORIGINS: 'http://127.0.0.1:3000,http://localhost:3000',

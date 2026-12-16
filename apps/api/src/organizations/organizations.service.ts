@@ -10,7 +10,7 @@ import {
   PERMISSIONS,
   SAAS_PLANS,
   SystemRoleCode,
-} from '@zara/shared-types';
+} from '@zyra/shared-types';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { QueueService } from '../queue/queue.service';
@@ -496,7 +496,7 @@ export class OrganizationsService {
       jobName: 'send_email',
       payload: {
         to: invitation.email,
-        subject: 'You are invited to join a ZARA CRM workspace',
+        subject: 'You are invited to join a ZYRA CRM workspace',
         html: `<p>Accept your workspace invitation using token: <b>${token}</b></p>`,
       },
     });

@@ -11,7 +11,7 @@ function decryptSecret(cipherText: string): string {
   const parts = cipherText.split(':');
   if (parts.length !== 3) throw new Error('Invalid encrypted payload format');
   const [ivHex, tagHex, dataHex] = parts;
-  const rawKey = process.env.ENCRYPTION_KEY || 'zara-dev-default-32-byte-secret-key-change';
+  const rawKey = process.env.ENCRYPTION_KEY || 'zyra-dev-default-32-byte-secret-key-change';
   const key = crypto.createHash('sha256').update(rawKey).digest();
   const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
   decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
@@ -183,23 +183,23 @@ async function runMaintenanceSweep() {
 
 async function bootstrap() {
   await prisma.$connect();
-  console.log('[ZARA WORKER] Connected to PostgreSQL.');
+  console.log('[ZYRA WORKER] Connected to PostgreSQL.');
 
   if (process.env.REDIS_ENABLED === 'true') {
     const connection = new IORedis(process.env.REDIS_URL || 'redis://127.0.0.1:6379', {
       maxRetriesPerRequest: null,
     });
     const worker = new Worker(
-      'zara-crm-jobs',
+      'zyra-crm-jobs',
       async (job) => {
         await handleJob(job.name, job.data as Record<string, unknown>);
       },
       { connection },
     );
-    console.log('[ZARA WORKER] BullMQ Redis worker started.');
+    console.log('[ZYRA WORKER] BullMQ Redis worker started.');
     void worker;
   } else {
-    console.log('[ZARA WORKER] Running PostgreSQL scheduled_jobs poller (REDIS_ENABLED=false).');
+    console.log('[ZYRA WORKER] Running PostgreSQL scheduled_jobs poller (REDIS_ENABLED=false).');
     setInterval(async () => {
       try {
         const due = await prisma.scheduledJob.findMany({
@@ -240,18 +240,18 @@ async function bootstrap() {
           }
         }
       } catch (err) {
-        console.error('[ZARA WORKER] Poller error:', err);
+        console.error('[ZYRA WORKER] Poller error:', err);
       }
     }, 5000);
   }
 
   setInterval(() => {
-    runMaintenanceSweep().catch((e) => console.error('[ZARA WORKER] Sweep error:', e));
+    runMaintenanceSweep().catch((e) => console.error('[ZYRA WORKER] Sweep error:', e));
   }, 60_000);
 }
 
 bootstrap().catch((err) => {
-  console.error('[ZARA WORKER] Fatal:', err);
+  console.error('[ZYRA WORKER] Fatal:', err);
   process.exit(1);
 });
 

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, ChevronDown, Menu, ShieldCheck, X } from 'lucide-react';
-import { ZaraLogo } from '@/components/brand/zara-logo';
+import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { Button } from '@/components/ui/primitives';
 import { useAuthStore } from '@/store/auth.store';
 import { cn } from '@/lib/utils';
@@ -99,7 +99,7 @@ export function PublicNavbar() {
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="transition-transform duration-150 hover:scale-[1.02]">
-          <ZaraLogo size="md" />
+          <ZyraLogo size="md" />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
@@ -292,7 +292,7 @@ export function PublicFooter() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-3 lg:col-span-1">
             <Link href="/" className="inline-block transition-transform duration-150 hover:scale-[1.02]">
-              <ZaraLogo size="md" />
+              <ZyraLogo size="md" />
             </Link>
             <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
               Multi-tenant CRM &amp; Business Intelligence platform uniting sales, service, billing, workflows, and AI under strict PostgreSQL isolation.

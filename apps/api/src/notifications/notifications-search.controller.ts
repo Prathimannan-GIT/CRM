@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { PERMISSIONS } from '@zara/shared-types';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { CurrentTenant, TenantContext } from '../common/decorators/auth.decorators';
 import { PrismaService } from '../database/prisma.service';
 

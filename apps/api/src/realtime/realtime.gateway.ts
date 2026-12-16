@@ -39,7 +39,7 @@ export class RealtimeGateway implements OnGatewayConnection {
       }
 
       const payload = await this.jwtService.verifyAsync<{ sub: string; sid: string }>(token, {
-        secret: process.env.JWT_ACCESS_SECRET || 'zara-dev-access-secret-change-me',
+        secret: process.env.JWT_ACCESS_SECRET || 'zyra-dev-access-secret-change-me',
       });
 
       const session = await this.prisma.session.findUnique({

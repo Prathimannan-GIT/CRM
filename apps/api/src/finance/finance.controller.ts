@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { createInvoiceSchema, recordPaymentSchema } from '@zara/validation';
-import { PERMISSIONS } from '@zara/shared-types';
+import { createInvoiceSchema, recordPaymentSchema } from '@zyra/validation';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { z } from 'zod';
 import { CurrentTenant, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';

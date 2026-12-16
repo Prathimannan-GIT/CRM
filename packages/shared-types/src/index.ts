@@ -414,7 +414,7 @@ export const SAAS_PLANS = [
   {
     code: 'PROFESSIONAL',
     name: 'Professional',
-    description: 'Advanced analytics, Zara AI, signature intelligence, and custom modules.',
+    description: 'Advanced analytics, Zyra AI, signature intelligence, and custom modules.',
     maxUsers: 100,
     maxLeads: 100000,
     maxAiTokensMonthly: 500000,
@@ -433,7 +433,7 @@ export const SAAS_PLANS = [
 
 export const CRM_SIDEBAR_MODULES = [
   { key: 'dashboard', label: 'Executive Dashboard', group: 'Overview' },
-  { key: 'ai', label: 'ZARA AI Intelligence', group: 'Overview' },
+  { key: 'ai', label: 'ZYRA AI Intelligence', group: 'Overview' },
   { key: 'leads', label: 'Leads', group: 'Core CRM' },
   { key: 'customers', label: 'Customers & Accounts', group: 'Core CRM' },
   { key: 'sales', label: 'Sales Pipeline & Deals', group: 'Core CRM' },
@@ -447,7 +447,7 @@ export const CRM_SIDEBAR_MODULES = [
   { key: 'inventory', label: 'Inventory & Orders', group: 'Operations' },
   { key: 'reports', label: 'Reports & BI', group: 'Operations' },
   { key: 'workflows', label: 'Workflows & Automation', group: 'Operations' },
-  { key: 'intelligence', label: 'ZARA Signature Intelligence Suite', group: 'Intelligence' },
+  { key: 'intelligence', label: 'ZYRA Signature Intelligence Suite', group: 'Intelligence' },
   { key: 'integrations', label: 'Integrations & API', group: 'Platform' },
 ] as const;
 

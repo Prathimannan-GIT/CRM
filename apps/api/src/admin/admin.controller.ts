@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { SystemRoleCode } from '@zara/shared-types';
+import { SystemRoleCode } from '@zyra/shared-types';
 import { AuthenticatedUser, CurrentUser, PlatformAdminOnly } from '../common/decorators/auth.decorators';
 import { PrismaService } from '../database/prisma.service';
 import { QueueService } from '../queue/queue.service';

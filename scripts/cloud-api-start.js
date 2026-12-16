@@ -11,44 +11,44 @@ const { PrismaClient } = require('@prisma/client');
 
 async function bootstrapCloudApi() {
   const rootDir = path.resolve(__dirname, '..');
-  console.log('[ZARA CLOUD] Syncing Prisma schema to database...');
+  console.log('[ZYRA CLOUD] Syncing Prisma schema to database...');
   execSync('npx prisma db push --schema=prisma/schema.prisma --skip-generate', {
     cwd: rootDir,
     stdio: 'inherit',
   });
 
-  console.log('[ZARA CLOUD] Applying Row-Level Security policies...');
+  console.log('[ZYRA CLOUD] Applying Row-Level Security policies...');
   try {
     execSync('npx prisma db execute --file=prisma/migrations/rls-policies.sql --schema=prisma/schema.prisma', {
       cwd: rootDir,
       stdio: 'inherit',
     });
   } catch (err) {
-    console.warn('[ZARA CLOUD] Non-fatal RLS notice:', err.message || err);
+    console.warn('[ZYRA CLOUD] Non-fatal RLS notice:', err.message || err);
   }
 
   const prisma = new PrismaClient();
   try {
     const planCount = await prisma.subscriptionPlan.count();
     if (planCount === 0) {
-      console.log('[ZARA CLOUD] Empty database detected — running initial seed...');
+      console.log('[ZYRA CLOUD] Empty database detected — running initial seed...');
       execSync('npx tsx prisma/seed/index.ts', { cwd: rootDir, stdio: 'inherit' });
     } else {
-      console.log(`[ZARA CLOUD] Database already initialized (${planCount} plans). Syncing baseline RBAC permissions & demo volume...`);
+      console.log(`[ZYRA CLOUD] Database already initialized (${planCount} plans). Syncing baseline RBAC permissions & demo volume...`);
       await syncBaselinePermissions(prisma);
       await ensureHorizonDemoSample(prisma);
       try {
         const { ensureRichDemoData } = require('../prisma/seed/rich-demo-data');
         await ensureRichDemoData(prisma);
       } catch (demoErr) {
-        console.warn('[ZARA CLOUD] Rich demo backfill notice:', demoErr.message || demoErr);
+        console.warn('[ZYRA CLOUD] Rich demo backfill notice:', demoErr.message || demoErr);
       }
     }
   } finally {
     await prisma.$disconnect();
   }
 
-  console.log('[ZARA CLOUD] Starting NestJS API server...');
+  console.log('[ZYRA CLOUD] Starting NestJS API server...');
   const api = spawn('node', ['apps/api/dist/src/main.js'], {
     cwd: rootDir,
     stdio: 'inherit',
@@ -177,7 +177,7 @@ async function ensureHorizonDemoSample(prisma) {
       });
     }
   } catch (err) {
-    console.warn('[ZARA CLOUD] Horizon backfill notice:', err.message || err);
+    console.warn('[ZYRA CLOUD] Horizon backfill notice:', err.message || err);
   }
 }
 
@@ -207,7 +207,7 @@ async function syncBaselinePermissions(prisma) {
 }
 
 bootstrapCloudApi().catch((err) => {
-  console.error('[ZARA CLOUD] Startup failed:', err);
+  console.error('[ZYRA CLOUD] Startup failed:', err);
   process.exit(1);
 });
 

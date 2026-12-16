@@ -13,7 +13,7 @@ export class HealthController {
   async check() {
     await this.prisma.$queryRaw`SELECT 1`;
     return {
-      message: 'ZARA CRM API is healthy',
+      message: 'ZYRA CRM API is healthy',
       data: {
         status: 'ok',
         database: 'connected',

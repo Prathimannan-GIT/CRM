@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { io } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { SOCKET_EVENTS } from '@zara/shared-types';
+import { SOCKET_EVENTS } from '@zyra/shared-types';
 import { useAuthStore } from '@/store/auth.store';
 
 export function useRealtimeSync() {

@@ -6,8 +6,8 @@ import {
   createDataSubjectRequestSchema,
   createDecisionSchema,
   createSimulationSchema,
-} from '@zara/validation';
-import { PERMISSIONS } from '@zara/shared-types';
+} from '@zyra/validation';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { z } from 'zod';
 import { CurrentTenant, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -16,7 +16,7 @@ import { PromisesService } from './promises.service';
 import { RadarAndLeakageService } from './radar-and-leakage.service';
 import { ContinuityAndTrustService } from './continuity-and-trust.service';
 
-@ApiTags('Zara Signature Intelligence')
+@ApiTags('Zyra Signature Intelligence')
 @ApiBearerAuth()
 @Controller()
 export class IntelligenceController {

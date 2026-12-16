@@ -6,7 +6,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PermissionKey, RecordScope } from '@zara/shared-types';
+import { PermissionKey, RecordScope } from '@zyra/shared-types';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AuthenticatedUser,

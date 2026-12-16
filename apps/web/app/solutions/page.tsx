@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { INDUSTRY_DNA_PACKS } from '@zara/shared-types';
+import { INDUSTRY_DNA_PACKS } from '@zyra/shared-types';
 import { ArrowRight, Building2, CheckCircle2, Layers, Settings2 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/primitives';
 import { PublicFooter, PublicNavbar } from '@/components/public/public-shell';

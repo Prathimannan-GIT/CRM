@@ -1,13 +1,13 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { aiChatSchema } from '@zara/validation';
-import { PERMISSIONS } from '@zara/shared-types';
+import { aiChatSchema } from '@zyra/validation';
+import { PERMISSIONS } from '@zyra/shared-types';
 import { z } from 'zod';
 import { CurrentTenant, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { AiService } from './ai.service';
 
-@ApiTags('Zara AI Intelligence')
+@ApiTags('Zyra AI Intelligence')
 @ApiBearerAuth()
 @Controller('ai')
 export class AiController {
@@ -20,7 +20,7 @@ export class AiController {
     @Body(new ZodValidationPipe(aiChatSchema)) body: z.infer<typeof aiChatSchema>,
   ) {
     const data = await this.aiService.chat(tenant, body.prompt, body.confirmedAction);
-    return { message: 'Zara AI response generated', data };
+    return { message: 'Zyra AI response generated', data };
   }
 
   @Post('customer-summary')

@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@zara/config', '@zara/shared-types', '@zara/validation'],
+  transpilePackages: ['@zyra/config', '@zyra/shared-types', '@zyra/validation'],
   images: {
     unoptimized: true,
   },

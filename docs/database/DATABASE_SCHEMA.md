@@ -1,4 +1,4 @@
-# ZARA CRM — Database Architecture & Entity Relationship Diagram
+# ZYRA CRM — Database Architecture & Entity Relationship Diagram
 
 ## Design Principles
 
@@ -56,7 +56,7 @@ erDiagram
 - **Group I (Calendar & Documents):** `appointments`, `meetings`, `meeting_participants`, `meeting_notes`, `documents`, `document_versions`, `document_permissions`, `contracts`, `signature_requests`
 - **Group J (Inventory):** `warehouses`, `inventory_products`, `stock_movements`, `suppliers`, `purchase_orders`, `purchase_order_items`, `sales_orders`, `sales_order_items`
 - **Group K (Automation):** `workflows`, `workflow_versions`, `workflow_triggers`, `workflow_conditions`, `workflow_actions`, `workflow_executions`, `workflow_execution_logs`, `scheduled_jobs`, `webhook_endpoints`, `webhook_delivery_logs`
-- **Group L (Zara Signature Suite):** `business_twin_snapshots`, `simulation_scenarios`, `simulation_assumptions`, `simulation_results`, `customer_commitments`, `commitment_events`, `customer_memory_nodes`, `customer_memory_edges`, `friction_alerts`, `friction_resolutions`, `knowledge_handover_records`, `workflow_replay_sessions`, `workflow_replay_events`, `customer_consents`, `data_subject_requests`, `revenue_leakage_alerts`, `relationship_health_scores`, `decision_journal_entries`, `decision_outcome_reviews`
+- **Group L (Zyra Signature Suite):** `business_twin_snapshots`, `simulation_scenarios`, `simulation_assumptions`, `simulation_results`, `customer_commitments`, `commitment_events`, `customer_memory_nodes`, `customer_memory_edges`, `friction_alerts`, `friction_resolutions`, `knowledge_handover_records`, `workflow_replay_sessions`, `workflow_replay_events`, `customer_consents`, `data_subject_requests`, `revenue_leakage_alerts`, `relationship_health_scores`, `decision_journal_entries`, `decision_outcome_reviews`
 - **Group M (Industry & Customization):** `industry_categories`, `industry_templates`, `industry_module_configs`, `industry_field_definitions`, `custom_modules`, `custom_fields`, `custom_field_values`, `custom_pipeline_configs`, `dashboard_layouts`, `dashboard_widgets`
 - **Group N (Platform & AI):** `subscription_plans`, `subscription_features`, `subscriptions`, `billing_records`, `usage_records`, `integrations`, `integration_credentials`, `api_keys`, `audit_logs`, `system_notifications`, `file_metadata`, `ai_usage_logs`, `ai_provider_configs`, `ai_embeddings`, `platform_feature_flags`
 

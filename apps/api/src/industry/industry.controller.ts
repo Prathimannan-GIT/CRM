@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { INDUSTRY_DNA_PACKS, PERMISSIONS } from '@zara/shared-types';
+import { INDUSTRY_DNA_PACKS, PERMISSIONS } from '@zyra/shared-types';
 import { CurrentTenant, Public, RequirePermissions, TenantContext } from '../common/decorators/auth.decorators';
 import { PrismaService } from '../database/prisma.service';
 
-@ApiTags('Zara Industry DNA')
+@ApiTags('Zyra Industry DNA')
 @Controller('industry')
 export class IndustryController {
   constructor(private readonly prisma: PrismaService) {}

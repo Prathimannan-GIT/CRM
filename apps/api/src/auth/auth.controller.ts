@@ -9,7 +9,7 @@ import {
   resendVerificationSchema,
   resetPasswordSchema,
   verifyEmailSchema,
-} from '@zara/validation';
+} from '@zyra/validation';
 import { z } from 'zod';
 import {
   AuthenticatedUser,

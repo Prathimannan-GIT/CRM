@@ -33,7 +33,7 @@ function parseDbTarget(dbUrl, defaultPort) {
 
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
-  const defaultPort = Number(process.env.ZARA_LOCAL_PG_PORT || 5433);
+  const defaultPort = Number(process.env.ZYRA_LOCAL_PG_PORT || 5433);
   const envDbUrl = process.env.DATABASE_URL;
   const target = parseDbTarget(envDbUrl, defaultPort);
   const alreadyRunning = await checkPort(target.host, target.port);
@@ -42,15 +42,15 @@ async function main() {
 
   if (!alreadyRunning) {
     const localRunning = await checkPort('127.0.0.1', defaultPort);
-    effectiveDbUrl = `postgresql://zara_admin:zara_dev_password@127.0.0.1:${defaultPort}/zara_crm`;
+    effectiveDbUrl = `postgresql://zyra_admin:zyra_dev_password@127.0.0.1:${defaultPort}/zyra_crm`;
     if (!localRunning) {
       const { default: EmbeddedPostgres } = await import('embedded-postgres');
       const dataDir = path.join(rootDir, '.local-pg');
       const alreadyInitialised = fs.existsSync(path.join(dataDir, 'PG_VERSION'));
       pg = new EmbeddedPostgres({
         databaseDir: dataDir,
-        user: 'zara_admin',
-        password: 'zara_dev_password',
+        user: 'zyra_admin',
+        password: 'zyra_dev_password',
         port: defaultPort,
         persistent: true,
         initdbFlags: ['--encoding=UTF8', '--locale=C'],

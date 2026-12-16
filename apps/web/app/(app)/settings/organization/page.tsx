@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, LogOut, Plus, Shield, SlidersHorizontal, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { CRM_SIDEBAR_MODULES, DEPARTMENT_MODULE_PRESETS } from '@zara/shared-types';
+import { CRM_SIDEBAR_MODULES, DEPARTMENT_MODULE_PRESETS } from '@zyra/shared-types';
 import { apiRequest, ApiError } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import { Badge, Button, Card, Input, Modal, PageHeader, PasswordInput, Select } from '@/components/ui/primitives';

@@ -49,8 +49,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { PERMISSIONS } from '@zara/shared-types';
-import { ZaraLogo } from '@/components/brand/zara-logo';
+import { PERMISSIONS } from '@zyra/shared-types';
+import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { apiRequest } from '@/lib/api-client';
 import { useRealtimeSync } from '@/hooks/use-realtime';
 import { useAuthStore } from '@/store/auth.store';
@@ -303,7 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex h-16 items-center justify-between border-b border-neutral-800 px-4">
           <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
-            <ZaraLogo collapsed={collapsed} darkSurface size="sm" />
+            <ZyraLogo collapsed={collapsed} darkSurface size="sm" />
           </Link>
           <button
             type="button"
