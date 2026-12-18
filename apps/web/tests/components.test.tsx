@@ -7,15 +7,15 @@ import { StatCard, Modal, EmptyState, Button } from '@/components/ui/primitives'
 describe('ZYRA CRM Design System Components', () => {
   it('renders ZyraLogo wordmark and tagline', () => {
     render(<ZyraLogo showTagline />);
-    expect(screen.getByText((_content, el) => el?.textContent === 'ZYRA')).toBeInTheDocument();
+    expect(screen.getByAltText('Zyra')).toHaveAttribute('src', '/brand/zyra-logo.jpg');
     expect(screen.getByText('CRM')).toBeInTheDocument();
     expect(screen.getByText('One Platform. Every Business. Infinite Possibilities.')).toBeInTheDocument();
   });
 
   it('hides wordmark when sidebar logo is collapsed', () => {
     render(<ZyraLogo collapsed />);
-    expect(screen.queryByText((_content, el) => el?.textContent === 'ZYRA')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('ZYRA CRM Mark')).toBeInTheDocument();
+    expect(screen.queryByText('CRM')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('ZYRA CRM Mark')).toHaveAttribute('src', '/brand/zyra-mark.jpg');
   });
 
   it('renders StatCard KPI values and hint text', () => {
