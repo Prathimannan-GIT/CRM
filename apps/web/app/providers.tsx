@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ThemeProvider } from 'next-themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
+import { ScrollToTop } from '@/components/ui/scroll-to-top';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
       <QueryClientProvider client={queryClient}>
         {children}
+        <ScrollToTop />
         <Toaster richColors position="top-right" />
       </QueryClientProvider>
     </ThemeProvider>

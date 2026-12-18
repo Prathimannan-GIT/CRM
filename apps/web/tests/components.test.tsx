@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ZyraLogo } from '@/components/brand/zyra-logo';
 import { StatCard, Modal, EmptyState, Button } from '@/components/ui/primitives';
+import { ScrollToTop } from '@/components/ui/scroll-to-top';
 
 describe('ZYRA CRM Design System Components', () => {
   it('renders ZyraLogo wordmark and tagline', () => {
@@ -48,6 +49,23 @@ describe('ZYRA CRM Design System Components', () => {
     );
     fireEvent.click(screen.getByText('Add Record'));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows ScrollToTop button after scrolling past threshold and scrolls to top on click', () => {
+    const scrollToSpy = vi.fn();
+    Object.defineProperty(window, 'scrollTo', { value: scrollToSpy, writable: true });
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true });
+
+    render(<ScrollToTop threshold={300} />);
+    const button = screen.getByLabelText('Scroll to top');
+    expect(button).toHaveAttribute('aria-hidden', 'true');
+
+    Object.defineProperty(window, 'scrollY', { value: 450, writable: true });
+    fireEvent.scroll(window);
+    expect(button).toHaveAttribute('aria-hidden', 'false');
+
+    fireEvent.click(button);
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
   });
 });
 

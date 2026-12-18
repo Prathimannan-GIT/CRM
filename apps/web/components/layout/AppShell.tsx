@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-[#2D3138] px-4">
-          <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+          <Link href="/" onClick={() => setMobileOpen(false)}>
             <ZyraLogo collapsed={collapsed} darkSurface size="sm" />
           </Link>
           <button
