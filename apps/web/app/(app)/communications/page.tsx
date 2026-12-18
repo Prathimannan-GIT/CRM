@@ -303,7 +303,7 @@ export default function CommunicationsPage() {
                     type="button"
                     onClick={() => setSelectedId(c.id)}
                     className={`w-full rounded-lg border p-3 text-left text-xs transition-colors ${
-                      activeConv?.id === c.id ? 'border-[#DC2626] bg-red-50/60 dark:bg-red-950/30' : 'border-border hover:bg-muted/40'
+                      activeConv?.id === c.id ? 'border-[#FF6B00] bg-[#FFF3E8]/80 dark:bg-[#FF6B00]/15' : 'border-border hover:bg-muted/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -328,8 +328,8 @@ export default function CommunicationsPage() {
                     <div>
                       <h2 className="text-sm font-semibold">{activeConv.subject}</h2>
                       <p className="text-xs text-muted-foreground">
-                        {activeConv.channelType} · {activeConv.status}
-                        {activeRecipient ? ` · To: ${activeRecipient}` : ''}
+                        {activeConv.channelType} Â· {activeConv.status}
+                        {activeRecipient ? ` Â· To: ${activeRecipient}` : ''}
                       </p>
                     </div>
                     {activeConv.status !== 'RESOLVED' && (
@@ -452,9 +452,9 @@ export default function CommunicationsPage() {
               <div key={c.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div>
                   <p className="font-semibold">
-                    {c.direction} · {c.phoneNumber}
+                    {c.direction} Â· {c.phoneNumber}
                   </p>
-                  <p className="text-muted-foreground">{c.notes || 'No call notes'} · {formatDate(c.calledAt)}</p>
+                  <p className="text-muted-foreground">{c.notes || 'No call notes'} Â· {formatDate(c.calledAt)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="info">{c.durationSeconds}s</Badge>

@@ -95,7 +95,7 @@ export function PublicNavbar() {
   return (
     <header
       ref={navRef}
-      className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur dark:bg-[#0A0A0A]/95"
+      className="sticky top-0 z-40 border-b border-border bg-[#FAF9F7]/95 backdrop-blur dark:bg-[#141619]/95"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="transition-transform duration-150 hover:scale-[1.02]">
@@ -108,8 +108,8 @@ export function PublicNavbar() {
             className={cn(
               'rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 hover:-translate-y-0.5',
               pathname === '/'
-                ? 'bg-[#DC2626]/10 text-[#DC2626]'
-                : 'text-neutral-800 hover:bg-neutral-100 hover:text-[#DC2626] dark:text-neutral-200 dark:hover:bg-neutral-900',
+                ? 'bg-[#FF6B00]/10 text-[#FF6B00]'
+                : 'text-[#1C1E22] hover:bg-[#F3F1EE] hover:text-[#FF6B00] dark:text-[#FAF9F7] dark:hover:bg-[#1C1E22]',
             )}
           >
             Home
@@ -134,8 +134,8 @@ export function PublicNavbar() {
                   className={cn(
                     'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 hover:-translate-y-0.5',
                     hasActiveChild || isOpen
-                      ? 'bg-[#DC2626]/10 text-[#DC2626]'
-                      : 'text-neutral-800 hover:bg-neutral-100 hover:text-[#DC2626] dark:text-neutral-200 dark:hover:bg-neutral-900',
+                      ? 'bg-[#FF6B00]/10 text-[#FF6B00]'
+                      : 'text-[#1C1E22] hover:bg-[#F3F1EE] hover:text-[#FF6B00] dark:text-[#FAF9F7] dark:hover:bg-[#1C1E22]',
                   )}
                 >
                   {group.label}
@@ -146,7 +146,7 @@ export function PublicNavbar() {
                   <div className="absolute left-0 top-full pt-1.5 z-50">
                     <div
                       className={cn(
-                        'rounded-xl border border-border bg-white p-2 shadow-xl dark:bg-[#111111]',
+                        'rounded-xl border border-border bg-[#FAF9F7] p-2 shadow-xl dark:bg-[#1C1E22]',
                         group.items.length > 6 ? 'w-[540px] grid grid-cols-2 gap-1' : 'w-80 space-y-1',
                       )}
                     >
@@ -158,11 +158,11 @@ export function PublicNavbar() {
                             href={item.href}
                             onClick={() => setOpenMenu(null)}
                             className={cn(
-                              'block rounded-lg border border-transparent px-3 py-2 transition-all duration-150 hover:border-[#DC2626]/30 hover:bg-red-50/60 dark:hover:bg-red-950/30',
-                              active && 'border-[#DC2626]/40 bg-red-50/70 dark:bg-red-950/40',
+                              'block rounded-lg border border-transparent px-3 py-2 transition-all duration-150 hover:border-[#FF6B00]/30 hover:bg-[#FFF3E8]/80 dark:hover:bg-[#FF6B00]/15',
+                              active && 'border-[#FF6B00]/40 bg-[#FFF3E8] dark:bg-[#FF6B00]/20',
                             )}
                           >
-                            <p className={cn('text-xs font-semibold', active ? 'text-[#DC2626]' : 'text-foreground')}>
+                            <p className={cn('text-xs font-semibold', active ? 'text-[#FF6B00]' : 'text-foreground')}>
                               {item.label}
                             </p>
                             <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{item.desc}</p>
@@ -181,8 +181,8 @@ export function PublicNavbar() {
             className={cn(
               'rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 hover:-translate-y-0.5',
               pathname === '/pricing'
-                ? 'bg-[#DC2626]/10 text-[#DC2626]'
-                : 'text-neutral-800 hover:bg-neutral-100 hover:text-[#DC2626] dark:text-neutral-200 dark:hover:bg-neutral-900',
+                ? 'bg-[#FF6B00]/10 text-[#FF6B00]'
+                : 'text-[#1C1E22] hover:bg-[#F3F1EE] hover:text-[#FF6B00] dark:text-[#FAF9F7] dark:hover:bg-[#1C1E22]',
             )}
           >
             Pricing
@@ -215,7 +215,7 @@ export function PublicNavbar() {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation menu"
-            className="rounded-lg border border-border p-2 text-foreground transition-colors hover:border-[#DC2626]/60 hover:bg-muted"
+            className="rounded-lg border border-border p-2 text-foreground transition-colors hover:border-[#FF6B00]/60 hover:bg-muted"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -223,22 +223,22 @@ export function PublicNavbar() {
       </div>
 
       {mobileOpen && (
-        <div className="max-h-[82vh] overflow-y-auto border-t border-border bg-white px-4 py-4 space-y-4 dark:bg-[#0A0A0A] lg:hidden">
+        <div className="max-h-[82vh] overflow-y-auto border-t border-border bg-[#FAF9F7] px-4 py-4 space-y-4 dark:bg-[#141619] lg:hidden">
           <div className="flex flex-wrap gap-2">
-            <Link href="/" onClick={() => setMobileOpen(false)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-[#DC2626]">
+            <Link href="/" onClick={() => setMobileOpen(false)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-[#FF6B00]">
               Home
             </Link>
-            <Link href="/pricing" onClick={() => setMobileOpen(false)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-[#DC2626]">
+            <Link href="/pricing" onClick={() => setMobileOpen(false)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-[#FF6B00]">
               Pricing
             </Link>
-            <Link href="/demo" onClick={() => setMobileOpen(false)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-[#DC2626]">
+            <Link href="/demo" onClick={() => setMobileOpen(false)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-[#FF6B00]">
               Live Demo
             </Link>
           </div>
 
           {DROPDOWN_MENUS.map((group) => (
             <div key={group.id} className="space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">{group.label}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FF6B00]">{group.label}</p>
               <div className="grid gap-1 sm:grid-cols-2">
                 {group.items.map((item) => (
                   <Link
@@ -246,8 +246,8 @@ export function PublicNavbar() {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      'rounded-lg border border-border/70 px-3 py-2 text-xs font-medium hover:border-[#DC2626]/60 hover:bg-red-50/40 dark:hover:bg-red-950/20',
-                      pathname === item.href && 'border-[#DC2626] text-[#DC2626]',
+                      'rounded-lg border border-border/70 px-3 py-2 text-xs font-medium hover:border-[#FF6B00]/60 hover:bg-[#FFF3E8]/60 dark:hover:bg-[#FF6B00]/15',
+                      pathname === item.href && 'border-[#FF6B00] text-[#FF6B00]',
                     )}
                   >
                     {item.label}
@@ -287,27 +287,27 @@ export function PublicNavbar() {
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-neutral-200 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-[#0A0A0A] dark:text-neutral-300">
+    <footer className="border-t border-border bg-[#FAF9F7] text-[#1C1E22] dark:border-[#2D3138] dark:bg-[#141619] dark:text-[#FAF9F7]/85">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-3 lg:col-span-1">
             <Link href="/" className="inline-block transition-transform duration-150 hover:scale-[1.02]">
               <ZyraLogo size="md" />
             </Link>
-            <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <p className="text-xs leading-relaxed text-[#525866] dark:text-[#FAF9F7]/70">
               Multi-tenant CRM &amp; Business Intelligence platform uniting sales, service, billing, workflows, and AI under strict PostgreSQL isolation.
             </p>
             <Link
               href="/security"
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-medium text-neutral-900 transition-colors hover:border-[#DC2626] dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[#F3F1EE] px-3 py-1 text-[11px] font-medium text-[#1C1E22] transition-colors hover:border-[#FF6B00] dark:border-[#2D3138] dark:bg-[#1C1E22] dark:text-[#FAF9F7]"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#DC2626]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#FF6B00]" />
               PostgreSQL RLS &amp; AES-256
             </Link>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Product</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#1C1E22] dark:text-[#FAF9F7]">Product</h3>
             <ul className="space-y-2">
               {[
                 { href: '/product', label: 'CRM Modules Overview' },
@@ -321,7 +321,7 @@ export function PublicFooter() {
                 { href: '/product/commerce', label: 'Inventory & Invoices' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
+                  <Link href={l.href} className="inline-block text-[#525866] transition-all hover:translate-x-0.5 hover:text-[#FF6B00] dark:text-[#FAF9F7]/70">
                     {l.label}
                   </Link>
                 </li>
@@ -330,7 +330,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Platform</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#1C1E22] dark:text-[#FAF9F7]">Platform</h3>
             <ul className="space-y-2">
               {[
                 { href: '/solutions', label: 'Industry Solutions (12 Packs)' },
@@ -342,7 +342,7 @@ export function PublicFooter() {
                 { href: '/pricing', label: 'Pricing & Plans' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
+                  <Link href={l.href} className="inline-block text-[#525866] transition-all hover:translate-x-0.5 hover:text-[#FF6B00] dark:text-[#FAF9F7]/70">
                     {l.label}
                   </Link>
                 </li>
@@ -351,7 +351,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Resources</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#1C1E22] dark:text-[#FAF9F7]">Resources</h3>
             <ul className="space-y-2">
               {[
                 { href: '/demo', label: 'Interactive Live Demo' },
@@ -361,7 +361,7 @@ export function PublicFooter() {
                 { href: '/contact', label: 'Contact & Support' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
+                  <Link href={l.href} className="inline-block text-[#525866] transition-all hover:translate-x-0.5 hover:text-[#FF6B00] dark:text-[#FAF9F7]/70">
                     {l.label}
                   </Link>
                 </li>
@@ -370,7 +370,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">Legal &amp; Company</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#1C1E22] dark:text-[#FAF9F7]">Legal &amp; Company</h3>
             <ul className="space-y-2">
               {[
                 { href: '/privacy-policy', label: 'Privacy Policy' },
@@ -380,7 +380,7 @@ export function PublicFooter() {
                 { href: '/forgot-password', label: 'Password Recovery' },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block text-neutral-600 transition-all hover:translate-x-0.5 hover:text-[#DC2626] dark:text-neutral-400">
+                  <Link href={l.href} className="inline-block text-[#525866] transition-all hover:translate-x-0.5 hover:text-[#FF6B00] dark:text-[#FAF9F7]/70">
                     {l.label}
                   </Link>
                 </li>
@@ -388,20 +388,20 @@ export function PublicFooter() {
             </ul>
             <p className="pt-2 text-[11px] text-neutral-500 leading-relaxed">
               ZYRA CRM Platform · Multi-Tenant Business Suite<br />
-              Support via <Link href="/contact" className="text-neutral-800 hover:text-[#DC2626] underline dark:text-neutral-300">Contact Form</Link>
+              Support via <Link href="/contact" className="text-[#1C1E22] hover:text-[#FF6B00] underline dark:text-[#FAF9F7]/85">Contact Form</Link>
             </p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-neutral-800">
-          <p>&copy; {new Date().getFullYear()} ZYRA CRM. All rights reserved. Red · White · Black Enterprise Edition.</p>
+        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border pt-6 text-xs text-[#525866] dark:border-[#2D3138] dark:text-[#FAF9F7]/65">
+          <p>&copy; {new Date().getFullYear()} ZYRA CRM. All rights reserved. Charcoal · Warm Orange · Soft White Edition.</p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/product" className="transition-colors hover:text-[#DC2626]">Product</Link>
-            <Link href="/pricing" className="transition-colors hover:text-[#DC2626]">Pricing</Link>
-            <Link href="/security" className="transition-colors hover:text-[#DC2626]">Security</Link>
-            <Link href="/privacy-policy" className="transition-colors hover:text-[#DC2626]">Privacy</Link>
-            <Link href="/terms" className="transition-colors hover:text-[#DC2626]">Terms</Link>
-            <Link href="/contact" className="transition-colors hover:text-[#DC2626]">Contact</Link>
+            <Link href="/product" className="transition-colors hover:text-[#FF6B00]">Product</Link>
+            <Link href="/pricing" className="transition-colors hover:text-[#FF6B00]">Pricing</Link>
+            <Link href="/security" className="transition-colors hover:text-[#FF6B00]">Security</Link>
+            <Link href="/privacy-policy" className="transition-colors hover:text-[#FF6B00]">Privacy</Link>
+            <Link href="/terms" className="transition-colors hover:text-[#FF6B00]">Terms</Link>
+            <Link href="/contact" className="transition-colors hover:text-[#FF6B00]">Contact</Link>
           </div>
         </div>
       </div>

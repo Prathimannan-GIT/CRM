@@ -28,7 +28,7 @@ export default function LandingPage() {
   const [previewTab, setPreviewTab] = useState<PreviewTab>('DASHBOARD');
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1">
@@ -40,7 +40,7 @@ export default function LandingPage() {
             </Badge>
             <h1 className="text-3xl font-black tracking-tight sm:text-5xl leading-tight">
               Run Every Lead, Customer, Sale, and Team Operation in{' '}
-              <span className="text-[#DC2626]">ZYRA CRM</span>
+              <span className="text-[#FF6B00]">ZYRA CRM</span>
             </h1>
             <p className="mt-4 text-base text-neutral-600 dark:text-neutral-400 sm:text-lg">
               Organize contacts and company accounts, track pipeline deals, coordinate follow-ups, automate workflows, bill with global or India GST taxes, and analyze performance from one strictly isolated workspace.
@@ -61,12 +61,12 @@ export default function LandingPage() {
 
           {/* 2. Interactive Product Preview */}
           <div className="mt-12">
-            <Card className="overflow-hidden border-neutral-200 dark:border-neutral-800 shadow-lg">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#0A0A0A] px-4 py-3 text-white">
+            <Card className="overflow-hidden border-border shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2D3138] bg-[#1C1E22] px-4 py-3 text-[#FAF9F7]">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-neutral-500" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FF6B00]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#525866]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FAF9F7]" />
                   <span className="ml-2 text-xs font-semibold tracking-wide">
                     ZYRA CRM Interactive Workspace Preview
                   </span>
@@ -83,8 +83,8 @@ export default function LandingPage() {
                       onClick={() => setPreviewTab(t.id)}
                       className={
                         previewTab === t.id
-                          ? 'rounded-md bg-[#DC2626] px-2.5 py-1 text-xs font-semibold text-white'
-                          : 'rounded-md bg-neutral-900 px-2.5 py-1 text-xs text-neutral-300 hover:bg-neutral-800 hover:text-white'
+                          ? 'rounded-md bg-[#FF6B00] px-2.5 py-1 text-xs font-semibold text-[#FAF9F7]'
+                          : 'rounded-md bg-[#26292E] px-2.5 py-1 text-xs text-[#FAF9F7]/75 hover:bg-[#2D3138] hover:text-[#FAF9F7]'
                       }
                     >
                       {t.label}
@@ -93,7 +93,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="p-5 sm:p-6 bg-neutral-50 dark:bg-[#0D0D0D] space-y-5">
+              <div className="p-5 sm:p-6 bg-[#F3F1EE] dark:bg-[#181A1E] space-y-5">
                 {previewTab === 'DASHBOARD' && (
                   <>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -108,7 +108,7 @@ export default function LandingPage() {
                             {kpi.label}
                           </p>
                           <p className="mt-1 text-xl font-bold tabular-nums">{kpi.val}</p>
-                          <p className="mt-0.5 text-[11px] text-[#DC2626]">{kpi.note}</p>
+                          <p className="mt-0.5 text-[11px] text-[#FF6B00]">{kpi.note}</p>
                         </Card>
                       ))}
                     </div>
@@ -123,8 +123,8 @@ export default function LandingPage() {
                           {[52, 68, 64, 82, 91, 100].map((pct, i) => (
                             <div key={i} className="flex flex-col items-center gap-1 h-full justify-end">
                               <div className="w-full flex items-end gap-1 h-20 justify-center">
-                                <div style={{ height: `${pct}%` }} className="w-3 rounded-t bg-[#DC2626]" />
-                                <div style={{ height: `${Math.max(30, pct - 14)}%` }} className="w-3 rounded-t bg-[#0A0A0A] dark:bg-white" />
+                                <div style={{ height: `${pct}%` }} className="w-3 rounded-t bg-[#FF6B00]" />
+                                <div style={{ height: `${Math.max(30, pct - 14)}%` }} className="w-3 rounded-t bg-[#1C1E22] dark:bg-[#FAF9F7]" />
                               </div>
                               <span className="text-[10px] text-muted-foreground">M{i + 1}</span>
                             </div>
@@ -140,7 +140,7 @@ export default function LandingPage() {
                         </div>
                         <div className="rounded-lg border border-border p-2.5">
                           <p className="font-medium">Promise Due in 48h</p>
-                          <p className="text-[#DC2626] text-[11px]">SOC2 Addendum · Alex Mercer</p>
+                          <p className="text-[#FF6B00] text-[11px]">SOC2 Addendum · Alex Mercer</p>
                         </div>
                       </Card>
                     </div>
@@ -158,7 +158,7 @@ export default function LandingPage() {
                       <Card key={col.stage} className="p-3.5 space-y-2">
                         <p className="text-xs font-bold border-b border-border pb-1.5">{col.stage}</p>
                         {col.deals.map((d) => (
-                          <div key={d} className="rounded-lg border border-border bg-card p-2.5 text-xs font-medium hover:border-[#DC2626]">
+                          <div key={d} className="rounded-lg border border-border bg-card p-2.5 text-xs font-medium hover:border-[#FF6B00]">
                             {d}
                           </div>
                         ))}
@@ -207,9 +207,9 @@ export default function LandingPage() {
         </section>
 
         {/* 3. Trust Bar — Verified Architecture & Security Assurances Only */}
-        <section className="border-y border-border bg-[#0A0A0A] text-white py-6">
+        <section className="border-y border-[#2D3138] bg-[#1C1E22] text-[#FAF9F7] py-6">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-400 mb-4">
+            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF9F7]/65 mb-4">
               Verified Technical &amp; Security Architecture
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
@@ -223,9 +223,9 @@ export default function LandingPage() {
               ].map((assurance) => (
                 <div
                   key={assurance}
-                  className="rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2.5 font-medium transition-colors hover:border-[#DC2626]"
+                  className="rounded-lg border border-[#2D3138] bg-[#141619] px-3 py-2.5 font-medium transition-colors hover:border-[#FF6B00]"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] mx-auto mb-1" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#FF6B00] mx-auto mb-1" />
                   {assurance}
                 </div>
               ))}
@@ -251,7 +251,7 @@ export default function LandingPage() {
               { title: 'Understand Performance', desc: 'Inspect live BI reports, revenue leakage scans, and Business Twin scenarios.' },
             ].map((b) => (
               <Card key={b.title} className="p-5 hover:-translate-y-1 space-y-1.5">
-                <span className="inline-block h-1.5 w-8 rounded bg-[#DC2626]" />
+                <span className="inline-block h-1.5 w-8 rounded bg-[#FF6B00]" />
                 <h3 className="text-sm font-bold">{b.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{b.desc}</p>
               </Card>
@@ -260,7 +260,7 @@ export default function LandingPage() {
         </section>
 
         {/* 5. Key Features Grid Linking to Detail Pages */}
-        <section className="bg-neutral-50 dark:bg-[#0D0D0D] border-y border-border py-14">
+        <section className="bg-[#F3F1EE] dark:bg-[#181A1E] border-y border-border py-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -276,21 +276,21 @@ export default function LandingPage() {
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { href: '/product/contacts', icon: <Users className="h-5 w-5 text-[#DC2626]" />, title: 'Contacts', desc: 'Stakeholder profiles, tags, communication history & CSV import/export.' },
-                { href: '/product/leads', icon: <Target className="h-5 w-5 text-[#DC2626]" />, title: 'Leads', desc: 'Multi-source lead capture, scoring, qualification & 1-click conversion.' },
-                { href: '/product/accounts', icon: <Building2 className="h-5 w-5 text-[#DC2626]" />, title: 'Companies', desc: 'Linked B2B contacts, account owners, Memory Graph & health scoring.' },
-                { href: '/product/deals', icon: <Briefcase className="h-5 w-5 text-[#DC2626]" />, title: 'Deals & Pipeline', desc: 'Configurable stages, weighted forecasting, discount approvals & quotes.' },
-                { href: '/product/tasks-calendar', icon: <UserCheck className="h-5 w-5 text-[#DC2626]" />, title: 'Tasks & Calendar', desc: 'Calls, meetings, reminders, team workload balancing & timelines.' },
-                { href: '/analytics', icon: <BarChart3 className="h-5 w-5 text-[#DC2626]" />, title: 'Reports & BI', desc: 'Sales, revenue, pipeline & team dashboards with CSV/Excel/PDF exports.' },
-                { href: '/automation', icon: <GitBranch className="h-5 w-5 text-[#DC2626]" />, title: 'Automation', desc: 'Trigger-condition-action rules, execution logs & Time Machine replay.' },
-                { href: '/ai-intelligence', icon: <Bot className="h-5 w-5 text-[#DC2626]" />, title: 'AI Intelligence', desc: 'Permission-aware summaries, risk signals & cited next best actions.' },
+                { href: '/product/contacts', icon: <Users className="h-5 w-5 text-[#FF6B00]" />, title: 'Contacts', desc: 'Stakeholder profiles, tags, communication history & CSV import/export.' },
+                { href: '/product/leads', icon: <Target className="h-5 w-5 text-[#FF6B00]" />, title: 'Leads', desc: 'Multi-source lead capture, scoring, qualification & 1-click conversion.' },
+                { href: '/product/accounts', icon: <Building2 className="h-5 w-5 text-[#FF6B00]" />, title: 'Companies', desc: 'Linked B2B contacts, account owners, Memory Graph & health scoring.' },
+                { href: '/product/deals', icon: <Briefcase className="h-5 w-5 text-[#FF6B00]" />, title: 'Deals & Pipeline', desc: 'Configurable stages, weighted forecasting, discount approvals & quotes.' },
+                { href: '/product/tasks-calendar', icon: <UserCheck className="h-5 w-5 text-[#FF6B00]" />, title: 'Tasks & Calendar', desc: 'Calls, meetings, reminders, team workload balancing & timelines.' },
+                { href: '/analytics', icon: <BarChart3 className="h-5 w-5 text-[#FF6B00]" />, title: 'Reports & BI', desc: 'Sales, revenue, pipeline & team dashboards with CSV/Excel/PDF exports.' },
+                { href: '/automation', icon: <GitBranch className="h-5 w-5 text-[#FF6B00]" />, title: 'Automation', desc: 'Trigger-condition-action rules, execution logs & Time Machine replay.' },
+                { href: '/ai-intelligence', icon: <Bot className="h-5 w-5 text-[#FF6B00]" />, title: 'AI Intelligence', desc: 'Permission-aware summaries, risk signals & cited next best actions.' },
               ].map((feat) => (
                 <Link key={feat.href} href={feat.href} className="block group">
                   <Card className="h-full p-5 hover:-translate-y-1">
-                    <div className="mb-3 inline-flex rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5">
+                    <div className="mb-3 inline-flex rounded-lg bg-[#FFF3E8] dark:bg-[#FF6B00]/15 p-2.5">
                       {feat.icon}
                     </div>
-                    <h3 className="text-sm font-bold flex items-center justify-between group-hover:text-[#DC2626]">
+                    <h3 className="text-sm font-bold flex items-center justify-between group-hover:text-[#FF6B00]">
                       {feat.title}
                       <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5" />
                     </h3>
@@ -311,14 +311,14 @@ export default function LandingPage() {
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { step: '01', icon: <Building2 className="h-4 w-4 text-[#DC2626]" />, title: 'Create Organization', desc: 'Register, verify email, and pick your Industry DNA template to provision stages and currencies.' },
-              { step: '02', icon: <Layers className="h-4 w-4 text-[#DC2626]" />, title: 'Add Your Team', desc: 'Invite members or create verified logins directly with 14 RBAC roles and branch/department scope.' },
-              { step: '03', icon: <Activity className="h-4 w-4 text-[#DC2626]" />, title: 'Manage Customer Work', desc: 'Convert leads, move deals, issue quotes & invoices, track tickets, and log promises.' },
-              { step: '04', icon: <TrendingUp className="h-4 w-4 text-[#DC2626]" />, title: 'Track Results', desc: 'Monitor live KPIs, friction alerts, revenue leakage, and exportable BI reports.' },
+              { step: '01', icon: <Building2 className="h-4 w-4 text-[#FF6B00]" />, title: 'Create Organization', desc: 'Register, verify email, and pick your Industry DNA template to provision stages and currencies.' },
+              { step: '02', icon: <Layers className="h-4 w-4 text-[#FF6B00]" />, title: 'Add Your Team', desc: 'Invite members or create verified logins directly with 14 RBAC roles and branch/department scope.' },
+              { step: '03', icon: <Activity className="h-4 w-4 text-[#FF6B00]" />, title: 'Manage Customer Work', desc: 'Convert leads, move deals, issue quotes & invoices, track tickets, and log promises.' },
+              { step: '04', icon: <TrendingUp className="h-4 w-4 text-[#FF6B00]" />, title: 'Track Results', desc: 'Monitor live KPIs, friction alerts, revenue leakage, and exportable BI reports.' },
             ].map((s) => (
               <Card key={s.step} className="p-5 hover:-translate-y-1 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-black text-[#DC2626] tabular-nums">{s.step}</span>
+                  <span className="text-lg font-black text-[#FF6B00] tabular-nums">{s.step}</span>
                   {s.icon}
                 </div>
                 <h3 className="text-sm font-bold">{s.title}</h3>
@@ -327,19 +327,19 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <Card className="p-8 sm:p-10 bg-[#0A0A0A] text-white border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-6">
+          <Card className="p-8 sm:p-10 bg-[#1C1E22] text-[#FAF9F7] border-[#2D3138] flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF6B00]">
                 <Lock className="h-3.5 w-3.5" /> Multi-Tenant · Zero Cross-Company Leakage
               </div>
               <h2 className="text-xl font-bold sm:text-2xl">Ready to explore ZYRA CRM?</h2>
-              <p className="text-sm text-neutral-400 max-w-xl">
+              <p className="text-sm text-[#FAF9F7]/70 max-w-xl">
                 Register your organization workspace free, or explore pre-seeded IT SaaS &amp; Construction environments inside our guided Demo Center.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link href="/demo">
-                <Button variant="outline" className="border-neutral-700 bg-neutral-900 text-white hover:bg-neutral-800">
+                <Button variant="outline" className="border-[#2D3138] bg-[#26292E] text-[#FAF9F7] hover:bg-[#2D3138]">
                   View Live Demo
                 </Button>
               </Link>

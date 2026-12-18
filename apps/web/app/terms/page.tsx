@@ -4,10 +4,10 @@ import { PublicFooter, PublicNavbar } from '@/components/public/public-shell';
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 space-y-6">
-        <Badge variant="primary">Legal · Terms of Service</Badge>
+        <Badge variant="primary">Legal Â· Terms of Service</Badge>
         <h1 className="text-3xl font-bold tracking-tight">ZYRA CRM Terms of Service</h1>
         <Card className="p-6 space-y-4 text-xs leading-relaxed text-muted-foreground">
           <section className="space-y-1">

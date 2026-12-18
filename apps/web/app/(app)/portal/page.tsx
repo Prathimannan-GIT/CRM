@@ -73,7 +73,7 @@ export default function CustomerPortalPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Customer Portal — ${data?.customer?.name || 'My Account'}`}
+        title={`Customer Portal â€” ${data?.customer?.name || 'My Account'}`}
         subtitle="Review & approve quotations, track invoices & payments, monitor service commitments, download shared documents, and submit support tickets."
       />
 
@@ -137,7 +137,7 @@ export default function CustomerPortalPage() {
               <div className="pt-2 space-y-2">
                 {data.tickets.map((t) => (
                   <div key={t.id} className="flex justify-between rounded-lg border border-border p-2.5 text-xs">
-                    <span>{t.ticketNumber} · {t.subject}</span>
+                    <span>{t.ticketNumber} Â· {t.subject}</span>
                     <Badge>{t.status}</Badge>
                   </div>
                 ))}
@@ -150,7 +150,7 @@ export default function CustomerPortalPage() {
               <h2 className="text-sm font-semibold">Service Commitments & Shared Documents</h2>
               {data.commitments.map((c) => (
                 <div key={c.id} className="flex justify-between rounded-lg border border-border p-3 text-xs">
-                  <span>{c.title} · Due {formatDate(c.dueDate)}</span>
+                  <span>{c.title} Â· Due {formatDate(c.dueDate)}</span>
                   <Badge variant={c.status === 'FULFILLED' ? 'success' : 'warning'}>{c.status}</Badge>
                 </div>
               ))}
@@ -166,14 +166,14 @@ export default function CustomerPortalPage() {
 
             <Card className="p-5 space-y-3">
               <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Star className="h-4 w-4 text-[#DC2626]" /> Rate Your Experience (CSAT Feedback)
+                <Star className="h-4 w-4 text-[#FF6B00]" /> Rate Your Experience (CSAT Feedback)
               </h2>
               <Select value={rating} onChange={(e) => setRating(e.target.value)}>
-                <option value="5">5 / 5 — Excellent</option>
-                <option value="4">4 / 5 — Good</option>
-                <option value="3">3 / 5 — Average</option>
-                <option value="2">2 / 5 — Needs Improvement</option>
-                <option value="1">1 / 5 — Poor</option>
+                <option value="5">5 / 5 â€” Excellent</option>
+                <option value="4">4 / 5 â€” Good</option>
+                <option value="3">3 / 5 â€” Average</option>
+                <option value="2">2 / 5 â€” Needs Improvement</option>
+                <option value="1">1 / 5 â€” Poor</option>
               </Select>
               <Textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} placeholder="Share optional feedback..." />
               <Button size="sm" onClick={() => submitFeedback.mutate()}>Submit Feedback</Button>

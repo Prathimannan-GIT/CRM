@@ -66,7 +66,7 @@ export default function WhatIfLabPage() {
 
       <Card className="p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <FlaskConical className="h-4 w-4 text-[#171717] dark:text-[#E5E5E5]" />
+          <FlaskConical className="h-4 w-4 text-[#1C1E22] dark:text-[#FAF9F7]" />
           <h2 className="text-sm font-semibold">Scenario Parameters</h2>
         </div>
 
@@ -116,7 +116,7 @@ export default function WhatIfLabPage() {
                 <div>
                   <p className="text-muted-foreground">Revenue</p>
                   <p className="font-semibold tabular-nums">
-                    {formatCurrency(r.baselineJson.revenue)} → {formatCurrency(r.projectedJson.revenue)}
+                    {formatCurrency(r.baselineJson.revenue)} â†’ {formatCurrency(r.projectedJson.revenue)}
                   </p>
                 </div>
                 <div>

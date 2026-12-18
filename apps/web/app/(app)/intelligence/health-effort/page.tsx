@@ -50,7 +50,7 @@ export default function HealthAndEffortPage() {
         {(data?.customers || []).map((c) => (
           <Card key={c.customerId} className="p-4 space-y-2 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link href={`/customers/${c.customerId}`} className="text-sm font-semibold text-[#DC2626] dark:text-[#EF4444] hover:underline">
+              <Link href={`/customers/${c.customerId}`} className="text-sm font-semibold text-[#FF6B00] dark:text-[#FF8A2B] hover:underline">
                 {c.name}
               </Link>
               <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export default function HealthAndEffortPage() {
               </div>
             </div>
             <p className="text-muted-foreground">
-              Transfers: {c.factors.departmentHops} · Repeated Info Asks: {c.factors.repeatedInfoRequests} · Reopened Tickets: {c.factors.reopenedTickets}
+              Transfers: {c.factors.departmentHops} Â· Repeated Info Asks: {c.factors.repeatedInfoRequests} Â· Reopened Tickets: {c.factors.reopenedTickets}
             </p>
             {c.recommendations.length > 0 && (
               <ul className="list-disc pl-4 text-foreground">

@@ -34,12 +34,12 @@ export default function PricingPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
         <section className="mx-auto max-w-3xl text-center space-y-4">
-          <Badge variant="primary">Item 22 · Transparent Plans</Badge>
+          <Badge variant="primary">Item 22 Â· Transparent Plans</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Simple Commercial SaaS Tiers Configured From Your Database
           </h1>
@@ -51,22 +51,22 @@ export default function PricingPage() {
             <button
               type="button"
               onClick={() => setCycle('MONTHLY')}
-              className={cycle === 'MONTHLY' ? 'rounded-md bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white' : 'px-3 py-1.5 text-xs font-medium text-muted-foreground'}
+              className={cycle === 'MONTHLY' ? 'rounded-md bg-[#FF6B00] px-3 py-1.5 text-xs font-semibold text-white' : 'px-3 py-1.5 text-xs font-medium text-muted-foreground'}
             >
               Monthly Billing
             </button>
             <button
               type="button"
               onClick={() => setCycle('ANNUAL')}
-              className={cycle === 'ANNUAL' ? 'rounded-md bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white' : 'px-3 py-1.5 text-xs font-medium text-muted-foreground'}
+              className={cycle === 'ANNUAL' ? 'rounded-md bg-[#FF6B00] px-3 py-1.5 text-xs font-semibold text-white' : 'px-3 py-1.5 text-xs font-medium text-muted-foreground'}
             >
               Annual Billing
             </button>
           </div>
         </section>
 
-        <Card className="p-4 flex items-start gap-2.5 text-xs bg-red-50/40 dark:bg-red-950/20 border-[#DC2626]/30">
-          <Info className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+        <Card className="p-4 flex items-start gap-2.5 text-xs bg-[#FFF3E8]/70 dark:bg-[#FF6B00]/10 border-[#FF6B00]/30">
+          <Info className="h-4 w-4 text-[#FF6B00] shrink-0 mt-0.5" />
           <p className="text-muted-foreground">
             <strong>Development Sandbox Billing Active:</strong> Pricing, limits, and trial periods are fetched live from PostgreSQL (`subscription_plans`) and configurable by the Platform Super Admin. No live credit card is charged during evaluation or 14-day trials.
           </p>
@@ -84,7 +84,7 @@ export default function PricingPage() {
                 key={plan.id}
                 className={
                   isPopular
-                    ? 'flex flex-col justify-between p-6 border-[#DC2626] shadow-md hover:-translate-y-1'
+                    ? 'flex flex-col justify-between p-6 border-[#FF6B00] shadow-md hover:-translate-y-1'
                     : 'flex flex-col justify-between p-6 hover:-translate-y-1'
                 }
               >
@@ -105,15 +105,15 @@ export default function PricingPage() {
                   <p className="text-xs text-muted-foreground leading-relaxed">{plan.description}</p>
                   <ul className="space-y-2 text-xs pt-2 border-t border-border">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FF6B00] shrink-0" />
                       Up to <strong>{plan.maxUsers.toLocaleString()}</strong> team users
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FF6B00] shrink-0" />
                       Up to <strong>{plan.maxLeads.toLocaleString()}</strong> CRM leads
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FF6B00] shrink-0" />
                       <strong>{plan.maxAiTokensMonthly.toLocaleString()}</strong> AI tokens/month
                     </li>
                   </ul>

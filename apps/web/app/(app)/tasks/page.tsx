@@ -143,12 +143,12 @@ export default function TasksPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedTaskId(t.id)}
-                  className="text-left text-sm font-medium hover:text-[#DC2626] transition-colors"
+                  className="text-left text-sm font-medium hover:text-[#FF6B00] transition-colors"
                 >
                   {t.title}
                 </button>
                 <p className="text-xs text-muted-foreground">
-                  {t.assignedToUser?.fullName || 'Unassigned'} · Due {formatDate(t.dueDate)}
+                  {t.assignedToUser?.fullName || 'Unassigned'} Â· Due {formatDate(t.dueDate)}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -186,12 +186,12 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedTaskId(t.id)}
-                      className="text-left text-xs font-semibold hover:text-[#DC2626]"
+                      className="text-left text-xs font-semibold hover:text-[#FF6B00]"
                     >
                       {t.title}
                     </button>
                     <div className="flex justify-between text-[11px] text-muted-foreground">
-                      <span>{t.priority} · {t.assignedToUser?.fullName || 'Unassigned'}</span>
+                      <span>{t.priority} Â· {t.assignedToUser?.fullName || 'Unassigned'}</span>
                       <span>{formatDate(t.dueDate)}</span>
                     </div>
                   </Card>
@@ -203,7 +203,7 @@ export default function TasksPage() {
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-semibold">Chronological Task Schedule</h2>
           {(tasks || []).map((t) => (
-            <div key={t.id} className="flex items-center gap-4 text-xs border-l-2 border-[#DC2626] pl-3 py-1">
+            <div key={t.id} className="flex items-center gap-4 text-xs border-l-2 border-[#FF6B00] pl-3 py-1">
               <span className="w-28 shrink-0 font-mono text-muted-foreground">{formatDate(t.dueDate)}</span>
               <span className="font-medium flex-1">{t.title}</span>
               <Badge>{t.status}</Badge>
@@ -218,7 +218,7 @@ export default function TasksPage() {
               <div className="flex justify-between text-xs">
                 <span>Open: {w.openCount}</span>
                 <span>Done: {w.completedCount}</span>
-                <span className="text-red-600">Overdue: {w.overdueCount}</span>
+                <span className="text-[#E05A00]">Overdue: {w.overdueCount}</span>
               </div>
             </Card>
           ))}

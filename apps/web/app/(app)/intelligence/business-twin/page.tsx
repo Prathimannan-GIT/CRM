@@ -70,7 +70,7 @@ export default function BusinessTwinPage() {
 
           <Card className="p-5">
             <h2 className="text-sm font-semibold flex items-center gap-2 mb-4">
-              <Network className="h-4 w-4 text-[#171717] dark:text-[#E5E5E5]" /> Operational Entity Relationship Model
+              <Network className="h-4 w-4 text-[#1C1E22] dark:text-[#FAF9F7]" /> Operational Entity Relationship Model
             </h2>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {twin.topology.nodes.map((n) => (
@@ -79,7 +79,7 @@ export default function BusinessTwinPage() {
                   <p className="font-semibold pt-1">{n.label}</p>
                   <p className="text-muted-foreground tabular-nums">
                     {n.count !== undefined ? `Records: ${n.count}` : ''}
-                    {n.value !== undefined ? ` · ${formatCurrency(n.value)}` : ''}
+                    {n.value !== undefined ? ` Â· ${formatCurrency(n.value)}` : ''}
                   </p>
                 </div>
               ))}
@@ -116,9 +116,9 @@ export default function BusinessTwinPage() {
           <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4 space-y-3 text-xs">
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <p className="text-muted-foreground">Baseline → Projected Revenue</p>
+                <p className="text-muted-foreground">Baseline â†’ Projected Revenue</p>
                 <p className="font-semibold text-sm tabular-nums">
-                  {formatCurrency(simResult.baselineJson.revenue)} → {formatCurrency(simResult.projectedJson.revenue)}
+                  {formatCurrency(simResult.baselineJson.revenue)} â†’ {formatCurrency(simResult.projectedJson.revenue)}
                 </p>
               </div>
               <div>

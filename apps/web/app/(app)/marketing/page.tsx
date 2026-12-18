@@ -210,7 +210,7 @@ export default function MarketingPage() {
                   <div>
                     <p className="text-sm font-semibold">{c.name}</p>
                     <p className="text-muted-foreground">
-                      {c.channel} · Budget {formatCurrency(c.budget)} · {c._count?.events || 0} events
+                      {c.channel} Â· Budget {formatCurrency(c.budget)} Â· {c._count?.events || 0} events
                     </p>
                     {c.subject && <p className="mt-1 text-muted-foreground">Subject: {c.subject}</p>}
                   </div>
@@ -274,7 +274,7 @@ export default function MarketingPage() {
               (landingPages || []).map((p) => (
                 <Card key={p.id} className="p-4 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Globe className="h-4 w-4 text-[#DC2626]" />
+                    <Globe className="h-4 w-4 text-[#FF6B00]" />
                     <div>
                       <p className="font-semibold">{p.title}</p>
                       <p className="font-mono text-muted-foreground">/lp/{p.slug}</p>
@@ -317,7 +317,7 @@ export default function MarketingPage() {
                 (loyaltyData?.loyalty || []).map((l) => (
                   <div key={l.id} className="flex justify-between rounded-lg border border-border p-3 text-xs">
                     <span className="font-semibold">{l.customer.name}</span>
-                    <Badge variant="violet">{l.tier} · {l.pointsBalance} pts</Badge>
+                    <Badge variant="violet">{l.tier} Â· {l.pointsBalance} pts</Badge>
                   </div>
                 ))
               )}

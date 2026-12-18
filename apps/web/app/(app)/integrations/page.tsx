@@ -275,13 +275,13 @@ export default function IntegrationsPage() {
       {/* Live SMTP Status Banner */}
       <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 text-xs">
-          <Mail className="h-5 w-5 text-[#DC2626] dark:text-[#EF4444]" />
+          <Mail className="h-5 w-5 text-[#FF6B00] dark:text-[#FF8A2B]" />
           <div>
             <p className="font-semibold">
               Email Relay Status:{' '}
               {smtpStatus?.configured ? (
                 <span className="text-emerald-600 dark:text-emerald-400">
-                  Ready ({smtpStatus.transport || 'SMTP'} · {smtpStatus.host} via {smtpStatus.source})
+                  Ready ({smtpStatus.transport || 'SMTP'} Â· {smtpStatus.host} via {smtpStatus.source})
                 </span>
               ) : (
                 <span className="text-amber-600">Awaiting Mail Provider Credentials</span>
@@ -376,7 +376,7 @@ export default function IntegrationsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Key className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
+            <Key className="h-4 w-4 text-[#FF6B00] dark:text-[#FF8A2B]" />
             <h2 className="text-sm font-semibold">API Keys</h2>
           </div>
           <div className="flex gap-2">
@@ -397,7 +397,7 @@ export default function IntegrationsPage() {
                   <p className="font-mono text-muted-foreground">{k.keyPrefix}...</p>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => revokeKeyMutation.mutate(k.id)}>
-                  <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                  <Trash2 className="h-3.5 w-3.5 text-[#E05A00]" />
                 </Button>
               </div>
             ))}
@@ -407,7 +407,7 @@ export default function IntegrationsPage() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Webhook className="h-4 w-4 text-[#171717] dark:text-[#E5E5E5]" />
+              <Webhook className="h-4 w-4 text-[#1C1E22] dark:text-[#FAF9F7]" />
               <h2 className="text-sm font-semibold">Outgoing Webhooks</h2>
             </div>
             <Button size="sm" variant="outline" onClick={() => setWhOpen(true)}>

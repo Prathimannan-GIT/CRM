@@ -17,17 +17,17 @@ export function ModuleShowcasePage({ spec }: { spec: ProductModuleSpec }) {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-14">
         <section className="space-y-4 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <Link href="/" className="hover:text-[#DC2626]">Home</Link>
+            <Link href="/" className="hover:text-[#FF6B00]">Home</Link>
             <span>/</span>
-            <Link href="/product" className="hover:text-[#DC2626]">Product</Link>
+            <Link href="/product" className="hover:text-[#FF6B00]">Product</Link>
             <span>/</span>
-            <span className="text-[#DC2626] font-medium">{spec.title}</span>
+            <span className="text-[#FF6B00] font-medium">{spec.title}</span>
           </div>
           <Badge variant="primary">{spec.badge}</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{spec.headline}</h1>
@@ -66,7 +66,7 @@ export function ModuleShowcasePage({ spec }: { spec: ProductModuleSpec }) {
 
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-100 dark:bg-neutral-900 border-b border-border text-[11px] uppercase text-muted-foreground">
+              <thead className="bg-[#F3F1EE] dark:bg-[#1C1E22] border-b border-border text-[11px] uppercase text-muted-foreground">
                 <tr>
                   {spec.previewColumns.map((col) => (
                     <th key={col} className="p-3 whitespace-nowrap">{col}</th>
@@ -103,7 +103,7 @@ export function ModuleShowcasePage({ spec }: { spec: ProductModuleSpec }) {
             {spec.capabilities.map((cap) => (
               <Card key={cap.title} className="p-5 hover:-translate-y-0.5 space-y-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#DC2626] shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#FF6B00] shrink-0" />
                   <h3 className="text-sm font-semibold">{cap.title}</h3>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{cap.detail}</p>
@@ -113,9 +113,9 @@ export function ModuleShowcasePage({ spec }: { spec: ProductModuleSpec }) {
         </section>
 
         {/* Record Connections */}
-        <Card className="p-6 space-y-3 bg-neutral-50 dark:bg-neutral-950">
+        <Card className="p-6 space-y-3 bg-[#F3F1EE] dark:bg-[#1C1E22]">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <Layers className="h-4 w-4 text-[#DC2626]" />
+            <Layers className="h-4 w-4 text-[#FF6B00]" />
             Connected CRM Modules
           </div>
           <p className="text-xs text-muted-foreground">

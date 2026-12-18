@@ -167,7 +167,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F7] dark:bg-[#141619] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -187,13 +187,13 @@ export default function RegisterPage() {
                 <div>
                   <label className="text-xs font-medium">Full Name</label>
                   <Input placeholder="Jane Doe" {...register('fullName')} className="mt-1" />
-                  {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName.message}</p>}
+                  {errors.fullName && <p className="mt-1 text-xs text-[#E05A00]">{errors.fullName.message}</p>}
                 </div>
 
                 <div>
                   <label className="text-xs font-medium">Work Email</label>
                   <Input type="email" placeholder="jane@acme.com" {...register('email')} className="mt-1" />
-                  {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+                  {errors.email && <p className="mt-1 text-xs text-[#E05A00]">{errors.email.message}</p>}
                 </div>
 
                 <div>
@@ -212,8 +212,8 @@ export default function RegisterPage() {
                             className={
                               step <= strengthScore
                                 ? strengthScore >= 4
-                                  ? 'rounded bg-[#0A0A0A] dark:bg-white'
-                                  : 'rounded bg-[#DC2626]'
+                                  ? 'rounded bg-[#1C1E22] dark:bg-[#FAF9F7]'
+                                  : 'rounded bg-[#FF6B00]'
                                 : 'rounded bg-neutral-200 dark:bg-neutral-800'
                             }
                           />
@@ -227,7 +227,7 @@ export default function RegisterPage() {
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     At least 8 characters with uppercase, lowercase, and a number.
                   </p>
-                  {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+                  {errors.password && <p className="mt-1 text-xs text-[#E05A00]">{errors.password.message}</p>}
                 </div>
 
                 <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
@@ -239,11 +239,11 @@ export default function RegisterPage() {
                   />
                   <span>
                     I agree to the{' '}
-                    <Link href="/terms" className="font-medium text-[#DC2626] hover:underline">
+                    <Link href="/terms" className="font-medium text-[#FF6B00] hover:underline">
                       Terms of Service
                     </Link>{' '}
                     and{' '}
-                    <Link href="/privacy-policy" className="font-medium text-[#DC2626] hover:underline">
+                    <Link href="/privacy-policy" className="font-medium text-[#FF6B00] hover:underline">
                       Privacy Policy
                     </Link>
                     .
@@ -288,7 +288,7 @@ export default function RegisterPage() {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={loading}
-                    className="font-medium text-[#DC2626] hover:underline disabled:opacity-50"
+                    className="font-medium text-[#FF6B00] hover:underline disabled:opacity-50"
                   >
                     Resend verification token
                   </button>
@@ -307,7 +307,7 @@ export default function RegisterPage() {
 
           <div className="mt-5 text-center text-xs text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/login" className="font-medium text-[#DC2626] hover:underline">
+            <Link href="/login" className="font-medium text-[#FF6B00] hover:underline">
               Sign in
             </Link>
           </div>

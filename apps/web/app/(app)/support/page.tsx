@@ -204,12 +204,12 @@ export default function SupportPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedTicketId(t.id)}
-                  className="text-left text-sm font-semibold hover:text-[#DC2626] transition-colors"
+                  className="text-left text-sm font-semibold hover:text-[#FF6B00] transition-colors"
                 >
-                  {t.ticketNumber} · {t.subject}
+                  {t.ticketNumber} Â· {t.subject}
                 </button>
                 <p className="text-xs text-muted-foreground">
-                  {t.customer?.name || 'General'} · {t.assignedToUser?.fullName || 'Unassigned'} · SLA Due {formatDate(t.slaDueAt)}
+                  {t.customer?.name || 'General'} Â· {t.assignedToUser?.fullName || 'Unassigned'} Â· SLA Due {formatDate(t.slaDueAt)}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -301,7 +301,7 @@ export default function SupportPage() {
       <Modal
         open={Boolean(activeTicket)}
         onClose={() => setSelectedTicketId(null)}
-        title={activeTicket ? `${activeTicket.ticketNumber} · ${activeTicket.subject}` : 'Ticket Details'}
+        title={activeTicket ? `${activeTicket.ticketNumber} Â· ${activeTicket.subject}` : 'Ticket Details'}
       >
         {activeTicket && (
           <div className="space-y-4">
@@ -313,7 +313,7 @@ export default function SupportPage() {
                 {activeTicket.status}
               </Badge>
               <span className="text-muted-foreground">
-                {activeTicket.customer?.name || 'General'} · SLA Due {formatDate(activeTicket.slaDueAt)}
+                {activeTicket.customer?.name || 'General'} Â· SLA Due {formatDate(activeTicket.slaDueAt)}
               </span>
             </div>
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs whitespace-pre-wrap">

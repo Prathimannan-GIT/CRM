@@ -41,32 +41,32 @@ const PILLARS = [
 
 const CAPABILITIES = [
   {
-    icon: <Database className="h-5 w-5 text-[#DC2626]" />,
+    icon: <Database className="h-5 w-5 text-[#FF6B00]" />,
     title: 'Real PostgreSQL Multi-Tenancy',
     desc: 'Every workspace runs strictly isolated inside shared infrastructure using signed JWT tenant checks plus PostgreSQL Row-Level Security (RLS).',
   },
   {
-    icon: <Building2 className="h-5 w-5 text-[#DC2626]" />,
+    icon: <Building2 className="h-5 w-5 text-[#FF6B00]" />,
     title: 'Who ZYRA CRM Serves',
     desc: 'Built for startups, freelancers, growing SMBs, and multi-branch enterprises across USD global hubs and INR India GST businesses.',
   },
   {
-    icon: <Bot className="h-5 w-5 text-[#DC2626]" />,
+    icon: <Bot className="h-5 w-5 text-[#FF6B00]" />,
     title: 'Auditable ZYRA AI & Retrieval',
     desc: 'Strict permission-aware RAG indexing and deterministic summaries that cite underlying CRM records and separate facts from predictions.',
   },
   {
-    icon: <Layers className="h-5 w-5 text-[#DC2626]" />,
+    icon: <Layers className="h-5 w-5 text-[#FF6B00]" />,
     title: 'External Customer & Partner Portals',
     desc: 'Dedicated portals allow clients to approve quotes, pay invoices, or raise tickets while vendors track assigned fulfillment orders.',
   },
   {
-    icon: <Lock className="h-5 w-5 text-[#DC2626]" />,
+    icon: <Lock className="h-5 w-5 text-[#FF6B00]" />,
     title: 'Zero-Trust Security Practices',
     desc: 'Argon2id hashing, optional TOTP 2FA, AES-256-GCM integration credential vaulting, rotating refresh tokens, and HMAC-signed document links.',
   },
   {
-    icon: <Globe2 className="h-5 w-5 text-[#DC2626]" />,
+    icon: <Globe2 className="h-5 w-5 text-[#FF6B00]" />,
     title: 'Live Cloud Mail & OpenAPI REST API',
     desc: 'Supports HTTPS email APIs (Brevo & Resend), custom SMTP relays, real delivery tracking, API keys, webhooks, and Swagger OpenAPI specs.',
   },
@@ -74,24 +74,24 @@ const CAPABILITIES = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 space-y-14">
         <section className="mx-auto max-w-3xl text-center space-y-4">
-          <Badge variant="primary">Item 25 · About ZYRA CRM</Badge>
+          <Badge variant="primary">Item 25 Â· About ZYRA CRM</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Built to Replace Disconnected Spreadsheets &amp; Rigid CRM Tools
           </h1>
           <p className="text-base text-muted-foreground sm:text-lg leading-relaxed">
-            Our mission is practical: give startups, growing companies, and multi-branch enterprises one connected platform for contacts, sales pipelines, GST billing, customer commitments, support, and operational intelligence—without hiding behind fake demos.
+            Our mission is practical: give startups, growing companies, and multi-branch enterprises one connected platform for contacts, sales pipelines, GST billing, customer commitments, support, and operational intelligenceâ€”without hiding behind fake demos.
           </p>
         </section>
 
         <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p) => (
             <Card key={p.label} className="p-6 hover:-translate-y-1">
-              <p className="text-3xl font-black tabular-nums text-[#DC2626]">{p.stat}</p>
+              <p className="text-3xl font-black tabular-nums text-[#FF6B00]">{p.stat}</p>
               <h2 className="mt-1 text-base font-semibold">{p.label}</h2>
               <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
             </Card>
@@ -101,7 +101,7 @@ export default function AboutPage() {
         <section className="space-y-6">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-[#DC2626]" /> Engineering &amp; Product Principles
+              <Sparkles className="h-5 w-5 text-[#FF6B00]" /> Engineering &amp; Product Principles
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Every module in ZYRA CRM connects directly to transactional PostgreSQL tables, audit trails, and real permission checks.
@@ -110,10 +110,10 @@ export default function AboutPage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {CAPABILITIES.map((c) => (
               <Card key={c.title} className="group p-6 hover:-translate-y-1">
-                <div className="mb-3 inline-flex rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5">
+                <div className="mb-3 inline-flex rounded-lg bg-[#FFF3E8] dark:bg-[#FF6B00]/20 p-2.5">
                   {c.icon}
                 </div>
-                <h3 className="text-base font-semibold transition-colors group-hover:text-[#DC2626]">
+                <h3 className="text-base font-semibold transition-colors group-hover:text-[#FF6B00]">
                   {c.title}
                 </h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{c.desc}</p>
@@ -123,9 +123,9 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <Card className="p-8 sm:p-10 bg-[#0A0A0A] text-white border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-6">
+          <Card className="p-8 sm:p-10 bg-[#1C1E22] text-white border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF6B00]">
                 <ShieldCheck className="h-4 w-4" /> Team Behind ZYRA CRM &amp; Support Contact
               </div>
               <h2 className="text-2xl font-bold">Start a company workspace or talk directly to our team</h2>

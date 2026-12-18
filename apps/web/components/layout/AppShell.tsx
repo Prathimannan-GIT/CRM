@@ -296,12 +296,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-neutral-800 bg-[#0A0A0A] text-neutral-200 transition-all duration-200 lg:static',
+          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#2D3138] bg-[#141619] text-[#FAF9F7]/85 transition-all duration-200 lg:static',
           collapsed ? 'lg:w-[70px]' : 'lg:w-64',
           mobileOpen ? 'w-64 translate-x-0' : '-translate-x-full lg:translate-x-0',
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b border-neutral-800 px-4">
+        <div className="flex h-16 items-center justify-between border-b border-[#2D3138] px-4">
           <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
             <ZyraLogo collapsed={collapsed} darkSurface size="sm" />
           </Link>
@@ -343,8 +343,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       className={cn(
                         'flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
                         active
-                          ? 'bg-[#DC2626] text-white shadow-sm'
-                          : 'text-neutral-300 hover:bg-neutral-900 hover:text-white',
+                          ? 'bg-[#FF6B00] text-[#FAF9F7] shadow-sm'
+                          : 'text-[#FAF9F7]/75 hover:bg-[#1C1E22] hover:text-[#FAF9F7]',
                         collapsed && 'justify-center px-2',
                       )}
                     >
@@ -359,10 +359,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         {!collapsed && (
-          <div className="border-t border-neutral-800 p-3 text-xs text-neutral-400">
+          <div className="border-t border-[#2D3138] p-3 text-xs text-[#FAF9F7]/65">
             <div className="flex items-center justify-between">
-              <span className="truncate font-medium text-neutral-200">{activeOrg?.name || 'No Workspace'}</span>
-              <Badge variant="primary" className="text-[10px] bg-[#DC2626]/20 text-red-300 border-[#DC2626]/40">
+              <span className="truncate font-medium text-[#FAF9F7]">{activeOrg?.name || 'No Workspace'}</span>
+              <Badge variant="primary" className="text-[10px] bg-[#FF6B00]/20 text-[#FF8A2B] border-[#FF6B00]/40">
                 {activeOrg?.subscription?.plan?.code || 'TRIAL'}
               </Badge>
             </div>
@@ -371,7 +371,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {activeOrg?.department ? ` · ${activeOrg.department.name}` : ''}
             </p>
             {deptModules && (
-              <p className="mt-1 truncate text-[10px] font-medium text-red-400">
+              <p className="mt-1 truncate text-[10px] font-medium text-[#FF8A2B]">
                 Department Menu Filter: {deptModules.size} modules
               </p>
             )}
@@ -396,7 +396,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs text-muted-foreground hover:border-[#DC2626] sm:w-64 md:w-80"
+              className="flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs text-muted-foreground hover:border-[#FF6B00] sm:w-64 md:w-80"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate flex-1 text-left">Search CRM or run command...</span>
@@ -414,7 +414,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setOrgMenuOpen((o) => !o)}
                 className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium hover:bg-muted max-w-[150px] sm:max-w-[210px]"
               >
-                <Building2 className="h-3.5 w-3.5 text-[#DC2626] shrink-0" />
+                <Building2 className="h-3.5 w-3.5 text-[#FF6B00] shrink-0" />
                 <span className="truncate">{activeOrg?.name || 'Select Workspace'}</span>
                 <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               </button>
@@ -430,7 +430,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       onClick={() => switchOrg(org.organizationId)}
                       className={cn(
                         'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs hover:bg-muted',
-                        org.organizationId === activeOrg?.organizationId && 'bg-red-50 text-[#DC2626] dark:bg-red-950/40 dark:text-red-300',
+                        org.organizationId === activeOrg?.organizationId && 'bg-[#FFF3E8] text-[#E05A00] dark:bg-[#FF6B00]/15 dark:text-[#FF8A2B]',
                       )}
                     >
                       <div className="min-w-0">
@@ -445,7 +445,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/onboarding"
                     onClick={() => setOrgMenuOpen(false)}
-                    className="block rounded-lg px-2.5 py-2 text-xs font-medium text-[#DC2626] hover:bg-muted"
+                    className="block rounded-lg px-2.5 py-2 text-xs font-medium text-[#FF6B00] hover:bg-muted"
                   >
                     + Create New Organization
                   </Link>
@@ -473,7 +473,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <Bell className="h-4 w-4" />
                 {(notifData?.unreadCount || 0) > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF6B00] px-1 text-[10px] font-bold text-[#FAF9F7]">
                     {notifData?.unreadCount}
                   </span>
                 )}
@@ -485,7 +485,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <button
                       type="button"
                       onClick={markAllRead}
-                      className="text-[11px] font-medium text-[#DC2626] hover:underline"
+                      className="text-[11px] font-medium text-[#FF6B00] hover:underline"
                     >
                       Mark all read
                     </button>
@@ -497,7 +497,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           key={n.id}
                           className={cn(
                             'rounded-lg p-2 text-xs border border-border',
-                            !n.readAt && 'bg-red-50/60 dark:bg-red-950/30',
+                            !n.readAt && 'bg-[#FFF3E8]/70 dark:bg-[#FF6B00]/15',
                           )}
                         >
                           <p className="font-medium">{n.title}</p>
@@ -658,7 +658,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       setCmdOpen(false);
                       router.push(cmd.href);
                     }}
-                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs font-medium hover:border-[#DC2626] hover:bg-muted text-left"
+                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs font-medium hover:border-[#FF6B00] hover:bg-muted text-left"
                   >
                     <span>{cmd.label}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />

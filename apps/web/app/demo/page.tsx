@@ -11,14 +11,14 @@ const DEMO_ACCOUNTS = [
     title: '1. IT SaaS Owner (Elena Vance)',
     email: 'owner@apexcloud.io',
     pass: 'ZyraDemo!2026',
-    org: 'Apex Cloud Systems (USD · IT Software)',
-    explore: 'Full admin dashboard, Leads, Customer 360°, Quotes, USD Invoices, Workflows & all 13 Signature Engines.',
+    org: 'Apex Cloud Systems (USD Â· IT Software)',
+    explore: 'Full admin dashboard, Leads, Customer 360Â°, Quotes, USD Invoices, Workflows & all 13 Signature Engines.',
   },
   {
     title: '2. Construction Owner (Rohan Sharma)',
     email: 'owner@horizonbuilders.in',
     pass: 'ZyraDemo!2026',
-    org: 'Horizon Builders Ltd (INR · India GST)',
+    org: 'Horizon Builders Ltd (INR Â· India GST)',
     explore: 'Construction Tender stages, Warehouse SKUs & Orders, and India GST 18% (CGST/SGST) invoicing.',
   },
   {
@@ -53,17 +53,17 @@ const DEMO_ACCOUNTS = [
 
 export default function DemoPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
         <section className="max-w-3xl space-y-4">
-          <Badge variant="primary">Item 23 · Safe Guided Demo Center</Badge>
+          <Badge variant="primary">Item 23 Â· Safe Guided Demo Center</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Explore ZYRA CRM Live Using Sample Seeded Workspaces
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Test every role, workflow, tax model, and signature intelligence screen inside pre-populated evaluation organizations using fictional sample businesses—keeping your real production company data isolated.
+            Test every role, workflow, tax model, and signature intelligence screen inside pre-populated evaluation organizations using fictional sample businessesâ€”keeping your real production company data isolated.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/login">
@@ -78,7 +78,7 @@ export default function DemoPage() {
         </section>
 
         <Card className="p-4 flex items-start gap-2.5 text-xs bg-neutral-50 dark:bg-neutral-950">
-          <ShieldAlert className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+          <ShieldAlert className="h-4 w-4 text-[#FF6B00] shrink-0 mt-0.5" />
           <p className="text-muted-foreground">
             <strong>Sample Demo Environment Only:</strong> All demo companies (*Apex Cloud Systems*, *Horizon Builders Ltd*, *Northstar Health Systems*) contain sample seed records created strictly for safe evaluation. On `/login`, click any quick-fill card to fill credentials automatically.
           </p>
@@ -109,18 +109,18 @@ export default function DemoPage() {
 
         <Card className="p-6 space-y-3">
           <h2 className="text-base font-bold flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#DC2626]" /> Suggested 5-Step Guided Walkthrough
+            <Sparkles className="h-4 w-4 text-[#FF6B00]" /> Suggested 5-Step Guided Walkthrough
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs text-muted-foreground">
             {[
               '1. Sign in as alex@apexcloud.io and switch between Apex ($) and Horizon (INR).',
-              '2. Open /customers -> Northstar Health to inspect Customer 360° & Memory Graph.',
+              '2. Open /customers -> Northstar Health to inspect Customer 360Â° & Memory Graph.',
               '3. Open /intelligence/friction-radar and click Scan Workspace -> convert alert to Task.',
               '4. Open /reports, apply filters, and export CSV/Excel or send Email Report.',
               '5. Sign in as client@northstar.io to view the restricted Customer Portal.',
             ].map((step) => (
               <div key={step} className="rounded-lg border border-border p-3 flex items-start gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#FF6B00] shrink-0 mt-0.5" />
                 <span>{step}</span>
               </div>
             ))}

@@ -78,10 +78,10 @@ export default function DocumentsPage() {
             (docs || []).map((d) => (
               <div key={d.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
                 <div className="flex items-center gap-2.5">
-                  <FileText className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
+                  <FileText className="h-4 w-4 text-[#FF6B00] dark:text-[#FF8A2B]" />
                   <div>
                     <p className="font-semibold">{d.title}</p>
-                    <p className="text-muted-foreground">{d.folder} · v{d.currentVersion} · {formatDate(d.updatedAt)}</p>
+                    <p className="text-muted-foreground">{d.folder} Â· v{d.currentVersion} Â· {formatDate(d.updatedAt)}</p>
                   </div>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => downloadSigned(d.id)}>
@@ -97,8 +97,8 @@ export default function DocumentsPage() {
           {(contracts || []).map((c) => (
             <div key={c.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
               <div>
-                <p className="font-semibold">{c.contractNumber} · {c.title}</p>
-                <p className="text-muted-foreground">{c.customer.name} · Expires {formatDate(c.endDate)}</p>
+                <p className="font-semibold">{c.contractNumber} Â· {c.title}</p>
+                <p className="text-muted-foreground">{c.customer.name} Â· Expires {formatDate(c.endDate)}</p>
               </div>
               <Badge variant={c.status === 'ACTIVE' ? 'success' : 'warning'}>{c.status}</Badge>
             </div>
@@ -113,7 +113,7 @@ export default function DocumentsPage() {
           <input
             type="file"
             onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#DC2626] file:px-3 file:py-1.5 file:text-xs file:text-white"
+            className="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#FF6B00] file:px-3 file:py-1.5 file:text-xs file:text-white"
           />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setUploadOpen(false)}>Cancel</Button>

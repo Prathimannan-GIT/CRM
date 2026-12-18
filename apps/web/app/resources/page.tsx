@@ -21,12 +21,12 @@ export default function ResourcesPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
         <section className="max-w-3xl space-y-4">
-          <Badge variant="primary">Item 24 · Resources &amp; Help Center</Badge>
+          <Badge variant="primary">Item 24 Â· Resources &amp; Help Center</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Getting-Started Guides, Tutorials &amp; Platform Release Notes
           </h1>
@@ -46,7 +46,7 @@ export default function ResourcesPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-[#DC2626]" /> Documentation &amp; Tutorials
+            <BookOpen className="h-5 w-5 text-[#FF6B00]" /> Documentation &amp; Tutorials
           </h2>
           <div className="grid gap-4 md:grid-cols-2">
             {filtered.map((a) => (
@@ -64,7 +64,7 @@ export default function ResourcesPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#DC2626]" /> Platform Release Notes
+            <Sparkles className="h-5 w-5 text-[#FF6B00]" /> Platform Release Notes
           </h2>
           <div className="grid gap-4 md:grid-cols-2">
             {RELEASE_NOTES.map((rel) => (
@@ -85,7 +85,7 @@ export default function ResourcesPage() {
 
         <Card className="p-6 flex flex-wrap items-center justify-between gap-4 bg-neutral-50 dark:bg-neutral-950">
           <div className="flex items-center gap-3">
-            <LifeBuoy className="h-6 w-6 text-[#DC2626] shrink-0" />
+            <LifeBuoy className="h-6 w-6 text-[#FF6B00] shrink-0" />
             <div>
               <h3 className="text-sm font-bold">Still Need Help or Custom Setup?</h3>
               <p className="text-xs text-muted-foreground">Browse FAQs or reach out directly through our Contact &amp; Support form.</p>

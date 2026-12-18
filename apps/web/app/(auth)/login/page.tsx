@@ -86,7 +86,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F7] dark:bg-[#141619] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -109,13 +109,13 @@ export default function LoginPage() {
                 {...register('email')}
                 className="mt-1"
               />
-              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+              {errors.email && <p className="mt-1 text-xs text-[#E05A00]">{errors.email.message}</p>}
             </div>
 
             <div>
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-foreground">Password</label>
-                <Link href="/forgot-password" className="text-xs text-[#DC2626] hover:underline">
+                <Link href="/forgot-password" className="text-xs text-[#FF6B00] hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -124,7 +124,7 @@ export default function LoginPage() {
                 {...register('password')}
                 className="mt-1"
               />
-              {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+              {errors.password && <p className="mt-1 text-xs text-[#E05A00]">{errors.password.message}</p>}
             </div>
 
             {mfaNeeded && (
@@ -145,7 +145,7 @@ export default function LoginPage() {
 
           <div className="mt-4 text-center text-xs text-muted-foreground">
             New to ZYRA CRM?{' '}
-            <Link href="/register" className="font-medium text-[#DC2626] hover:underline">
+            <Link href="/register" className="font-medium text-[#FF6B00] hover:underline">
               Create an organization account
             </Link>
           </div>
@@ -184,7 +184,7 @@ export default function LoginPage() {
                 key={acc.email}
                 type="button"
                 onClick={() => fillSeedAccount(acc.email, acc.pass)}
-                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left transition-all duration-150 hover:border-[#DC2626] hover:bg-red-50/50 dark:hover:bg-neutral-900 hover:-translate-y-0.5 hover:shadow-sm"
+                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-left transition-all duration-150 hover:border-[#FF6B00] hover:bg-[#FFF3E8]/60 dark:hover:bg-[#1C1E22] hover:-translate-y-0.5 hover:shadow-sm"
               >
                 <span className="font-medium truncate">{acc.label}</span>
                 <span className="text-muted-foreground ml-2 shrink-0">{acc.email}</span>
@@ -194,15 +194,15 @@ export default function LoginPage() {
         </Card>
 
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground pt-1">
-          <Link href="/" className="transition-colors hover:text-[#DC2626]">Home</Link>
+          <Link href="/" className="transition-colors hover:text-[#FF6B00]">Home</Link>
           <span>·</span>
-          <Link href="/demo" className="transition-colors hover:text-[#DC2626]">Live Demo</Link>
+          <Link href="/demo" className="transition-colors hover:text-[#FF6B00]">Live Demo</Link>
           <span>·</span>
-          <Link href="/about" className="transition-colors hover:text-[#DC2626]">About</Link>
+          <Link href="/about" className="transition-colors hover:text-[#FF6B00]">About</Link>
           <span>·</span>
-          <Link href="/faq" className="transition-colors hover:text-[#DC2626]">FAQ</Link>
+          <Link href="/faq" className="transition-colors hover:text-[#FF6B00]">FAQ</Link>
           <span>·</span>
-          <Link href="/contact" className="transition-colors hover:text-[#DC2626]">Contact</Link>
+          <Link href="/contact" className="transition-colors hover:text-[#FF6B00]">Contact</Link>
         </div>
       </div>
     </div>

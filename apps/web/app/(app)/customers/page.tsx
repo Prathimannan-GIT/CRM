@@ -85,7 +85,7 @@ export default function CustomersPage() {
     <div className="space-y-5">
       <PageHeader
         title="Customers & Contacts"
-        subtitle="Unified customer database with 360° relationship intelligence, LTV, and health index."
+        subtitle="Unified customer database with 360Â° relationship intelligence, LTV, and health index."
         actions={
           <>
             <Button
@@ -139,17 +139,17 @@ export default function CustomersPage() {
                 <th className="p-3">Effort Score</th>
                 <th className="p-3">LTV</th>
                 <th className="p-3">Records</th>
-                <th className="p-3 text-right">360° View</th>
+                <th className="p-3 text-right">360Â° View</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {customers.map((c) => (
                 <tr key={c.id} className="hover:bg-muted/40">
                   <td className="p-3">
-                    <Link href={`/customers/${c.id}`} className="font-semibold text-[#DC2626] dark:text-[#EF4444] hover:underline">
+                    <Link href={`/customers/${c.id}`} className="font-semibold text-[#FF6B00] dark:text-[#FF8A2B] hover:underline">
                       {c.name}
                     </Link>
-                    <p className="text-muted-foreground">{c.email || c.phone || '—'}</p>
+                    <p className="text-muted-foreground">{c.email || c.phone || 'â€”'}</p>
                   </td>
                   <td className="p-3">
                     <Badge>{c.type}</Badge>
@@ -171,12 +171,12 @@ export default function CustomersPage() {
                   <td className="p-3 tabular-nums">{c.effortScore}/100</td>
                   <td className="p-3 tabular-nums font-semibold">{formatCurrency(c.lifetimeValue)}</td>
                   <td className="p-3 text-muted-foreground">
-                    {c._count?.opportunities || 0} deals · {c._count?.invoices || 0} inv · {c._count?.supportTickets || 0} tkt
+                    {c._count?.opportunities || 0} deals Â· {c._count?.invoices || 0} inv Â· {c._count?.supportTickets || 0} tkt
                   </td>
                   <td className="p-3 text-right">
                     <Link href={`/customers/${c.id}`}>
                       <Button variant="outline" size="sm">
-                        <Eye className="h-3.5 w-3.5" /> Open 360°
+                        <Eye className="h-3.5 w-3.5" /> Open 360Â°
                       </Button>
                     </Link>
                   </td>
@@ -193,7 +193,7 @@ export default function CustomersPage() {
             <div>
               <label className="text-xs font-medium">Customer Name *</label>
               <Input {...register('name')} className="mt-1" />
-              {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name.message}</p>}
+              {errors.name && <p className="text-xs text-[#E05A00] mt-1">{errors.name.message}</p>}
             </div>
             <div>
               <label className="text-xs font-medium">Type</label>

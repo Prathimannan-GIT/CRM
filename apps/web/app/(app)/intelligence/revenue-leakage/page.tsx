@@ -56,7 +56,7 @@ export default function RevenueLeakagePage() {
                   </div>
                   <p className="text-sm font-medium">{a.title}</p>
                 </div>
-                <p className="text-sm font-semibold tabular-nums text-red-600">
+                <p className="text-sm font-semibold tabular-nums text-[#E05A00]">
                   {formatCurrency(a.exposureAmount, data.currencyCode)}
                 </p>
               </div>

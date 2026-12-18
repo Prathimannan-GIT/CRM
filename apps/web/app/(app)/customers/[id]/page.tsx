@@ -156,8 +156,8 @@ export default function Customer360Page() {
       </div>
 
       {aiSummary && (
-        <Card className="p-4 border-amber-300 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20">
-          <p className="text-xs font-semibold text-[#DC2626] dark:text-[#EF4444] mb-2">Zyra AI Customer Intelligence Summary</p>
+        <Card className="p-4 border-[#FF6B00]/40 dark:border-[#FF8A2B]/40 bg-[#FFF3E8]/70 dark:bg-[#FF6B00]/10">
+          <p className="text-xs font-semibold text-[#FF6B00] dark:text-[#FF8A2B] mb-2">Zyra AI Customer Intelligence Summary</p>
           <ul className="list-disc pl-4 space-y-1 text-xs">
             {aiSummary.facts.map((f, i) => (
               <li key={i}>{f}</li>
@@ -228,14 +228,14 @@ export default function Customer360Page() {
       {tab === 'MEMORY' && (
         <Card className="p-5">
           <div className="flex items-center gap-2 mb-4">
-            <Network className="h-4 w-4 text-[#171717] dark:text-[#E5E5E5]" />
+            <Network className="h-4 w-4 text-[#1C1E22] dark:text-[#FAF9F7]" />
             <h2 className="text-sm font-semibold">Zyra Customer Memory Graph</h2>
           </div>
           {memoryGraph ? (
             <div className="grid gap-4 lg:grid-cols-3">
               <div className="lg:col-span-2 rounded-xl border border-border bg-muted/20 p-4 overflow-x-auto">
                 <svg viewBox="0 0 640 320" className="w-full h-72">
-                  <circle cx="320" cy="160" r="34" fill="#DC2626" />
+                  <circle cx="320" cy="160" r="34" fill="#FF6B00" />
                   <text x="320" y="164" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="600">
                     CUSTOMER
                   </text>
@@ -245,8 +245,8 @@ export default function Customer360Page() {
                     const y = 160 + Math.sin(angle) * 115;
                     return (
                       <g key={node.id}>
-                        <line x1="320" y1="160" x2={x} y2={y} stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="3 3" />
-                        <circle cx={x} cy={y} r="20" fill="#171717" />
+                        <line x1="320" y1="160" x2={x} y2={y} stroke="#525866" strokeWidth="1.5" strokeDasharray="3 3" />
+                        <circle cx={x} cy={y} r="20" fill="#1C1E22" />
                         <text x={x} y={y + 32} textAnchor="middle" fill="currentColor" fontSize="9">
                           {node.type}: {node.label.slice(0, 18)}
                         </text>

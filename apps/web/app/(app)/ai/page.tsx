@@ -90,9 +90,9 @@ export default function ZyraAiPage() {
                   key={q}
                   type="button"
                   onClick={() => chatMutation.mutate(q)}
-                  className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs hover:border-[#171717] text-left"
+                  className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs hover:border-[#1C1E22] text-left"
                 >
-                  <Sparkles className="inline h-3 w-3 mr-1 text-[#DC2626] dark:text-[#EF4444]" />
+                  <Sparkles className="inline h-3 w-3 mr-1 text-[#FF6B00] dark:text-[#FF8A2B]" />
                   {q}
                 </button>
               ))}
@@ -101,7 +101,7 @@ export default function ZyraAiPage() {
             <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
               {messages.length === 0 ? (
                 <div className="py-12 text-center text-xs text-muted-foreground">
-                  <Bot className="mx-auto h-8 w-8 mb-2 text-[#DC2626] dark:text-[#EF4444] opacity-70" />
+                  <Bot className="mx-auto h-8 w-8 mb-2 text-[#FF6B00] dark:text-[#FF8A2B] opacity-70" />
                   Ask Zyra AI about leads, churn risk, pipeline priority, or revenue performance.
                 </div>
               ) : (
@@ -110,7 +110,7 @@ export default function ZyraAiPage() {
                     key={idx}
                     className={`rounded-xl p-3.5 text-xs ${
                       m.role === 'user'
-                        ? 'bg-[#DC2626] text-white ml-8'
+                        ? 'bg-[#FF6B00] text-white ml-8'
                         : 'border border-border bg-muted/30 mr-4 space-y-2'
                     }`}
                   >

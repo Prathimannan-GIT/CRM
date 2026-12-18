@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F7] dark:bg-[#141619] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -61,14 +61,14 @@ export default function ForgotPasswordPage() {
               <p className="mt-1 font-mono break-all">{devResetToken}</p>
               <Link
                 href={`/reset-password?token=${encodeURIComponent(devResetToken)}`}
-                className="mt-2 inline-block font-medium text-[#DC2626] hover:underline"
+                className="mt-2 inline-block font-medium text-[#FF6B00] hover:underline"
               >
                 Continue to Reset Password →
               </Link>
             </div>
           )}
           <div className="mt-4 text-center text-xs">
-            <Link href="/login" className="text-[#DC2626] hover:underline">
+            <Link href="/login" className="text-[#FF6B00] hover:underline">
               Back to Sign In
             </Link>
           </div>

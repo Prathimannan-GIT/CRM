@@ -350,7 +350,7 @@ export default function ReportsPage() {
             <StatCard
               label="Sales Win Rate"
               value={`${overview.salesPerformance.winRatePercent}%`}
-              hint={`${overview.salesPerformance.wonDeals} won · ${overview.salesPerformance.openDeals} open (${formatCurrency(overview.salesPerformance.openValue, cur)})`}
+              hint={`${overview.salesPerformance.wonDeals} won Â· ${overview.salesPerformance.openDeals} open (${formatCurrency(overview.salesPerformance.openValue, cur)})`}
               tone="violet"
             />
             <StatCard
@@ -367,7 +367,7 @@ export default function ReportsPage() {
             <StatCard
               label="Support & SLA Resolution"
               value={`${overview.supportPerformance.resolutionRate}%`}
-              hint={`${overview.supportPerformance.resolved}/${overview.supportPerformance.totalTickets} resolved · ${overview.supportPerformance.escalated} escalated`}
+              hint={`${overview.supportPerformance.resolved}/${overview.supportPerformance.totalTickets} resolved Â· ${overview.supportPerformance.escalated} escalated`}
             />
           </div>
 
@@ -385,7 +385,7 @@ export default function ReportsPage() {
                       <XAxis dataKey="stage" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="value" fill="#DC2626" radius={[6, 6, 0, 0]} name="Stage Value" />
+                      <Bar dataKey="value" fill="#FF6B00" radius={[6, 6, 0, 0]} name="Stage Value" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -410,7 +410,7 @@ export default function ReportsPage() {
                       <div key={rep.name} className="flex items-center justify-between py-2.5">
                         <div>
                           <p className="font-semibold">{rep.name}</p>
-                          <p className="text-muted-foreground">{rep.deals} deals · {rep.won} won</p>
+                          <p className="text-muted-foreground">{rep.deals} deals Â· {rep.won} won</p>
                         </div>
                         <span className="font-semibold tabular-nums">{formatCurrency(rep.value, cur)}</span>
                       </div>
@@ -433,7 +433,7 @@ export default function ReportsPage() {
                         <XAxis dataKey="status" fontSize={11} />
                         <YAxis fontSize={11} />
                         <Tooltip />
-                        <Bar dataKey="count" fill="#171717" radius={[6, 6, 0, 0]} name="Leads" />
+                        <Bar dataKey="count" fill="#1C1E22" radius={[6, 6, 0, 0]} name="Leads" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -460,7 +460,7 @@ export default function ReportsPage() {
                   <div>
                     <h2 className="text-sm font-semibold">Marketing Campaigns ROI ({overview.marketingRoi.roiPercent}%)</h2>
                     <p className="text-xs text-muted-foreground">
-                      Total Spend: {formatCurrency(overview.marketingRoi.spend, cur)} · Attributed Revenue:{' '}
+                      Total Spend: {formatCurrency(overview.marketingRoi.spend, cur)} Â· Attributed Revenue:{' '}
                       {formatCurrency(overview.marketingRoi.attributedRevenue, cur)}
                     </p>
                   </div>
@@ -526,8 +526,8 @@ export default function ReportsPage() {
                         <XAxis dataKey="month" fontSize={11} />
                         <YAxis fontSize={11} />
                         <Tooltip />
-                        <Area type="monotone" dataKey="billed" stroke="#DC2626" fill="#DC2626" fillOpacity={0.2} name="Billed" />
-                        <Area type="monotone" dataKey="collected" stroke="#171717" fill="#171717" fillOpacity={0.25} name="Collected" />
+                        <Area type="monotone" dataKey="billed" stroke="#FF6B00" fill="#FF6B00" fillOpacity={0.2} name="Billed" />
+                        <Area type="monotone" dataKey="collected" stroke="#1C1E22" fill="#1C1E22" fillOpacity={0.25} name="Collected" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -551,10 +551,10 @@ export default function ReportsPage() {
                       {overview.revenueAndInvoices.overdueInvoices.map((inv) => (
                         <div key={inv.invoiceNumber} className="flex items-center justify-between py-2.5">
                           <div>
-                            <p className="font-semibold">{inv.invoiceNumber} · {inv.customerName}</p>
+                            <p className="font-semibold">{inv.invoiceNumber} Â· {inv.customerName}</p>
                             <p className="text-muted-foreground">Due {formatDate(inv.dueDate)}</p>
                           </div>
-                          <span className="font-semibold text-red-600 tabular-nums">
+                          <span className="font-semibold text-[#E05A00] tabular-nums">
                             {formatCurrency(inv.balanceDue, inv.currencyCode)}
                           </span>
                         </div>
@@ -580,7 +580,7 @@ export default function ReportsPage() {
                       <XAxis dataKey="priority" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="count" fill="#DC2626" radius={[6, 6, 0, 0]} name="Tickets" />
+                      <Bar dataKey="count" fill="#FF6B00" radius={[6, 6, 0, 0]} name="Tickets" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -630,7 +630,7 @@ export default function ReportsPage() {
                         <div>
                           <p className="font-semibold">{emp.name}</p>
                           <p className="text-muted-foreground">
-                            Tasks: {emp.completedTasks}/{emp.totalTasks} · Promises: {emp.promisesFulfilled}/{emp.totalPromises}
+                            Tasks: {emp.completedTasks}/{emp.totalTasks} Â· Promises: {emp.promisesFulfilled}/{emp.totalPromises}
                           </p>
                         </div>
                         <Badge variant="primary">{emp.completionRate}%</Badge>
@@ -647,7 +647,7 @@ export default function ReportsPage() {
                         <div>
                           <p className="font-semibold">{d.name} ({d.code})</p>
                           <p className="text-muted-foreground">
-                            {d.tasksCompleted}/{d.tasksTotal} tasks done · {d.dealsCount} deals
+                            {d.tasksCompleted}/{d.tasksTotal} tasks done Â· {d.dealsCount} deals
                           </p>
                         </div>
                         <span className="font-semibold tabular-nums">{formatCurrency(d.pipelineValue, cur)}</span>
@@ -664,8 +664,8 @@ export default function ReportsPage() {
                       Customer Acquisition & Retention ({overview.customerAcquisitionAndRetention.retentionRate}% Healthy)
                     </h2>
                     <p className="text-xs text-muted-foreground">
-                      Healthy: {overview.customerAcquisitionAndRetention.healthy} · Needs Attention:{' '}
-                      {overview.customerAcquisitionAndRetention.needsAttention} · At Risk:{' '}
+                      Healthy: {overview.customerAcquisitionAndRetention.healthy} Â· Needs Attention:{' '}
+                      {overview.customerAcquisitionAndRetention.needsAttention} Â· At Risk:{' '}
                       {overview.customerAcquisitionAndRetention.atRisk}
                     </p>
                   </div>
@@ -799,7 +799,7 @@ export default function ReportsPage() {
                           <tr key={idx} className="hover:bg-muted/30">
                             {visibleCols.map((col) => (
                               <td key={col} className="p-2.5 truncate max-w-[220px]">
-                                {String(row[col] ?? '—')}
+                                {String(row[col] ?? 'â€”')}
                               </td>
                             ))}
                           </tr>

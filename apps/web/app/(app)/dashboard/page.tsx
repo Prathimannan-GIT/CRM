@@ -227,7 +227,7 @@ export default function DashboardPage() {
               <StatCard
                 label="Sales Pipeline Value"
                 value={formatCurrency(m.pipelineValue, cur)}
-                hint={`${m.openOpportunities} open deals · Weighted ${formatCurrency(m.weightedPipelineValue, cur)}`}
+                hint={`${m.openOpportunities} open deals Â· Weighted ${formatCurrency(m.weightedPipelineValue, cur)}`}
                 icon={<Briefcase className="h-4 w-4" />}
               />
               <StatCard
@@ -239,7 +239,7 @@ export default function DashboardPage() {
               <StatCard
                 label="Leads & Conversion"
                 value={`${m.conversionPercentage}%`}
-                hint={`${m.newLeads} new · ${m.convertedLeads} converted`}
+                hint={`${m.newLeads} new Â· ${m.convertedLeads} converted`}
                 icon={<Target className="h-4 w-4" />}
                 tone="violet"
               />
@@ -290,8 +290,8 @@ export default function DashboardPage() {
                       <XAxis dataKey="month" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Area type="monotone" dataKey="billed" stroke="#DC2626" fill="#DC2626" fillOpacity={0.18} name="Billed" />
-                      <Area type="monotone" dataKey="collected" stroke="#171717" fill="#171717" fillOpacity={0.22} name="Collected" />
+                      <Area type="monotone" dataKey="billed" stroke="#FF6B00" fill="#FF6B00" fillOpacity={0.18} name="Billed" />
+                      <Area type="monotone" dataKey="collected" stroke="#1C1E22" fill="#1C1E22" fillOpacity={0.22} name="Collected" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -314,7 +314,7 @@ export default function DashboardPage() {
                       <XAxis dataKey="stage" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="value" fill="#DC2626" radius={[6, 6, 0, 0]} name="Deal Value" />
+                      <Bar dataKey="value" fill="#FF6B00" radius={[6, 6, 0, 0]} name="Deal Value" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -327,7 +327,7 @@ export default function DashboardPage() {
             {isWidgetVisible('upcoming_appointments') && (
               <Card className="p-5">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" /> Upcoming Appointments
+                  <Calendar className="h-4 w-4 text-[#FF6B00] dark:text-[#FF8A2B]" /> Upcoming Appointments
                 </h2>
                 <div className="mt-3 space-y-2.5">
                   {overview.upcomingAppointments.length ? (
@@ -336,7 +336,7 @@ export default function DashboardPage() {
                         <div className="min-w-0">
                           <p className="font-medium truncate">{a.title}</p>
                           <p className="text-muted-foreground truncate">
-                            {a.customer?.name || 'Internal'} · {a.location || 'Virtual'}
+                            {a.customer?.name || 'Internal'} Â· {a.location || 'Virtual'}
                           </p>
                         </div>
                         <Badge variant="info">{formatDate(a.startTime)}</Badge>

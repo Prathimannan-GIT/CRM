@@ -18,12 +18,12 @@ export default function FaqPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 space-y-8">
         <div className="text-center space-y-3">
-          <Badge variant="primary">Item 27 · Practical FAQ</Badge>
+          <Badge variant="primary">Item 27 Â· Practical FAQ</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Frequently Asked Questions</h1>
           <p className="text-sm text-muted-foreground">
             Clear answers about organization setup, CSV migration, RBAC roles, security, billing, support, cancellation, and data export.
@@ -47,10 +47,10 @@ export default function FaqPage() {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(open ? null : idx)}
-                  className="flex w-full items-center justify-between p-4 text-left text-sm font-semibold hover:text-[#DC2626]"
+                  className="flex w-full items-center justify-between p-4 text-left text-sm font-semibold hover:text-[#FF6B00]"
                 >
                   <span className="flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-[#DC2626] shrink-0" />
+                    <HelpCircle className="h-4 w-4 text-[#FF6B00] shrink-0" />
                     {item.q}
                   </span>
                   <ChevronDown className={open ? 'h-4 w-4 rotate-180 transition-transform' : 'h-4 w-4 transition-transform'} />

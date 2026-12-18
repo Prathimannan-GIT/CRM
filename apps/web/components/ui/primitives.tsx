@@ -14,11 +14,11 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const variants = {
-    primary: 'bg-[#DC2626] text-white hover:bg-[#B91C1C] hover:shadow-md shadow-sm',
-    secondary: 'bg-[#0A0A0A] text-white hover:bg-[#262626] hover:shadow-md dark:bg-white dark:text-[#0A0A0A] dark:hover:bg-neutral-200',
-    outline: 'border border-border bg-card text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:border-[#DC2626]/60 hover:shadow-sm',
-    ghost: 'text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#DC2626]',
-    danger: 'bg-[#991B1B] text-white hover:bg-[#7F1D1D] hover:shadow-md',
+    primary: 'bg-[#FF6B00] text-[#FAF9F7] hover:bg-[#E05A00] hover:shadow-md shadow-sm',
+    secondary: 'bg-[#1C1E22] text-[#FAF9F7] hover:bg-[#2D3138] hover:shadow-md dark:bg-[#FAF9F7] dark:text-[#1C1E22] dark:hover:bg-[#E6E2DC]',
+    outline: 'border border-border bg-card text-foreground hover:bg-muted hover:border-[#FF6B00]/60 hover:shadow-sm',
+    ghost: 'text-foreground hover:bg-muted hover:text-[#FF6B00]',
+    danger: 'bg-[#C2410C] text-[#FAF9F7] hover:bg-[#9A3412] hover:shadow-md',
   };
   const sizes = {
     sm: 'h-8 px-3 text-xs',
@@ -43,7 +43,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#DC2626]/60 dark:hover:border-[#EF4444]/60 hover:shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#FF6B00]/60 dark:hover:border-[#FF8A2B]/60 hover:shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -89,7 +89,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'flex min-h-[84px] w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#DC2626]/60 dark:hover:border-[#EF4444]/60 hover:shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'flex min-h-[84px] w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#FF6B00]/60 dark:hover:border-[#FF8A2B]/60 hover:shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       className,
     )}
     {...props}
@@ -102,7 +102,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#DC2626]/60 dark:hover:border-[#EF4444]/60 hover:shadow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-all duration-150 hover:border-[#FF6B00]/60 dark:hover:border-[#FF8A2B]/60 hover:shadow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
       {...props}
@@ -117,7 +117,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:border-[#DC2626]/50 dark:hover:border-[#EF4444]/50 hover:shadow-md',
+        'rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:border-[#FF6B00]/50 dark:hover:border-[#FF8A2B]/50 hover:shadow-md',
         className,
       )}
       {...props}
@@ -133,13 +133,13 @@ export function Badge({
   variant?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'violet';
 }) {
   const styles = {
-    neutral: 'bg-neutral-100 text-neutral-800 border border-neutral-200 dark:bg-neutral-900 dark:text-neutral-200 dark:border-neutral-800',
-    primary: 'bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/25 dark:bg-[#DC2626]/20 dark:text-red-300 dark:border-red-500/30',
-    violet: 'bg-[#0A0A0A] text-white border border-neutral-800 dark:bg-white dark:text-[#0A0A0A]',
-    success: 'bg-neutral-900 text-white border border-neutral-900 dark:bg-white dark:text-black',
-    warning: 'bg-red-50 text-[#B91C1C] border border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900',
-    danger: 'bg-[#DC2626] text-white border border-[#DC2626]',
-    info: 'bg-neutral-100 text-neutral-900 border border-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:border-neutral-700',
+    neutral: 'bg-[#F3F1EE] text-[#1C1E22] border border-[#E6E2DC] dark:bg-[#212429] dark:text-[#FAF9F7] dark:border-[#2D3138]',
+    primary: 'bg-[#FF6B00]/10 text-[#E05A00] border border-[#FF6B00]/25 dark:bg-[#FF6B00]/20 dark:text-[#FF8A2B] dark:border-[#FF6B00]/30',
+    violet: 'bg-[#1C1E22] text-[#FAF9F7] border border-[#2D3138] dark:bg-[#FAF9F7] dark:text-[#1C1E22]',
+    success: 'bg-[#1C1E22] text-[#FAF9F7] border border-[#1C1E22] dark:bg-[#FAF9F7] dark:text-[#1C1E22]',
+    warning: 'bg-[#FFF3E8] text-[#C2410C] border border-[#FF6B00]/30 dark:bg-[#2A1A0E] dark:text-[#FF8A2B] dark:border-[#FF6B00]/30',
+    danger: 'bg-[#E05A00] text-[#FAF9F7] border border-[#E05A00]',
+    info: 'bg-[#F3F1EE] text-[#1C1E22] border border-[#E6E2DC] dark:bg-[#26292E] dark:text-[#FAF9F7] dark:border-[#2D3138]',
   };
   return (
     <span
@@ -168,10 +168,10 @@ export function StatCard({
 }) {
   const toneBorder = {
     default: 'border-border',
-    success: 'border-neutral-900/30 dark:border-white/25',
-    warning: 'border-red-300 dark:border-red-900',
-    danger: 'border-[#DC2626]/60 dark:border-red-700',
-    violet: 'border-neutral-300 dark:border-neutral-700',
+    success: 'border-[#1C1E22]/30 dark:border-[#FAF9F7]/25',
+    warning: 'border-[#FF6B00]/40 dark:border-[#FF8A2B]/40',
+    danger: 'border-[#E05A00]/60 dark:border-[#FF6B00]/60',
+    violet: 'border-[#E6E2DC] dark:border-[#2D3138]',
   };
   return (
     <Card className={cn('p-4 sm:p-5', toneBorder[tone])}>
@@ -186,7 +186,7 @@ export function StatCard({
           {hint && <p className="mt-1 text-xs text-muted-foreground truncate">{hint}</p>}
         </div>
         {icon && (
-          <div className="rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5 text-[#DC2626] dark:text-red-400 shrink-0">
+          <div className="rounded-lg bg-[#FFF3E8] dark:bg-[#FF6B00]/15 p-2.5 text-[#FF6B00] dark:text-[#FF8A2B] shrink-0">
             {icon}
           </div>
         )}

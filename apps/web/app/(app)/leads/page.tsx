@@ -238,7 +238,7 @@ export default function LeadsPage() {
               type="button"
               onClick={() => setView(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
-                view === t.id ? 'bg-[#DC2626] text-white' : 'text-muted-foreground hover:text-foreground'
+                view === t.id ? 'bg-[#FF6B00] text-white' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {t.icon} {t.label}
@@ -296,13 +296,13 @@ export default function LeadsPage() {
                       <button
                         type="button"
                         onClick={() => setActiveLead(lead)}
-                        className="font-medium text-[#DC2626] dark:text-[#EF4444] hover:underline text-left"
+                        className="font-medium text-[#FF6B00] dark:text-[#FF8A2B] hover:underline text-left"
                       >
                         {lead.firstName} {lead.lastName}
                       </button>
-                      <p className="text-muted-foreground">{lead.email || lead.phone || '—'}</p>
+                      <p className="text-muted-foreground">{lead.email || lead.phone || 'â€”'}</p>
                     </td>
-                    <td className="p-3">{lead.companyName || '—'}</td>
+                    <td className="p-3">{lead.companyName || 'â€”'}</td>
                     <td className="p-3">
                       <Select
                         value={lead.statusCode}
@@ -318,7 +318,7 @@ export default function LeadsPage() {
                     </td>
                     <td className="p-3">
                       <Badge variant={sc?.grade === 'A' ? 'success' : sc?.grade === 'B' ? 'info' : 'neutral'}>
-                        {sc ? `${sc.score} (${sc.grade})` : '—'}
+                        {sc ? `${sc.score} (${sc.grade})` : 'â€”'}
                       </Badge>
                     </td>
                     <td className="p-3 tabular-nums font-medium">{formatCurrency(lead.estimatedValue)}</td>
@@ -375,7 +375,7 @@ export default function LeadsPage() {
                       <button
                         type="button"
                         onClick={() => setActiveLead(lead)}
-                        className="text-[#DC2626] dark:text-[#EF4444] hover:underline"
+                        className="text-[#FF6B00] dark:text-[#FF8A2B] hover:underline"
                       >
                         Details
                       </button>
@@ -392,10 +392,10 @@ export default function LeadsPage() {
             <Card key={lead.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold">
-                  {lead.firstName} {lead.lastName} · <span className="text-muted-foreground font-normal">{lead.companyName}</span>
+                  {lead.firstName} {lead.lastName} Â· <span className="text-muted-foreground font-normal">{lead.companyName}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {lead.email} · Created {formatDate(lead.createdAt)}
+                  {lead.email} Â· Created {formatDate(lead.createdAt)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -417,7 +417,7 @@ export default function LeadsPage() {
             <div>
               <label className="text-xs font-medium">First Name *</label>
               <Input {...register('firstName')} className="mt-1" />
-              {errors.firstName && <p className="text-xs text-red-600 mt-1">{errors.firstName.message}</p>}
+              {errors.firstName && <p className="text-xs text-[#E05A00] mt-1">{errors.firstName.message}</p>}
             </div>
             <div>
               <label className="text-xs font-medium">Last Name</label>

@@ -17,7 +17,7 @@ export default function AnalyticsPublicPage() {
   const metrics = SAMPLE_REPORTS[range];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
@@ -27,7 +27,7 @@ export default function AnalyticsPublicPage() {
             Live Sales, Revenue, Pipeline &amp; Team Reports With Multi-Format Exports
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Slice real PostgreSQL data by date range, department, and branch—across Sales Performance, Marketing ROI, Overdue Invoices, Support SLAs, and Custom Report Builder.
+            Slice real PostgreSQL data by date range, department, and branchâ€”across Sales Performance, Marketing ROI, Overdue Invoices, Support SLAs, and Custom Report Builder.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/register"><Button size="lg">Get Started <ArrowRight className="h-4 w-4" /></Button></Link>
@@ -38,7 +38,7 @@ export default function AnalyticsPublicPage() {
         <Card className="p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[#DC2626]" />
+              <BarChart3 className="h-4 w-4 text-[#FF6B00]" />
               <h2 className="text-base font-bold">Interactive Sample BI Report Preview</h2>
               <Badge variant="neutral">Sample Illustrative Numbers</Badge>
             </div>

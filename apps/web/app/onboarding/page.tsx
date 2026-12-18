@@ -134,7 +134,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0A0A0A] px-4 py-10">
+    <div className="min-h-screen bg-[#FAF9F7] dark:bg-[#141619] px-4 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between gap-3">
           <ZyraLogo size="md" showTagline />
@@ -167,7 +167,7 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={() => setMode('CREATE')}
                 className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-                  mode === 'CREATE' ? 'bg-[#DC2626] text-white' : 'text-muted-foreground hover:text-foreground'
+                  mode === 'CREATE' ? 'bg-[#FF6B00] text-[#FAF9F7]' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Create Workspace
@@ -176,7 +176,7 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={() => setMode('JOIN')}
                 className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-                  mode === 'JOIN' ? 'bg-[#DC2626] text-white' : 'text-muted-foreground hover:text-foreground'
+                  mode === 'JOIN' ? 'bg-[#FF6B00] text-[#FAF9F7]' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Join with Invite

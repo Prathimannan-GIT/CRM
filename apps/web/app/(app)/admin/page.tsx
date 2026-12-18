@@ -274,9 +274,9 @@ export default function PlatformSuperAdminPage() {
 
       {m && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Registered Orgs" value={m.totalOrganizations} hint={`${m.activeOrganizations} active · ${m.suspendedOrganizations} suspended`} />
+          <StatCard label="Registered Orgs" value={m.totalOrganizations} hint={`${m.activeOrganizations} active Â· ${m.suspendedOrganizations} suspended`} />
           <StatCard label="Total Platform Users" value={m.totalUsers} />
-          <StatCard label="Sandbox MRR" value={`$${m.mrrUsd.toLocaleString()}`} hint={`${m.activeSubscriptions} active · ${m.trialSubscriptions} trials`} tone="success" />
+          <StatCard label="Sandbox MRR" value={`$${m.mrrUsd.toLocaleString()}`} hint={`${m.activeSubscriptions} active Â· ${m.trialSubscriptions} trials`} tone="success" />
           <StatCard label="AI Usage Metering" value={`${m.aiRequestsCount} reqs`} hint={`${m.aiTotalTokens.toLocaleString()} tokens`} tone="violet" />
         </div>
       )}
@@ -302,7 +302,7 @@ export default function PlatformSuperAdminPage() {
               <div key={org.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
                 <div>
                   <p className="font-semibold">{org.name}</p>
-                  <p className="text-muted-foreground">{org.industryCode} · {org.country} · {org._count.memberships} users</p>
+                  <p className="text-muted-foreground">{org.industryCode} Â· {org.country} Â· {org._count.memberships} users</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={org.status === 'ACTIVE' ? 'success' : 'danger'}>{org.status}</Badge>
@@ -359,7 +359,7 @@ export default function PlatformSuperAdminPage() {
                     {u.fullName} {u.isPlatformAdmin && <Badge variant="violet">Super Admin</Badge>}
                   </p>
                   <p className="text-muted-foreground">
-                    {u.email} · {u._count.memberships} workspace(s) · {u.emailVerified ? 'Verified' : 'Unverified'}
+                    {u.email} Â· {u._count.memberships} workspace(s) Â· {u.emailVerified ? 'Verified' : 'Unverified'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -385,7 +385,7 @@ export default function PlatformSuperAdminPage() {
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#DC2626]" /> Platform Global Mail Relay
+                <Mail className="h-4 w-4 text-[#FF6B00]" /> Platform Global Mail Relay
               </h2>
               <Badge variant={smtp?.configured ? 'success' : 'warning'}>
                 {smtp?.configured ? `Active (${smtp.transport || 'SMTP'})` : 'Not Configured'}
@@ -463,7 +463,7 @@ export default function PlatformSuperAdminPage() {
                 <div>
                   <p className="font-semibold">{p.name} ({p.code})</p>
                   <p className="text-muted-foreground">
-                    {p.maxUsers} users · {p.maxLeads.toLocaleString()} leads · {p.maxAiTokensMonthly.toLocaleString()} AI tokens
+                    {p.maxUsers} users Â· {p.maxLeads.toLocaleString()} leads Â· {p.maxAiTokensMonthly.toLocaleString()} AI tokens
                   </p>
                 </div>
                 <Badge variant="primary">${(p.monthlyPriceCents / 100).toFixed(0)}/mo</Badge>
@@ -477,7 +477,7 @@ export default function PlatformSuperAdminPage() {
               {(data?.recentAudit || []).map((a) => (
                 <div key={a.id} className="flex justify-between rounded border border-border p-2.5">
                   <span className="font-mono font-medium">{a.action}</span>
-                  <span className="text-muted-foreground">{a.entityType} · {formatDate(a.createdAt)}</span>
+                  <span className="text-muted-foreground">{a.entityType} Â· {formatDate(a.createdAt)}</span>
                 </div>
               ))}
             </div>

@@ -19,7 +19,7 @@ const SAMPLE_PROMPTS = [
   {
     q: 'Show me leads without a follow-up in the last 7 days.',
     facts: [
-      'Sophia Laurent (Lumina Robotics) — Created 9 days ago, status NEW, est. value $32,000, lastContactedAt = null',
+      'Sophia Laurent (Lumina Robotics) â€” Created 9 days ago, status NEW, est. value $32,000, lastContactedAt = null',
     ],
     prediction: 'AI-Generated Suggestion: Send security whitepaper follow-up email and book discovery call this week.',
   },
@@ -37,7 +37,7 @@ export default function AiIntelligencePage() {
   const current = SAMPLE_PROMPTS[selectedPrompt];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 space-y-12">
@@ -47,7 +47,7 @@ export default function AiIntelligencePage() {
             Permission-Aware AI Insights That Clearly Separate Facts From Predictions
           </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Ask plain-English questions, summarize 360° customer histories, surface churn risk signals, and draft emails or proposals—while respecting PostgreSQL tenant isolation and user role permissions.
+            Ask plain-English questions, summarize 360Â° customer histories, surface churn risk signals, and draft emails or proposalsâ€”while respecting PostgreSQL tenant isolation and user role permissions.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/register"><Button size="lg">Get Started <ArrowRight className="h-4 w-4" /></Button></Link>
@@ -59,7 +59,7 @@ export default function AiIntelligencePage() {
         <Card className="p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold flex items-center gap-2">
-              <Bot className="h-4 w-4 text-[#DC2626]" /> Interactive Sample AI Query Preview
+              <Bot className="h-4 w-4 text-[#FF6B00]" /> Interactive Sample AI Query Preview
             </h2>
             <Badge variant="neutral">Sample Simulation Output</Badge>
           </div>
@@ -80,20 +80,20 @@ export default function AiIntelligencePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-border bg-neutral-50 dark:bg-neutral-950 p-4 space-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5 text-[#DC2626]" /> Cited Database Facts (Verified Records)
+                <FileText className="h-3.5 w-3.5 text-[#FF6B00]" /> Cited Database Facts (Verified Records)
               </p>
               <ul className="space-y-1.5 text-xs text-muted-foreground">
                 {current.facts.map((f) => (
                   <li key={f} className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#DC2626] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#FF6B00] shrink-0 mt-0.5" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-[#DC2626]/30 bg-red-50/40 dark:bg-red-950/20 p-4 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#DC2626] flex items-center gap-1.5">
+            <div className="rounded-xl border border-[#FF6B00]/30 bg-[#FFF3E8]/70 dark:bg-[#FF6B00]/10 p-4 space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#FF6B00] flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" /> AI-Generated Insights &amp; Next Actions
               </p>
               <p className="text-xs leading-relaxed text-foreground">{current.prediction}</p>
@@ -113,7 +113,7 @@ export default function AiIntelligencePage() {
             { title: 'Email & Proposal Drafting', desc: 'Draft tailored follow-ups or proposals using real deal/customer history with user confirmation.' },
           ].map((u) => (
             <Card key={u.title} className="p-5 hover:-translate-y-1 space-y-2">
-              <ShieldAlert className="h-4 w-4 text-[#DC2626]" />
+              <ShieldAlert className="h-4 w-4 text-[#FF6B00]" />
               <h3 className="text-sm font-bold">{u.title}</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{u.desc}</p>
             </Card>

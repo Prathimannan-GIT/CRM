@@ -4,44 +4,44 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 5%;
+    --background: 30 20% 98%;
+    --foreground: 220 10% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
-    --primary: 0 72% 51%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 7%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 42%;
-    --accent: 0 72% 51%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 78% 45%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 89%;
-    --input: 0 0% 88%;
-    --ring: 0 72% 51%;
+    --card-foreground: 220 10% 12%;
+    --primary: 25 100% 50%;
+    --primary-foreground: 30 20% 98%;
+    --secondary: 220 10% 12%;
+    --secondary-foreground: 30 20% 98%;
+    --muted: 36 16% 95%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 25 100% 50%;
+    --accent-foreground: 30 20% 98%;
+    --destructive: 14 90% 45%;
+    --destructive-foreground: 30 20% 98%;
+    --border: 36 15% 88%;
+    --input: 36 15% 86%;
+    --ring: 25 100% 50%;
     --radius: 0.625rem;
   }
 
   .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 98%;
-    --primary: 0 76% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 13%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 65%;
-    --accent: 0 76% 52%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 65% 48%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 16%;
-    --input: 0 0% 16%;
-    --ring: 0 76% 52%;
+    --background: 216 11% 9%;
+    --foreground: 30 20% 98%;
+    --card: 220 10% 12%;
+    --card-foreground: 30 20% 98%;
+    --primary: 25 100% 50%;
+    --primary-foreground: 30 20% 98%;
+    --secondary: 218 9% 17%;
+    --secondary-foreground: 30 20% 98%;
+    --muted: 218 11% 15%;
+    --muted-foreground: 30 8% 68%;
+    --accent: 25 100% 50%;
+    --accent-foreground: 30 20% 98%;
+    --destructive: 14 85% 48%;
+    --destructive-foreground: 30 20% 98%;
+    --border: 218 11% 20%;
+    --input: 218 11% 20%;
+    --ring: 25 100% 50%;
   }
 
   * {
@@ -68,13 +68,13 @@
   input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
   textarea:not(:disabled):hover,
   select:not(:disabled):hover {
-    border-color: rgba(220, 38, 38, 0.65);
+    border-color: rgba(255, 107, 0, 0.65);
   }
 
   .dark input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
   .dark textarea:not(:disabled):hover,
   .dark select:not(:disabled):hover {
-    border-color: rgba(239, 68, 68, 0.7);
+    border-color: rgba(255, 138, 43, 0.7);
   }
 
   button:not(:disabled) {
@@ -92,7 +92,7 @@
 
 @layer utilities {
   .hover-card-lift {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#DC2626]/60 dark:hover:border-[#EF4444]/60;
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#FF6B00]/60 dark:hover:border-[#FF8A2B]/60;
   }
 }
 

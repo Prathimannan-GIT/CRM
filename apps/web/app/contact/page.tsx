@@ -62,7 +62,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1C1E22] dark:bg-[#141619] dark:text-[#FAF9F7]">
       <PublicNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 space-y-12">
@@ -80,22 +80,22 @@ export default function ContactPage() {
           <div className="lg:col-span-2 space-y-4">
             {[
               {
-                icon: <Building2 className="h-5 w-5 text-[#DC2626]" />,
+                icon: <Building2 className="h-5 w-5 text-[#FF6B00]" />,
                 title: 'Enterprise Onboarding',
                 text: 'Configure departments, branches, custom roles, and industry workflows tailored to your business.',
               },
               {
-                icon: <Mail className="h-5 w-5 text-[#DC2626]" />,
+                icon: <Mail className="h-5 w-5 text-[#FF6B00]" />,
                 title: 'Direct Email Notification',
                 text: 'Messages submitted here are saved directly in our database and routed via ZYRA Global Mail Relay.',
               },
               {
-                icon: <ShieldCheck className="h-5 w-5 text-[#DC2626]" />,
+                icon: <ShieldCheck className="h-5 w-5 text-[#FF6B00]" />,
                 title: 'Security & Architecture',
                 text: 'Questions on PostgreSQL Row-Level Security, Trust Passport, or dedicated hosting? Reach out anytime.',
               },
               {
-                icon: <MessageSquare className="h-5 w-5 text-[#DC2626]" />,
+                icon: <MessageSquare className="h-5 w-5 text-[#FF6B00]" />,
                 title: 'Instant Live Evaluation',
                 text: 'Want to test ZYRA CRM right now without waiting? Explore our pre-seeded IT SaaS & Construction workspaces.',
                 action: (
@@ -109,7 +109,7 @@ export default function ContactPage() {
             ].map((item) => (
               <Card key={item.title} className="p-5 hover:-translate-y-0.5">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5 shrink-0">{item.icon}</div>
+                  <div className="rounded-lg bg-[#FFF3E8] dark:bg-[#FF6B00]/20 p-2.5 shrink-0">{item.icon}</div>
                   <div>
                     <h2 className="text-sm font-semibold">{item.title}</h2>
                     <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.text}</p>
@@ -130,7 +130,7 @@ export default function ContactPage() {
 
             {submittedInfo && (
               <div className="rounded-xl border border-neutral-900 bg-neutral-100 dark:border-white/30 dark:bg-neutral-900 p-4 text-xs flex items-start gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-4 w-4 text-[#FF6B00] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">{submittedInfo.message}</p>
                   <p className="mt-0.5 text-muted-foreground font-mono">

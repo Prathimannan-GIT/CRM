@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F7] dark:bg-[#141619] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -49,7 +49,7 @@ export default function ResetPasswordPage() {
         <Card className="p-6">
           {succeeded ? (
             <div className="text-center space-y-4 py-2">
-              <CheckCircle2 className="h-10 w-10 text-[#DC2626] mx-auto" />
+              <CheckCircle2 className="h-10 w-10 text-[#FF6B00] mx-auto" />
               <h1 className="text-lg font-semibold">Password Successfully Updated</h1>
               <p className="text-xs text-muted-foreground">
                 Your ZYRA CRM password has been reset. You can now sign in with your new credentials.
@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
                 </Button>
               </form>
               <div className="mt-4 text-center text-xs">
-                <Link href="/login" className="text-[#DC2626] hover:underline">
+                <Link href="/login" className="text-[#FF6B00] hover:underline">
                   Back to Sign In
                 </Link>
               </div>

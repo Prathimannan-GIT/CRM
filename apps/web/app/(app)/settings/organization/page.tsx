@@ -459,7 +459,7 @@ export default function OrganizationSettingsPage() {
                   ? d.enabledModulesJson.length
                   : null;
                 return (
-                  <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex flex-wrap items-center justify-between gap-2 transition-colors hover:border-[#DC2626]/40">
+                  <div key={d.id} className="rounded-lg border border-border p-2.5 text-xs flex flex-wrap items-center justify-between gap-2 transition-colors hover:border-[#FF6B00]/40">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{d.name}</span>
                       <Badge variant="neutral">{d.code}</Badge>
@@ -549,7 +549,7 @@ export default function OrganizationSettingsPage() {
               {(invitations || []).map((inv) => (
                 <div key={inv.id} className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <p className="font-semibold">{inv.email} · {inv.role.name}</p>
+                    <p className="font-semibold">{inv.email} Â· {inv.role.name}</p>
                     <p className="font-mono text-[11px] text-muted-foreground">Token: {inv.token}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -600,7 +600,7 @@ export default function OrganizationSettingsPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
+              <Shield className="h-4 w-4 text-[#FF6B00] dark:text-[#FF8A2B]" />
               <h2 className="text-sm font-semibold">Two-Factor Authentication (TOTP)</h2>
             </div>
             {!mfaSetup ? (
@@ -627,7 +627,7 @@ export default function OrganizationSettingsPage() {
             {(sessions || []).map((s) => (
               <div key={s.id} className="rounded-lg border border-border p-2.5 text-xs">
                 <p className="font-medium truncate">{s.userAgent || 'Browser / API Session'}</p>
-                <p className="text-muted-foreground">IP: {s.ipAddress || 'local'} · Started {formatDate(s.createdAt)}</p>
+                <p className="text-muted-foreground">IP: {s.ipAddress || 'local'} Â· Started {formatDate(s.createdAt)}</p>
               </div>
             ))}
           </Card>
@@ -641,7 +641,7 @@ export default function OrganizationSettingsPage() {
             {(auditLogs || []).map((a) => (
               <div key={a.id} className="flex flex-wrap justify-between rounded-lg border border-border p-2.5 gap-2">
                 <span className="font-mono font-semibold">{a.action}</span>
-                <span className="text-muted-foreground">{a.entityType} · {formatDate(a.createdAt)}</span>
+                <span className="text-muted-foreground">{a.entityType} Â· {formatDate(a.createdAt)}</span>
               </div>
             ))}
           </div>
@@ -772,7 +772,7 @@ export default function OrganizationSettingsPage() {
       <Modal
         open={Boolean(editingDept)}
         onClose={() => setEditingDept(null)}
-        title={`Configure Side Menus — ${editingDept?.name || ''}`}
+        title={`Configure Side Menus â€” ${editingDept?.name || ''}`}
         description="Control which CRM modules appear in the left sidebar for users assigned to this department."
       >
         <div className="space-y-4">
@@ -800,8 +800,8 @@ export default function OrganizationSettingsPage() {
                       !deptInheritAll &&
                       preset.modules.length === deptSelectedModules.length &&
                       preset.modules.every((k) => deptSelectedModules.includes(k)))
-                      ? 'border-[#DC2626] bg-[#DC2626] text-white'
-                      : 'border-border bg-background hover:border-[#DC2626]'
+                      ? 'border-[#FF6B00] bg-[#FF6B00] text-white'
+                      : 'border-border bg-background hover:border-[#FF6B00]'
                   }`}
                 >
                   {preset.label}
@@ -810,7 +810,7 @@ export default function OrganizationSettingsPage() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 rounded-lg border border-border p-3 text-xs cursor-pointer hover:border-[#DC2626]">
+          <label className="flex items-center gap-2 rounded-lg border border-border p-3 text-xs cursor-pointer hover:border-[#FF6B00]">
             <input
               type="checkbox"
               checked={deptInheritAll}
@@ -860,7 +860,7 @@ export default function OrganizationSettingsPage() {
                 })}
               </div>
               {deptSelectedModules.length === 0 && (
-                <p className="text-xs text-[#DC2626] font-medium">
+                <p className="text-xs text-[#FF6B00] font-medium">
                   Select at least 1 sidebar module, or check &ldquo;Show All Organization Menus&rdquo;.
                 </p>
               )}
