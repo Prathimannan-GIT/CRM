@@ -337,7 +337,7 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'superadmin@zyracrm.io' },
-    update: { isPlatformAdmin: true, emailVerified: true },
+    update: { isPlatformAdmin: true, emailVerified: true, passwordHash: adminPasswordHash, status: 'ACTIVE' },
     create: {
       email: 'superadmin@zyracrm.io',
       fullName: 'Zyra Platform Admin',
@@ -350,7 +350,7 @@ async function main() {
 
   const ownerApex = await prisma.user.upsert({
     where: { email: 'owner@apexcloud.io' },
-    update: {},
+    update: { emailVerified: true, passwordHash: demoPasswordHash, status: 'ACTIVE' },
     create: {
       email: 'owner@apexcloud.io',
       fullName: 'Elena Vance',
@@ -362,7 +362,7 @@ async function main() {
 
   const alexUser = await prisma.user.upsert({
     where: { email: 'alex@apexcloud.io' },
-    update: {},
+    update: { emailVerified: true, passwordHash: demoPasswordHash, status: 'ACTIVE' },
     create: {
       email: 'alex@apexcloud.io',
       fullName: 'Alex Mercer',
@@ -374,7 +374,7 @@ async function main() {
 
   const customerPortalUser = await prisma.user.upsert({
     where: { email: 'client@northstar.io' },
-    update: {},
+    update: { emailVerified: true, passwordHash: demoPasswordHash, status: 'ACTIVE' },
     create: {
       email: 'client@northstar.io',
       fullName: 'Marcus Sterling',
@@ -386,7 +386,7 @@ async function main() {
 
   const partnerPortalUser = await prisma.user.upsert({
     where: { email: 'vendor@cloudops.io' },
-    update: {},
+    update: { emailVerified: true, passwordHash: demoPasswordHash, status: 'ACTIVE' },
     create: {
       email: 'vendor@cloudops.io',
       fullName: 'Priya Nair',
@@ -398,7 +398,7 @@ async function main() {
 
   const ownerHorizon = await prisma.user.upsert({
     where: { email: 'owner@horizonbuilders.in' },
-    update: {},
+    update: { emailVerified: true, passwordHash: demoPasswordHash, status: 'ACTIVE' },
     create: {
       email: 'owner@horizonbuilders.in',
       fullName: 'Rohan Sharma',

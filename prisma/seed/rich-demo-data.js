@@ -120,6 +120,42 @@ async function hashDemoPassword(plain) {
 
 async function ensureUsersAndMemberships(prisma, apex, horizon) {
   const demoHash = await hashDemoPassword('ZyraDemo!2026');
+  const adminHash = await hashDemoPassword('ZyraAdmin!2026');
+
+  const legacyAdmin = await prisma.user.findUnique({ where: { email: 'superadmin@zaracrm.io' } });
+  const currentAdmin = await prisma.user.findUnique({ where: { email: 'superadmin@zyracrm.io' } });
+  if (legacyAdmin && !currentAdmin) {
+    await prisma.user.update({
+      where: { id: legacyAdmin.id },
+      data: {
+        email: 'superadmin@zyracrm.io',
+        fullName: 'Zyra Platform Admin',
+        passwordHash: adminHash,
+        isPlatformAdmin: true,
+        emailVerified: true,
+        status: 'ACTIVE',
+      },
+    });
+  } else {
+    await prisma.user.upsert({
+      where: { email: 'superadmin@zyracrm.io' },
+      update: {
+        passwordHash: adminHash,
+        isPlatformAdmin: true,
+        emailVerified: true,
+        status: 'ACTIVE',
+      },
+      create: {
+        email: 'superadmin@zyracrm.io',
+        fullName: 'Zyra Platform Admin',
+        passwordHash: adminHash,
+        emailVerified: true,
+        isPlatformAdmin: true,
+        profile: { create: { jobTitle: 'Platform Administrator', timezone: 'UTC' } },
+      },
+    });
+  }
+
   const roleRows = await prisma.role.findMany({ where: { organizationId: null } });
   const roleByCode = new Map(roleRows.map((r) => [r.code, r]));
 
@@ -159,7 +195,7 @@ async function ensureUsersAndMemberships(prisma, apex, horizon) {
     empIdx += 1;
     const user = await prisma.user.upsert({
       where: { email: acct.email },
-      update: { emailVerified: true },
+      update: { emailVerified: true, passwordHash: demoHash, status: 'ACTIVE' },
       create: {
         email: acct.email,
         fullName: acct.fullName,
